@@ -1,0 +1,414 @@
+---
+import { Image } from "astro:assets";
+import AboutChapter from "./AboutChapter.astro";
+import CaseIcon from "./CaseIcon.astro";
+import Chip from "./Chip.astro";
+import Cloud from "./Cloud.astro";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+import LaptopScene from "./LaptopScene.astro";
+import MonitorScene from "./MonitorScene.astro";
+import NumberTag from "./NumberTag.astro";
+import ScrapPile from "./ScrapPile.astro";
+import ServerRack from "./ServerRack.astro";
+import ShelfScene from "./ShelfScene.astro";
+import ShopScene from "./ShopScene.astro";
+import SignInButton from "./SignInButton.astro";
+import StoryScene from "./StoryScene.astro";
+import TerminalRun from "./TerminalRun.astro";
+import ToolBoard from "./ToolBoard.astro";
+import Yard from "./Yard.astro";
+import en from "../i18n/en.json";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  /** Open the page at this part instead of at the top. */
+  start?: "about";
+}
+const { start } = Astro.props;
+const t = en.landing;
+const [first, ...others] = t.cases.featured;
+const scenes = [ShelfScene, MonitorScene];
+
+const badgeFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/badges/*.svg", { eager: true });
+const badges = t.badges.list.map((badge) => {
+  const file = badgeFiles[`../assets/badges/${badge.art}.svg`];
+  if (!file) throw new Error(`No drawing for badge "${badge.art}"`);
+  return { ...badge, src: file.default };
+});
+
+const sectionTitle = "text-[44px] leading-[1.1]";
+const twoColumns = "grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))]";
+const card = "box scroll-mt-28 overflow-hidden data-picked:shadow-[0_0_0_5px_var(--color-yellow)]";
+const crates = Array.from({ length: 20 }, (_, i) => i + 1);
+const screen =
+  "flex flex-auto flex-wrap items-end justify-between gap-x-6 gap-y-4 rounded-box border border-edge bg-night px-[clamp(16px,2.2vw,28px)] py-[22px] font-mono text-[15px] leading-[1.8]";
+const dogArt = String.raw`  __      _
+o'')}____//
+ ` + "`_/      )\n (_(_/-(_/";
+---
+
+<Base
+  title={start === "about" ? en.about.title : t.title}
+  description={start === "about" ? en.about.description : t.description}
+  start={start}
+>
+  <section class="grain relative overflow-hidden border-b-2 border-ink bg-sky">
+    <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[#a9ccdf]"></div>
+    <div data-drift="0.4" class="absolute top-[7%] left-[46%] size-[clamp(120px,17vw,240px)]">
+      <div class="sun size-full rounded-full"></div>
+    </div>
+    <div data-drift="0.5" class="absolute top-[9%] left-[56%] w-[clamp(90px,12vw,170px)]"><Cloud /></div>
+    <div data-drift="0.3" class="absolute top-[24%] left-[41%] w-[clamp(60px,7vw,100px)] max-lg:hidden"><Cloud /></div>
+    <div data-drift="0.35" class="absolute top-[16%] right-[-3%] w-[clamp(80px,10vw,150px)]"><Cloud /></div>
+    <div class="absolute inset-x-0 bottom-[70px]"><Yard /></div>
+    <div class="grain dirt absolute inset-x-0 bottom-0 h-[70px] border-t-2 border-ink bg-ground"></div>
+    <div
+      class="relative mx-auto grid max-w-[1440px] lg:grid-cols-2 items-end gap-x-10 px-[clamp(20px,3.2vw,40px)] pb-[62px] lg:min-h-[min(calc(100svh-66px),1000px)]"
+    >
+      <div class="self-center pt-[clamp(40px,5vw,72px)] pb-[clamp(16px,9vw,130px)]">
+        <h1 class="text-[clamp(52px,7.2vw,104px)] leading-[0.95] tracking-[-0.01em] text-balance">
+          {t.hero.titleStart} <span class="marker">{t.hero.titleMarked}</span> {t.hero.titleEnd}
+        </h1>
+        <p class="mt-6 mb-8 max-w-[30em] text-[20px] leading-[1.55] text-pretty">{t.hero.body}</p>
+        <div class="flex flex-wrap items-center gap-x-7 gap-y-3">
+          <SignInButton />
+          <a href="#story" class="leading-[44px] font-semibold">{t.hero.more}</a>
+        </div>
+        <p class="mt-3.5 max-w-[27em] text-[16px] leading-normal">{t.hero.why}</p>
+      </div>
+      <div class="relative mt-6">
+        <ScrapPile />
+        <div class="absolute bottom-[96.4%] left-[29%] w-[13%]"><Cron flies /></div>
+        <div class="absolute bottom-0 left-[calc(-9.5%+12px)] w-[24.5%]"><Grep tracker /></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="story" aria-labelledby="story-title" class="scroll-mt-16">
+    <div
+      class="mx-auto max-w-[1440px] px-[clamp(20px,3.2vw,40px)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16"
+    >
+      <div class="pt-[clamp(48px,7vw,110px)] pb-8 lg:col-start-1 lg:row-start-1 lg:pb-0">
+        <h2 id="story-title" class="text-[clamp(44px,5vw,72px)] leading-none">{t.story.title}</h2>
+        <p class="mt-3 text-[20px]">{t.story.intro}</p>
+      </div>
+      <div
+        class="sticky top-[66px] z-10 -mx-2 bg-paper px-2 py-4 lg:top-[66px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:grid lg:h-[calc(100svh-66px)] lg:items-center lg:bg-transparent lg:px-0"
+      >
+        <StoryScene />
+      </div>
+      <ol class="lg:col-start-1 lg:row-start-2">
+        {
+          t.story.steps.map((step, i) => (
+            <li
+              class:list={[
+                "flex items-start pt-8 lg:items-center lg:pt-0",
+                i === 2 ? "min-h-[80vh] lg:min-h-[115vh]" : "min-h-[62vh] lg:min-h-[85vh]",
+              ]}
+            >
+              <div data-step-text={i + 1} class="step">
+                <h3 class="font-display text-[clamp(34px,3.4vw,48px)] leading-[1.05] font-semibold">{step.title}</h3>
+                <p class="mt-3 max-w-[27em] text-[20px] text-pretty">{step.body}</p>
+                {step.mail && (
+                  <figure class="mail box mt-6 max-w-[430px] p-1.5">
+                    <blockquote class="grain bg-sheet px-5 py-4">
+                      <p class="font-semibold">{step.mail.subject}</p>
+                      <p class="mt-1 text-[17px]">{step.mail.text}</p>
+                    </blockquote>
+                  </figure>
+                )}
+                {step.commands && (
+                  <dl class="mt-6 max-w-[430px] rounded-box border-2 border-ink bg-night px-5 py-4 text-mist">
+                    {step.commands.map(([command, what]) => (
+                      <div class="py-1.5">
+                        <dt class="font-mono text-[16px] font-semibold text-sheet">{command}</dt>
+                        <dd class="text-[16px] text-dim">{what}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap relative h-0">
+    <div class="absolute right-[clamp(32px,9vw,150px)] bottom-0 h-[88px] w-[132px] overflow-hidden" data-reveal="peek"><div><Grep still /></div></div>
+  </div>
+
+  <section aria-labelledby="check" class="grain relative overflow-hidden bg-ink text-mist">
+        <div class="absolute inset-y-0 left-[-90px] hidden w-[210px] xl:block"><ServerRack /></div>
+    <div class="absolute inset-y-0 right-[-90px] hidden w-[210px] xl:block"><ServerRack /></div>
+    <div class="hazard absolute inset-x-0 top-0 h-3.5 border-b-2 border-night"></div>
+    <div class="wrap section-y relative">
+      <div class={`${twoColumns} items-start gap-x-10 gap-y-3.5`}>
+        <h2 id="check" class={`${sectionTitle} text-balance text-sheet`}>{t.check.title}</h2>
+        <div>
+          <p class="mt-1.5 text-pretty">{t.check.body}</p>
+          <p class="mt-3 text-pretty">{t.check.grep}</p>
+        </div>
+      </div>
+      <div class={`${twoColumns} mt-10 gap-x-10 gap-y-8`}>
+        <div class="flex flex-col" data-reveal="rise">
+          <h3 class="mb-2.5 leading-[1.4] font-semibold text-sheet">{t.check.before.title}</h3>
+          <div class={`${screen} content-start`}>
+            <TerminalRun lines={t.check.before.lines} result={t.check.before.result} />
+          </div>
+        </div>
+        <div class="turn-3 flex flex-col" data-reveal="rise">
+          <h3 class="mb-2.5 leading-[1.4] font-semibold text-sheet">{t.check.after.title}</h3>
+          <div class={screen}>
+            <TerminalRun lines={t.check.after.lines} result={t.check.after.result} code={t.check.after.code} />
+            <pre aria-hidden="true" class="text-[16px] leading-tight text-dim">{dogArt}</pre>
+          </div>
+        </div>
+      </div>
+      <p class="mt-6 max-w-[36em]">{t.check.paste}</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="cases" class="overflow-hidden pt-[clamp(48px,5.4vw,72px)] pb-[clamp(56px,6vw,88px)]">
+    <div class="wrap">
+    <h2 id="cases" class={`mb-5 ${sectionTitle}`}>{t.cases.title}</h2>
+    <div class="rail mb-9 h-4 border-2 border-ink"></div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(480px,100%),1fr))] gap-6">
+      {
+        first && (
+          <div class="chained" data-reveal="hang"><article id={`case-${first.n}`} class={`${card} h-full`}>
+            <div class="bg-sky px-[clamp(16px,3vw,40px)] pt-8">
+              <ShopScene />
+            </div>
+            <div class="px-7 pt-[26px] pb-[30px]">
+              <div class="flex items-center gap-3.5">
+                <NumberTag n={first.n} act />
+                <span class="flex flex-wrap gap-2">
+                  <Chip tone="act">{t.cases.start}</Chip>
+                  <Chip>{first.topic}</Chip>
+                </span>
+              </div>
+              <h3 class="mt-4 text-[28px] leading-tight font-semibold">{first.title}</h3>
+              <p class="mt-2.5 text-pretty">{first.quote}</p>
+            </div>
+          </article></div>
+        )
+      }
+      <div class="flex flex-col gap-6">
+        {
+          others.map((item, i) => {
+            const Scene = scenes[i]!;
+            return (
+              <div class:list={["flex flex-auto", i === 0 ? "chained turn-1" : "linked turn-2"]} data-reveal="hang"><article id={`case-${item.n}`} class={`${card} flex flex-auto flex-wrap`}>
+                <div class="flex flex-[1_1_200px] items-end bg-sky px-5 pt-6">
+                  <div class="mx-auto w-full max-w-[230px]">
+                    <Scene />
+                  </div>
+                </div>
+                <div class="min-w-0 flex-[2_1_270px] p-6">
+                  <div class="flex items-center gap-3.5">
+                    <NumberTag n={item.n} />
+                    <Chip>{item.topic}</Chip>
+                  </div>
+                  <h3 class="mt-3.5 text-[22px] leading-[1.3] font-semibold">{item.title}</h3>
+                  <p class="mt-2 text-[17px] leading-[1.55] text-pretty">{item.quote}</p>
+                </div>
+              </article></div>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    </div>
+
+    <div class="belt mt-16" aria-hidden="true">
+      <div data-belt class="crates">
+        {
+          crates.map((n) => (
+            <div class="crate">
+              <div class="px-3">
+                <CaseIcon n={n < 8 ? n : 0} />
+              </div>
+              <div class:list={["plate", n < 8 ? "bg-yellow" : "bg-steel"]}>{String(n).padStart(2, "0")}</div>
+            </div>
+          ))
+        }
+      </div>
+      <div class="rollers"></div>
+    </div>
+
+    <div class="wrap">
+    <h3 class="mt-12 font-display text-[36px] leading-[1.15] font-semibold">{t.cases.allTitle}</h3>
+    <p class="mt-2 mb-7 max-w-[46em]">
+      {t.cases.allStart} <span class="marker">{t.cases.allMarked}</span>{t.cases.allEnd}
+    </p>
+    <div
+      class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-start gap-x-[clamp(24px,3.6vw,48px)] gap-y-10"
+    >
+      {
+        t.cases.levels.map((level, i) => (
+          <div data-reveal="rise" class={i ? `turn-${i}` : undefined}>
+            <h4
+              class:list={[
+                "mb-1 flex items-baseline justify-between gap-3 rounded-box border-2 border-ink px-3.5 pt-[9px] pb-2",
+                level.open ? "bg-yellow" : "bg-sheet",
+                "ribbed",
+              ]}
+            >
+              <span class="font-display text-[26px] leading-[1.2] font-semibold">{level.name}</span>
+              <span class:list={["text-[16px]", level.open ? "font-semibold" : "font-normal"]}>{level.status}</span>
+            </h4>
+            <ol class:list={["text-[17px] leading-[1.4]", !level.open && "text-muted"]}>
+              {level.titles.map((title, row) => (
+                <li data-case-row class="grid grid-cols-[40px_minmax(0,1fr)] border-b border-line py-2.5">
+                  <span class="font-display text-[21px] leading-6 font-medium">
+                    {String(level.first + row).padStart(2, "0")}
+                  </span>
+                  <span>{title}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="badges" class="pegboard relative overflow-hidden border-y-2 border-ink">
+    <div class="plank border-b-2 border-ink"></div>
+    <div class="wrap section-y">
+      <div class="flex items-start justify-between gap-8">
+      <div class="box inline-block max-w-full px-6 pt-[18px] pb-5">
+        <h2 id="badges" class={sectionTitle}>{t.badges.title}</h2>
+        <p class="mt-1.5">{t.badges.body} <span class="marker">{t.badges.marked}</span></p>
+      </div>
+      <div class="hidden w-[min(46%,520px)] md:block"><ToolBoard /></div>
+      </div>
+      <ul class="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-9">
+        {
+          badges.map((badge, i) => (
+            <li class="flex min-w-0 flex-[0_1_clamp(130px,15.4vw,200px)] flex-col items-center">
+              <span class="relative z-10 size-3.5 rounded-full bg-ink" />
+              <div data-reveal="hang" class={`medal turn-${(i % 5) + 1}`}><div class="shine" data-sway={i % 2 ? "1.2" : "0.8"}><Image src={badge.src} alt="" class="w-[160px] max-w-none" /></div></div>
+              <div class="box mt-1.5 w-full flex-[1_0_auto] px-2 pt-[9px] pb-[11px] text-center text-[16px] leading-[1.35]">
+                <h3 class="font-display text-[22px] leading-[1.2] font-semibold">{badge.name}</h3>
+                <p>{badge.rule}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="plank border-t-2 border-ink"></div>
+  </section>
+
+  <AboutChapter />
+
+  <section aria-labelledby="ready" class="dusk relative overflow-hidden">
+    <div data-drift="-0.05" data-from-bottom class="absolute bottom-[90px] left-[52%] size-[clamp(150px,20vw,280px)]">
+      <div class="sun-low size-full rounded-full"></div>
+    </div>
+    <div class="absolute inset-x-0 bottom-0"><Yard time="dusk" fromBottom speeds={[-0.12, -0.05]} /></div>
+    <div
+      class="wrap relative flex flex-wrap items-end justify-between gap-x-16 gap-y-8 pt-[clamp(56px,8vw,130px)]"
+    >
+      <div class="max-w-[560px] min-w-0 flex-[1_1_440px] pb-[clamp(0px,5.4vw,72px)]">
+        <h2 id="ready" class={sectionTitle}>{t.ready.title}</h2>
+        <p class="mt-3.5 mb-[26px] text-pretty">{t.ready.body}</p>
+        <SignInButton />
+      </div>
+      <div class="relative min-w-0 flex-[0_1_460px]">
+        <LaptopScene />
+        <div class="absolute bottom-0 left-[4%] w-[34%]"><Grep /></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .step {
+    transition: opacity 0.3s;
+  }
+  :global(.motion) .step:not([data-reached]) {
+    opacity: 0.7;
+  }
+  .mail {
+    rotate: -1.5deg;
+    background: repeating-linear-gradient(-45deg, #e8704f 0 12px, #f6f8f6 12px 20px, #2b62c4 20px 32px, #f6f8f6 32px 40px);
+  }
+  .chained,
+  .linked {
+    position: relative;
+  }
+  .chained::before,
+  .linked::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 12%;
+    right: 12%;
+    height: 38px;
+    border-inline: 5px dotted var(--color-ink);
+  }
+  .linked::before {
+    height: 24px;
+  }
+  .belt {
+    border-block: 2px solid var(--color-ink);
+    background: var(--color-sheet) url("../assets/grain.png");
+  }
+  .crates {
+    display: flex;
+    gap: 22px;
+    width: max-content;
+    padding: 26px clamp(20px, 6vw, 90px) 0;
+    transform: translateX(var(--shift, 0));
+  }
+  .crate {
+    width: 150px;
+    text-align: center;
+  }
+  .plate {
+    margin-top: -2px;
+    border: 2px solid var(--color-ink);
+    border-bottom: 0;
+    font: 600 24px/34px var(--font-display);
+  }
+  .rollers {
+    height: 34px;
+    border-top: 5px solid var(--color-ink);
+    background: radial-gradient(circle, var(--color-sheet) 3px, var(--color-ink) 3.5px 5px, #c7d1cd 5.5px 12px, var(--color-ink) 12.5px 14px, transparent 14.5px) 0
+      0 / 44px 30px #8fa0a0;
+  }
+  .plank {
+    height: 26px;
+    background: repeating-linear-gradient(91deg, transparent 0 90px, #b98548 90px 92px),
+      repeating-linear-gradient(1deg, #ddae74 0 6px, #cf9d61 6px 8px);
+  }
+  .medal {
+    margin-top: -9px;
+  }
+  .shine {
+    position: relative;
+    transform-origin: 50% 0;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 13%;
+    border-radius: 50%;
+    background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / 0.75) 48% 54%, transparent 60%) no-repeat 160% 0 / 260% 100%;
+  }
+  li:hover .shine {
+    transform: scale(1.09);
+  }
+  li:hover .shine::after {
+    background-position: -40% 0;
+    transition: background-position 0.7s ease-out;
+  }
+</style>

@@ -29,11 +29,15 @@ function pullCord() {
   root.dataset.power = room - scrollY < 40 ? "on" : "off";
 }
 
-function markMenu() {
-  if (!aboutLink || !aboutStart || !aboutEnd) return;
+function inAbout() {
+  if (!aboutStart || !aboutEnd) return false;
   const middle = innerHeight / 2;
-  const inside = aboutStart.getBoundingClientRect().top < middle && aboutEnd.getBoundingClientRect().top > middle;
-  if (inside) aboutLink.setAttribute("aria-current", "location");
+  return aboutStart.getBoundingClientRect().top < middle && aboutEnd.getBoundingClientRect().top > middle;
+}
+
+function markMenu() {
+  if (!aboutLink) return;
+  if (inAbout()) aboutLink.setAttribute("aria-current", "location");
   else aboutLink.removeAttribute("aria-current");
 }
 
@@ -141,8 +145,62 @@ if (calm.matches) {
     { rootMargin: "0px 0px -12% 0px" },
   );
   hidden.forEach((el) => watcher.observe(el));
-  // Turning motion on makes the page taller, so line a link like /#data up again.
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+}
+
+// Addresses here are plain paths and never carry a #. /about is this same page, opened further down,
+// and every other jump on the page leaves the address alone.
+const isFront = aboutStart !== null;
+
+function goTo(id: string, behavior: ScrollBehavior) {
+  const target = id === "top" ? document.body : document.getElementById(id);
+  if (!target) return;
+  if (id === "top") scrollTo({ top: 0, behavior });
+  else target.scrollIntoView({ behavior });
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+
+function pick(id: string) {
+  const picked = document.getElementById(id)?.closest("[id^='case-']");
+  if (!picked) return;
+  document.querySelector("[data-picked]")?.removeAttribute("data-picked");
+  picked.setAttribute("data-picked", "");
+  dispatchEvent(new Event("casepicked"));
+}
+
+if (isFront) {
+  addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = (e.target as Element | null)?.closest("a")?.getAttribute("href");
+    if (!href) return;
+    const smooth = calm.matches ? "instant" : "smooth";
+    if (href.startsWith("#")) {
+      e.preventDefault();
+      pick(href.slice(1));
+      goTo(href.slice(1), smooth);
+    } else if (href === "/" || href === "/about") {
+      e.preventDefault();
+      if (location.pathname !== href) {
+        // Remember the place being left, so Back returns to it.
+        history.replaceState({ y: scrollY }, "");
+        history.pushState(null, "", href);
+      }
+      goTo(href === "/" ? "top" : "about", smooth);
+    }
+  });
+  // Scrolling in or out of the workshop by hand counts too.
+  addEventListener("scrollend", () => {
+    const here = inAbout() ? "/about" : "/";
+    if (location.pathname !== here) history.replaceState(null, "", here);
+  });
+  addEventListener("popstate", (e) => {
+    const y = (e.state as { y?: number } | null)?.y;
+    if (y !== undefined) scrollTo({ top: y, behavior: "instant" });
+    else goTo(location.pathname === "/about" ? "about" : "top", "instant");
+  });
+  // On a reload the browser puts you back where you were by itself.
+  const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (root.dataset.start && visit?.type === "navigate") goTo(root.dataset.start, "instant");
 }
 
 addEventListener("scroll", queue, { passive: true });

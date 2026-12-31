@@ -1,4 +1,6 @@
 ---
-// About moved onto the front page. This keeps the old address working.
-return Astro.redirect("/#about");
+import FrontPage from "../components/FrontPage.astro";
 ---
+
+{/* The same page as the front page, opened at the workshop door. */}
+<FrontPage start="about" />

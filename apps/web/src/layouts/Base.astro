@@ -8,12 +8,14 @@ interface Props {
   description: string;
   /** Marks where you are in the main menu. */
   current?: "sign-in";
+  /** The part of the front page to open at. */
+  start?: "about" | undefined;
 }
-const { title, description, current } = Astro.props;
+const { title, description, current, start } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-power="off">
+<html lang="en" data-power="off" data-start={start}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

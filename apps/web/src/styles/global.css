@@ -54,6 +54,10 @@
     outline: 3px solid var(--color-ink);
     box-shadow: 0 0 0 6px var(--color-yellow);
   }
+  /* Places the page moves focus to after a jump. They aren't controls, so no ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
   h1,
   h2 {
     @apply font-display font-semibold;

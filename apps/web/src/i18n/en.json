@@ -254,6 +254,8 @@
     }
   },
   "about": {
+    "title": "About BrokenYard",
+    "description": "What BrokenYard is for, how it runs, and exactly what it stores about you.",
     "hero": {
       "title": "A place to practice fixing things",
       "body": "Most Docker lessons show you how to build something that works. BrokenYard starts where it stops working."

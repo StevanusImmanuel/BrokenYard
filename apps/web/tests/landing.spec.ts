@@ -31,7 +31,7 @@ test("a tag on the scrap pile points at its case", async ({ page }) => {
 
   // Click the label itself: the middle of the link's box is the empty space beside its string.
   await page.getByRole("link", { name: "Case 02, every deploy wipes the data" }).getByText("02").click();
-  await expect(page).toHaveURL(/#case-02$/);
+  await expect(page).toHaveURL(/4321\/$/);
   await expect(page.locator("#case-02")).toBeInViewport();
   await expect(page.locator("#case-02")).not.toHaveCSS("box-shadow", "none");
   await expect(page.locator("#case-01")).toHaveCSS("box-shadow", "none");

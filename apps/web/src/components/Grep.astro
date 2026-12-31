@@ -72,7 +72,7 @@ const attrs = still
   const grins = new WeakMap<HTMLElement, number>();
   const dogs = [...document.querySelectorAll<HTMLElement>("[data-grep]")];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const picked = () => /^#case-0[1-3]$/.test(location.hash);
+  const picked = () => document.querySelector("[data-picked]") !== null;
 
   function settle(dog: HTMLElement) {
     const role = dog.dataset.grep;
@@ -90,7 +90,7 @@ const attrs = still
       grins.set(dog, window.setTimeout(() => settle(dog), 1600));
     });
   }
-  addEventListener("hashchange", () => dogs.forEach(settle));
+  addEventListener("casepicked", () => dogs.forEach(settle));
   new MutationObserver(() => {
     for (const dog of dogs) if (dog.dataset.grep === "sleeper") settle(dog);
   }).observe(document.documentElement, { attributeFilter: ["data-power"] });

@@ -10,32 +10,61 @@ test("About is part of the front page, and the menu takes you there with the doo
   expect(await progress(page, "door")).toBe(0);
 
   await about.click();
-  await expect(page).toHaveURL(/\/#about$/);
+  await expect(page).toHaveURL(/\/about$/);
   await expect.poll(() => progress(page, "door"), { timeout: 8000 }).toBe(1);
   await expect(page.getByRole("heading", { name: "A place to practice fixing things" })).toBeInViewport();
   await expect(about).toHaveAttribute("aria-current", "location");
 });
 
-test("the logo brings you back to the top", async ({ page }) => {
-  await page.goto("/#about");
-  await page.getByRole("banner").getByRole("link", { name: "BrokenYard" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
-});
-
-test("the old address still works", async ({ page }) => {
+test("the logo brings you back to the top, and the address follows", async ({ page }) => {
   await page.goto("/about");
-  await expect(page).toHaveURL(/\/#about$/);
+  await page.getByRole("banner").getByRole("link", { name: "BrokenYard" }).click();
+  await expect(page).toHaveURL(/4321\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ timeout: 8000 });
 });
 
-for (const [hash, name] of [
-  ["about", "A place to practice fixing things"],
-  ["data", "What we store about you"],
-] as const) {
-  test(`opening #${hash} directly lands on "${name}"`, async ({ page }) => {
-    await page.goto(`/#${hash}`);
-    await expect(page.getByRole("heading", { name })).toBeInViewport();
-  });
-}
+test("/about is a real address: open it, reload it, share it", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page).toHaveTitle(/^About BrokenYard/);
+  const heading = page.getByRole("heading", { name: "A place to practice fixing things" });
+  await expect(heading).toBeInViewport();
+  await expect(page).toHaveURL(/\/about$/);
+  await page.reload();
+  await expect(heading).toBeInViewport();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test("back and forward move between the front page and About", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "About" }).click();
+  const heading = page.getByRole("heading", { name: "A place to practice fixing things" });
+  await expect(heading).toBeInViewport({ timeout: 8000 });
+  await page.goBack();
+  await expect(page).toHaveURL(/4321\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ timeout: 8000 });
+  await page.goForward();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(heading).toBeInViewport({ timeout: 8000 });
+});
+
+test("the address keeps up when you just scroll", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#why").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(page).toHaveURL(/\/about$/);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(page).toHaveURL(/4321\/$/);
+});
+
+test("no link on the page ever puts a # in the address", async ({ page }) => {
+  await page.goto("/");
+  const jumps = page.locator("a[href*='#']");
+  const count = await jumps.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    await jumps.nth(i).dispatchEvent("click");
+    expect(page.url()).not.toContain("#");
+  }
+});
 
 test("the workshop door rolls up as you scroll, and down again on the way back", async ({ page }) => {
   await page.goto("/");
@@ -63,7 +92,7 @@ test("the code slides through the slot as you scroll", async ({ page }) => {
 });
 
 test("says what's stored, what isn't, and how long copies last", async ({ page }) => {
-  await page.goto("/#data");
+  await page.goto("/about");
   const data = page.getByRole("region", { name: "What we store about you" });
   await expect(data.getByRole("term")).toHaveText([
     "Your GitHub ID",

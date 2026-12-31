@@ -24,6 +24,7 @@ Every change goes through a pull request, and CI has to pass before it's merged.
 - **No secrets.** The repo is public, and so is its history. Real values go in `.dev.vars`, which Git ignores.
 - **Obviously fake passwords.** Practice systems need passwords too. Make them look fake.
 - **Scripts get read line by line.** People run our scripts on their own laptops, so changes to `tools/`, `.github/` and any `check.sh` take longer to review.
+- **Clean addresses.** Every page and part has a plain path, like `/about`. Nothing puts a `#` in the address.
 - **Plain English.** Write the way you'd explain it to a teammate.
 
 ## License
