@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brokenyard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Everything else is a plain file, and those requests are free.
+    "run_worker_first": ["/api/*", "/app", "/app/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "brokenyard-local", "database_id": "local", "migrations_dir": "migrations" }],
+  "ratelimits": [
+    { "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    "APP_URL": "http://localhost:8787",
+    // GitHub IDs of the community admins, separated by commas. Never usernames: people can change those.
+    "ADMIN_GITHUB_IDS": "205049021"
+  },
+  "secrets": { "required": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "BETTER_AUTH_SECRET"] },
+  // Case files are read as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml", "**/*.md"], "fallthrough": true }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "send_metrics": false,
+  "observability": { "enabled": true },
+  "dev": { "port": 8787 }
+}

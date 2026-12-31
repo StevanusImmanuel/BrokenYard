@@ -124,7 +124,7 @@ test("a name is only ever text", async ({ page }) => {
 test("without a session you go to sign in", async ({ page }) => {
   await page.route("/api/me", (route) => route.fulfill({ status: 401, json: {} }));
   await page.goto("/app");
-  await expect(page).toHaveURL("/sign-in/ended");
+  await expect(page).toHaveURL("/sign-in/ended?next=%2Fapp");
 });
 
 test("when the API is down, you can try again", async ({ page }) => {

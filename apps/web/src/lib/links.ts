@@ -1,8 +1,15 @@
+/** Where to go after signing in: the page someone was on, but only ever one of ours under /app. */
+export const nextPage = (query: string) => {
+  const next = new URLSearchParams(query).get("next") ?? "";
+  return /^\/app(\/[\w/-]*)?(\?[^\\]*)?$/.test(next) ? next : "/app";
+};
+
 export const links = {
   home: "/",
   about: "/about",
   signIn: "/sign-in",
   signInEnded: "/sign-in/ended",
+  signInEndedOn: (page: string) => `/sign-in/ended?next=${encodeURIComponent(page)}`,
   dashboard: "/app",
   cases: "/app/cases",
   case: (slug: string) => `/app/cases/${slug}`,

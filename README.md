@@ -4,7 +4,7 @@ Fix broken servers before it's your job to.
 
 BrokenYard gives you small systems that are already broken. Run one on your laptop with Docker, find out why, and fix it.
 
-**It's still being built.** The front page is built, but you can't sign in or open a case yet.
+**It's still being built.** The website and the API work on a laptop, but there's nothing to download or sign in to online yet.
 
 ## How it'll work
 
@@ -35,6 +35,16 @@ pnpm --filter web dev
 ```
 
 Its browser tests need Chromium once: `pnpm --filter web exec playwright install chromium`. Then run `pnpm --filter web test:e2e`.
+
+That one makes up its own data, so you can look at every page without an account.
+
+To run the website, the API and a local database together:
+
+1. Create a [GitHub OAuth App](https://github.com/settings/developers) with `http://localhost:8787/api/auth/callback/github` as its callback.
+2. Copy `.env.example` to `apps/api/.dev.vars` and fill it in.
+3. Run `pnpm --filter api dev` and open `http://localhost:8787`.
+
+After changing `apps/api/src/db/schema.ts`, run `pnpm --filter api db:generate` and commit the migration it writes.
 
 | Folder | What's in it |
 |---|---|

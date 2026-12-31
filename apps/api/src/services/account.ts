@@ -1,0 +1,68 @@
+import { earnedBadges, type BadgeId, type Me, type ProfileEdit, type Solve } from "contract";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { cases } from "../cases";
+import type { Database } from "../db";
+import { discussion, progress, reply, user, userBadge } from "../db/schema";
+import type { User } from "../env";
+import { isTaken, Refusal } from "../errors";
+import { countWaiting } from "./moderation";
+import { isReserved } from "./username";
+
+type Row = typeof progress.$inferSelect;
+
+const statusOf = (row: Row) => (row.solvedAt ? "solved" : row.gaveUpAt ? "gave_up" : "in_progress");
+
+export async function readMe(db: Database, { id, username, displayName, bio, isAdmin }: User): Promise<Me> {
+  const [rows, badges, best, reportsWaiting] = await Promise.all([
+    db.select().from(progress).where(eq(progress.userId, id)).orderBy(progress.startedAt),
+    db.select().from(userBadge).where(eq(userBadge.userId, id)).orderBy(userBadge.earnedAt),
+    // Picking your own answer is fine, but it doesn't count as helping someone.
+    db.$count(discussion, and(sql`${discussion.authorId} is not ${id}`, inArray(discussion.acceptedReplyId, db.select({ id: reply.id }).from(reply).where(and(eq(reply.authorId, id), eq(reply.isHidden, false)))))),
+    isAdmin ? countWaiting(db) : 0,
+  ]);
+  return {
+    username,
+    displayName,
+    bio,
+    role: isAdmin ? "admin" : "member",
+    reportsWaiting,
+    bestAnswers: best,
+    progress: rows.map((row) => {
+      const status = statusOf(row);
+      return {
+        caseId: row.caseId,
+        status,
+        hintsOpened: row.hintsOpened,
+        sessionCode: row.sessionCode,
+        startedAt: row.startedAt.toISOString(),
+        finishedAt: (row.solvedAt ?? row.gaveUpAt)?.toISOString() ?? null,
+        lesson: status === "in_progress" ? null : (cases.find((one) => one.id === row.caseId)?.debrief?.lesson ?? null),
+      };
+    }),
+    badges: badges.map(({ badgeId, earnedAt }) => ({ id: badgeId as BadgeId, earnedAt: earnedAt.toISOString() })),
+  };
+}
+
+export async function editProfile(db: Database, me: User, { username, displayName, bio }: ProfileEdit): Promise<User> {
+  if (username !== me.username && isReserved(username)) throw new Refusal("USERNAME_TAKEN");
+  const edit = { username, bio: bio || null };
+  try {
+    await db.update(user).set({ ...edit, name: displayName, updatedAt: new Date() }).where(eq(user.id, me.id));
+  } catch (e) {
+    throw isTaken(e, "user.username") ? new Refusal("USERNAME_TAKEN") : e;
+  }
+  return { ...me, ...edit, displayName };
+}
+
+/** Everything goes with it, except questions and replies. Those lose their author. */
+export const deleteAccount = (db: Database, id: string) => db.delete(user).where(eq(user.id, id));
+
+/** Hands out the badges they've just earned, and says which. Asking twice doesn't give two. */
+export async function giveBadges(db: Database, userId: string) {
+  const rows = await db.select().from(progress).where(eq(progress.userId, userId));
+  const solves: Solve[] = rows.filter((row) => row.solvedAt).map((row) => ({ caseId: row.caseId, hintsOpened: row.hintsOpened, gaveUp: row.gaveUpAt !== null }));
+  const earnedAt = new Date();
+  const earned = earnedBadges(solves).map((badgeId) => ({ userId, badgeId, earnedAt }));
+  const fresh = earned.length ? await db.insert(userBadge).values(earned).onConflictDoNothing().returning({ id: userBadge.badgeId }) : [];
+  return { solvedCount: solves.length, newBadges: fresh.map(({ id }) => id as BadgeId) };
+}

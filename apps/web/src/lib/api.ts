@@ -31,7 +31,7 @@ export async function getMe(): Promise<Me> {
     return await ask<Me>("GET", "/api/me");
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "SIGN_IN_REQUIRED") throw e;
-    location.replace(links.signInEnded);
+    location.replace(links.signInEndedOn(location.pathname + location.search));
     return new Promise(() => {});
   }
 }

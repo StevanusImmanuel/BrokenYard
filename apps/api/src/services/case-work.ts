@@ -1,0 +1,77 @@
+import { completionCode, normalizeCode, type StartReply, type SubmitReply } from "contract";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { openCase } from "../cases";
+import type { Database } from "../db";
+import { progress } from "../db/schema";
+import type { User } from "../env";
+import { Refusal } from "../errors";
+import { giveBadges } from "./account";
+
+const MAX_WRONG = 10;
+const LOCK_MS = 10 * 60 * 1000;
+/** Without I, L, O and 0, which are easy to misread. 32 of them, so every byte lands evenly. */
+const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ123456789";
+const newSessionCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => LETTERS[byte % LETTERS.length]).join("");
+
+const mine = (user: User, caseId: string) => and(eq(progress.userId, user.id), eq(progress.caseId, caseId));
+
+async function started(db: Database, user: User, caseId: string) {
+  const row = await db.query.progress.findFirst({ where: mine(user, caseId) });
+  if (!row) throw new Refusal("NOT_FOUND");
+  return row;
+}
+
+/** Starting again gives the same code, so whatever is on their laptop keeps working. */
+export async function startCase(db: Database, user: User, id: string): Promise<StartReply> {
+  const { slug } = openCase(id);
+  await db.insert(progress).values({ userId: user.id, caseId: id, sessionCode: newSessionCode(), startedAt: new Date() }).onConflictDoNothing({ target: [progress.userId, progress.caseId] });
+  const { sessionCode } = await started(db, user, id);
+  return { caseId: id, sessionCode, download: `/app/downloads/${id}-${slug}.zip` };
+}
+
+export async function submitCode(db: Database, user: User, id: string, typed: string): Promise<SubmitReply> {
+  const { salt } = openCase(id);
+  const row = await started(db, user, id);
+  const now = new Date();
+  if (row.lockedUntil && row.lockedUntil > now) throw new Refusal("TOO_MANY_ATTEMPTS");
+  const code = normalizeCode(typed);
+  if (!code) throw new Refusal("INVALID_INPUT");
+  if (code !== (await completionCode(row.sessionCode, id, salt))) {
+    // Counted by the database, so guesses sent at the same moment all count.
+    const wrong = sql`case when ${progress.lockedUntil} <= ${now.getTime()} then 1 else ${progress.wrongCodes} + 1 end`;
+    await db
+      .update(progress)
+      .set({ wrongCodes: wrong, lockedUntil: sql`case when (${wrong}) >= ${MAX_WRONG} then ${now.getTime() + LOCK_MS} end` })
+      .where(mine(user, id));
+    throw new Refusal("CODE_MISMATCH");
+  }
+  await db.update(progress).set({ solvedAt: now }).where(and(mine(user, id), isNull(progress.solvedAt)));
+  return { status: "solved", ...(await giveBadges(db, user.id)) };
+}
+
+/** Giving up on a case that's solved changes nothing. */
+export async function giveUp(db: Database, user: User, id: string) {
+  openCase(id);
+  const row = await started(db, user, id);
+  if (row.solvedAt) return { status: "solved" };
+  await db.update(progress).set({ gaveUpAt: new Date() }).where(and(mine(user, id), isNull(progress.solvedAt), isNull(progress.gaveUpAt)));
+  return { status: "gave_up" };
+}
+
+export async function openHint(db: Database, user: User, id: string, no: number) {
+  if (!(no >= 1 && no <= openCase(id).hints)) throw new Refusal("NOT_FOUND");
+  await started(db, user, id);
+  // Reading hints after you've solved it doesn't count against you.
+  await db
+    .update(progress)
+    .set({ hintsOpened: sql`max(${progress.hintsOpened}, ${no})` })
+    .where(and(mine(user, id), isNull(progress.solvedAt)));
+}
+
+export async function readDebrief(db: Database, user: User, id: string) {
+  const { debrief } = openCase(id);
+  if (user.isAdmin) return debrief;
+  const row = await started(db, user, id);
+  if (!row.solvedAt && !row.gaveUpAt) throw new Refusal("CASE_LOCKED");
+  return debrief;
+}

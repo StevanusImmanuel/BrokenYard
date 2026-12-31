@@ -1,4 +1,6 @@
 // The sign-in button. It asks the API for GitHub's address and goes there, and the gate opens on the way.
+import { nextPage } from "../lib/links";
+
 const root = document.documentElement;
 const house = document.querySelector<HTMLElement>("[data-gatehouse]")!;
 const button = document.querySelector<HTMLButtonElement>("[data-sign-in]")!;
@@ -44,7 +46,7 @@ async function askForAddress() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       provider: "github",
-      callbackURL: "/app",
+      callbackURL: nextPage(location.search),
       errorCallbackURL: "/sign-in/cancelled",
     }),
     signal: AbortSignal.timeout(GIVE_UP_MS),
@@ -85,6 +87,3 @@ house.addEventListener("pointermove", (e) => {
 });
 
 cord?.style.setProperty("--pulled", "0.55");
-
-// Keeps this file its own module, so its names stay private.
-export {};

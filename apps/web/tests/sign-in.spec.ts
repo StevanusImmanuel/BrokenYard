@@ -165,3 +165,25 @@ for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768],
     }
   });
 }
+
+for (const [next, goes] of [
+  ["/app/community/question?id=q1", "/app/community/question?id=q1"],
+  ["https://evil.example/app", "/app"],
+  ["//evil.example", "/app"],
+  ["/app/../../evil", "/app"],
+  ["/app\\evil.example", "/app"],
+  ["/apple", "/app"],
+] as const) {
+  test(`signing in on the way to ${next} ends up at ${goes}`, async ({ page }) => {
+    await fakeGitHub(page);
+    let sent: { callbackURL?: string } = {};
+    await page.route(api, async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: { url: github, redirect: true } });
+    });
+    await page.goto(`/sign-in/ended?next=${encodeURIComponent(next)}`);
+    await button(page).click();
+    await expect(page).toHaveURL(github);
+    expect(sent.callbackURL).toBe(goes);
+  });
+}

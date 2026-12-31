@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+# These work without running their install scripts, so nothing from npm runs on install.
+allowBuilds:
+  esbuild: false
+  workerd: false

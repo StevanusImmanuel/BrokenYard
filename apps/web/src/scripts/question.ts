@@ -93,9 +93,10 @@ function draw(post: Post, type: Type) {
 
   const best = type === "reply" && question.acceptedReplyId === post.id;
   get("best").hidden = !best;
-  get("pick").hidden = type !== "reply" || !question.isMine || post.isMine || question.acceptedReplyId !== null;
+  get("pick").hidden = type !== "reply" || !question.isMine || post.isMine || post.isHidden || question.acceptedReplyId !== null;
   get("unpick").hidden = !best || !question.isMine;
-  get("edit").hidden = get("remove").hidden = !post.isMine;
+  get("remove").hidden = !post.isMine;
+  get("edit").hidden = !post.isMine || post.isHidden;
   get("report").hidden = post.isMine || post.isHidden || isAdmin;
   get("hide").hidden = !isAdmin;
   get("hide").textContent = post.isHidden ? t.putBack : t.hide;
