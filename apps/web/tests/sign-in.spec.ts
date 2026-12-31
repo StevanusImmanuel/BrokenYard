@@ -150,3 +150,18 @@ test("the torch lights the ground, and never covers the moon or the card", async
   const card = await stack(...(await middle("[data-layer=card]")));
   expect(card[0]).toBe("card");
 });
+
+for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1152, 800], [1280, 720], [1920, 1000]] as const) {
+  test(`the whole moon is in clear sky at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/sign-in");
+    const moon = (await page.locator("[data-layer=moon]").boundingBox())!;
+    expect(moon.x + moon.width).toBeLessThanOrEqual(width);
+    for (const part of ["[data-layer=card]", "[data-layer=sign]"]) {
+      const box = (await page.locator(part).boundingBox())!;
+      const apart =
+        moon.x + moon.width <= box.x || box.x + box.width <= moon.x || moon.y + moon.height <= box.y || box.y + box.height <= moon.y;
+      expect(apart, `the moon is behind ${part}`).toBe(true);
+    }
+  });
+}
