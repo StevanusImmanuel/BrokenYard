@@ -1,0 +1,13 @@
+---
+interface Props {
+  n: string;
+  act?: boolean;
+}
+const { n, act = false } = Astro.props;
+---
+
+<svg aria-hidden="true" viewBox="0 0 90 52" class="block h-11 w-[76px] flex-none" stroke="#1E2B2E" stroke-width="2.4" stroke-linejoin="round">
+  <path d="M3 14L14 3h73v46H14L3 38z" fill={act ? "#F0B92D" : "#F6F8F6"} />
+  <circle cx="17" cy="26" r="4" fill="#F6F8F6" />
+  <text x="54" y="38" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[34px] font-semibold">{n}</text>
+</svg>

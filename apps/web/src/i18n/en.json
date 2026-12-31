@@ -1,0 +1,207 @@
+{
+  "common": {
+    "name": "BrokenYard",
+    "mainNav": "Main",
+    "about": "About",
+    "signIn": "Sign in",
+    "signInGitHub": "Sign in with GitHub",
+    "license": "Code under AGPL-3.0. Case content under CC BY 4.0.",
+    "source": "Source on GitHub",
+    "petGrep": "Grep, the yard dog. Pet him"
+  },
+  "landing": {
+    "title": "BrokenYard: fix broken servers before it's your job to",
+    "description": "BrokenYard gives you small systems that are already broken. Run one on your laptop, find out why, and fix it.",
+    "hero": {
+      "titleStart": "Fix",
+      "titleMarked": "broken servers",
+      "titleEnd": "before it's your job to.",
+      "body": "BrokenYard gives you small systems that are already broken. Run one on your laptop, find out why, and fix it.",
+      "why": "We use your GitHub account to save your progress. We can't see your code.",
+      "pile": "A scrap pile of old machines. Three of them carry numbered tags: 01, a small shop with its cable unplugged. 02, a storage drum on its side with its contents falling out. 03, a monitor showing 502.",
+      "tags": [
+        "Case 01, the shop went down after an update",
+        "Case 02, every deploy wipes the data",
+        "Case 03, the site is up, but it says 502"
+      ]
+    },
+    "cases": {
+      "title": "A few of the cases",
+      "start": "Start here",
+      "shopScene": "The shop and its database, with the cable between them unplugged and unanswered emails piling up",
+      "featured": [
+        {
+          "n": "01",
+          "topic": "Networking",
+          "title": "The shop went down after an update",
+          "quote": "“We shipped a new version this afternoon. It ran fine on my laptop. Now it's in Docker and the products page just throws an error.”"
+        },
+        {
+          "n": "02",
+          "topic": "Volumes",
+          "title": "Every deploy wipes the data",
+          "quote": "“There's no error. The shop comes back empty, like it's brand new.”"
+        },
+        {
+          "n": "03",
+          "topic": "Reverse proxy",
+          "title": "The site is up, but it says 502",
+          "quote": "“Nginx is running. The app is running. Visitors still get 502 Bad Gateway.”"
+        }
+      ],
+      "allTitle": "Everything in the yard",
+      "allStart": "There are 20 cases on the list.",
+      "allMarked": "The first seven open at launch",
+      "allEnd": ", and the harder ones follow.",
+      "levels": [
+        {
+          "name": "Beginner",
+          "status": "Open at launch",
+          "open": true,
+          "first": 1,
+          "titles": [
+            "The shop went down after an update",
+            "Every deploy wipes the data",
+            "The site is up, but it says 502",
+            "The container runs, the browser disagrees",
+            "Two services, one port",
+            "The database refuses to start",
+            "You fixed it, but the old version still shows"
+          ]
+        },
+        {
+          "name": "Intermediate",
+          "status": "Later",
+          "open": false,
+          "first": 8,
+          "titles": [
+            "The shop gives up before the database is ready",
+            "Installed modules go missing",
+            "Product photos won't upload",
+            "The script is there, but Docker can't find it",
+            "The image that got too big",
+            "The monthly report kills the shop",
+            "The shop and the database can't see each other",
+            "Healthy app, unhealthy container"
+          ]
+        },
+        {
+          "name": "Advanced",
+          "status": "Later",
+          "open": false,
+          "first": 16,
+          "titles": [
+            "A secret key ended up in the image",
+            "Orders vanish on every restart",
+            "New password, locked out",
+            "Bad release, roll it back",
+            "One long night"
+          ]
+        }
+      ]
+    },
+    "check": {
+      "title": "Run the check when you think it's fixed",
+      "body": "The broken system runs in Docker on your own laptop. The check looks at it and tells you what works and what still doesn't.",
+      "grep": "The dog is Grep. He lives in the yard, and he's good at sniffing through logs.",
+      "command": "$ ./yard check",
+      "passed": "Passed",
+      "failed": "Failed",
+      "waiting": "Not checked yet",
+      "before": {
+        "title": "First try",
+        "lines": [
+          [
+            "passed",
+            "Database is up"
+          ],
+          [
+            "failed",
+            "Products don't load from the database"
+          ],
+          [
+            "waiting",
+            "The shop survives a restart (waiting on the step above)"
+          ]
+        ],
+        "result": "1 of 3 passing. Stuck? Open hint 2."
+      },
+      "after": {
+        "title": "After the fix",
+        "lines": [
+          [
+            "passed",
+            "Database is up"
+          ],
+          [
+            "passed",
+            "Products load from the database"
+          ],
+          [
+            "passed",
+            "The shop survives a restart"
+          ]
+        ],
+        "result": "3 of 3 passing. Here's your code:",
+        "code": "K01-418B-AE6B"
+      },
+      "paste": "Paste the code here and the case is saved as solved."
+    },
+    "badges": {
+      "title": "Keep the parts you earn",
+      "body": "Badges go on your own wall.",
+      "marked": "There's no leaderboard.",
+      "list": [
+        {
+          "art": "bolt",
+          "name": "First Bolt",
+          "rule": "Solve your first case"
+        },
+        {
+          "art": "glove",
+          "name": "Hands Dirty",
+          "rule": "Solve 5 cases"
+        },
+        {
+          "art": "gauge",
+          "name": "Halfway There",
+          "rule": "Solve 10 cases"
+        },
+        {
+          "art": "hat",
+          "name": "Workshop Chief",
+          "rule": "Solve all 20"
+        },
+        {
+          "art": "toolbox",
+          "name": "Basics Done",
+          "rule": "Finish cases 01 to 07"
+        },
+        {
+          "art": "tape",
+          "name": "Past the Middle",
+          "rule": "Finish cases 08 to 15"
+        },
+        {
+          "art": "lantern",
+          "name": "Night Shift",
+          "rule": "Finish cases 16 to 20"
+        },
+        {
+          "art": "mask",
+          "name": "No Peeking",
+          "rule": "Solve 5 without hints"
+        },
+        {
+          "art": "mug",
+          "name": "Good Neighbor",
+          "rule": "Get 3 of your answers picked as best"
+        }
+      ]
+    },
+    "ready": {
+      "title": "You'll need a laptop and Docker",
+      "body": "Haven't got Docker yet? We'll help you set it up after you sign in, on Windows, macOS or Linux. BrokenYard is free."
+    }
+  }
+}

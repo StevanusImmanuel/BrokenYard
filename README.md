@@ -4,7 +4,7 @@ Fix broken servers before it's your job to.
 
 BrokenYard gives you small systems that are already broken. Run one on your laptop with Docker, find out why, and fix it.
 
-**It's still being built.** There's nothing to play with yet. The first case comes first, then the website.
+**It's still being built.** The front page is built, but you can't sign in or open a case yet.
 
 ## How it'll work
 
@@ -27,6 +27,14 @@ pnpm build
 ```
 
 Each command runs the script with the same name in every package that has one.
+
+To see the website while you work on it:
+
+```sh
+pnpm --filter web dev
+```
+
+Its browser tests need Chromium once: `pnpm --filter web exec playwright install chromium`. Then run `pnpm --filter web test:e2e`.
 
 | Folder | What's in it |
 |---|---|

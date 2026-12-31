@@ -1,0 +1,22 @@
+---
+import en from "../i18n/en.json";
+import { links } from "../lib/links";
+import Mark from "./Mark.astro";
+
+const t = en.common;
+---
+
+<header class="border-b-2 border-ink bg-paper">
+  <div class="wrap flex flex-wrap items-center gap-x-[clamp(20px,3.4vw,44px)] py-2.5">
+    <a
+      href={links.home}
+      class="inline-flex items-center gap-2.5 font-display text-[28px] leading-[44px] font-semibold whitespace-nowrap no-underline"
+    >
+      <span class="w-9 flex-none"><Mark /></span>{t.name}
+    </a>
+    <nav aria-label={t.mainNav} class="ml-auto flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
+      <a href={links.about}>{t.about}</a>
+      <a href={links.signIn} class="font-semibold">{t.signIn}</a>
+    </nav>
+  </div>
+</header>

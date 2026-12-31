@@ -1,0 +1,98 @@
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-600.css";
+@import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-mono/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "tailwindcss";
+
+/* Blue is scenery, coral is the broken thing, yellow is where to act, sand is for badges. */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next", Verdana, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --color-ink: #1e2b2e;
+  --color-night: #141d1f;
+  --color-muted: #4f5f62;
+  --color-edge: #7f8e8e;
+  --color-line: #a9b6b1;
+  --color-paper: #e9edea;
+  --color-sheet: #f6f8f6;
+  --color-mist: #dce5e1;
+  --color-dim: #9db0ae;
+  --color-sky: #cbe3ee;
+  --color-yellow: #f0b92d;
+  --color-yellow-bright: #ffcf52;
+  --color-marker: #ffd75e;
+  --color-coral-soft: #f0a184;
+  --color-ground: #e2c48c;
+  --color-sand: #ebd7ae;
+  --color-sand-hole: #d0b684;
+
+  --radius-box: 3px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper font-sans text-[18px] leading-[1.6] text-ink;
+  }
+  a {
+    @apply underline;
+  }
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+  :is(a, button, input):focus-visible {
+    outline: 3px solid var(--color-ink);
+    box-shadow: 0 0 0 6px var(--color-yellow);
+  }
+  h1,
+  h2 {
+    @apply font-display font-semibold;
+  }
+}
+
+@utility wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 3.2vw, 40px);
+}
+
+@utility section-y {
+  padding-block: clamp(48px, 5.4vw, 72px);
+}
+
+@utility box {
+  @apply rounded-box border-2 border-ink bg-sheet;
+}
+
+@utility marker {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  background: linear-gradient(var(--color-marker), var(--color-marker)) 0 88% / 100% 42% no-repeat;
+  box-decoration-break: clone;
+}
+
+@utility pegboard {
+  background: radial-gradient(circle, var(--color-sand-hole) 2.5px, transparent 3px) 0 0 / 28px 28px
+    var(--color-sand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

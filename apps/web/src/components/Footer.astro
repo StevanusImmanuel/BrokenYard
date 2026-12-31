@@ -1,0 +1,16 @@
+---
+import en from "../i18n/en.json";
+import { links } from "../lib/links";
+
+const t = en.common;
+---
+
+<footer class="border-t-2 border-ink bg-ink text-mist">
+  <div class="wrap flex flex-wrap justify-between gap-x-8 pt-3.5 pb-5.5 text-[16px] leading-[44px]">
+    <span class="py-2.5 leading-normal">{t.license}</span>
+    <span class="flex gap-7 text-sheet">
+      <a href={links.about} class="focus-visible:outline-sheet">{t.about}</a>
+      <a href={links.source} class="focus-visible:outline-sheet">{t.source}</a>
+    </span>
+  </div>
+</footer>

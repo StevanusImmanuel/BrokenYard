@@ -1,0 +1,215 @@
+---
+import { Image } from "astro:assets";
+import Backdrop from "../components/Backdrop.astro";
+import Chip from "../components/Chip.astro";
+import Grep from "../components/Grep.astro";
+import LaptopScene from "../components/LaptopScene.astro";
+import MonitorScene from "../components/MonitorScene.astro";
+import NumberTag from "../components/NumberTag.astro";
+import ScrapPile from "../components/ScrapPile.astro";
+import ShelfScene from "../components/ShelfScene.astro";
+import ShopScene from "../components/ShopScene.astro";
+import SignInButton from "../components/SignInButton.astro";
+import TerminalRun from "../components/TerminalRun.astro";
+import en from "../i18n/en.json";
+import Base from "../layouts/Base.astro";
+
+const t = en.landing;
+const [first, ...others] = t.cases.featured;
+const scenes = [ShelfScene, MonitorScene];
+
+const badgeFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/badges/*.svg", { eager: true });
+const badges = t.badges.list.map((badge) => {
+  const file = badgeFiles[`../assets/badges/${badge.art}.svg`];
+  if (!file) throw new Error(`No drawing for badge "${badge.art}"`);
+  return { ...badge, src: file.default };
+});
+
+const sectionTitle = "text-[44px] leading-[1.1]";
+const twoColumns = "grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))]";
+const card = "box scroll-mt-6 overflow-hidden target:shadow-[0_0_0_5px_var(--color-yellow)]";
+const screen =
+  "flex flex-auto flex-wrap items-end justify-between gap-x-6 gap-y-4 rounded-box border border-edge bg-night px-[clamp(16px,2.2vw,28px)] py-[22px] font-mono text-[15px] leading-[1.8]";
+const dogArt = String.raw`  __      _
+o'')}____//
+ ` + "`_/      )\n (_(_/-(_/";
+---
+
+<Base title={t.title} description={t.description}>
+  <section class="relative overflow-hidden border-b-2 border-ink bg-sky">
+    <div class="absolute inset-x-0 bottom-[46px]"><Backdrop /></div>
+    <div class="absolute inset-x-0 bottom-0 h-[46px] border-t-2 border-ink bg-ground"></div>
+    <div
+      class="wrap relative grid grid-cols-[repeat(auto-fit,minmax(min(480px,100%),1fr))] items-end gap-x-10 pb-[46px]"
+    >
+      <div class="self-start pt-[clamp(40px,5.6vw,72px)] pb-[clamp(16px,12vw,150px)]">
+        <h1 class="text-[clamp(48px,6.3vw,80px)] leading-[0.98] tracking-[-0.01em] text-balance">
+          {t.hero.titleStart} <span class="marker">{t.hero.titleMarked}</span> {t.hero.titleEnd}
+        </h1>
+        <p class="mt-6 mb-8 max-w-[30em] text-[20px] leading-[1.55] text-pretty">{t.hero.body}</p>
+        <SignInButton />
+        <p class="mt-3.5 max-w-[27em] text-[16px] leading-normal">{t.hero.why}</p>
+      </div>
+      <div class="relative mt-6">
+        <ScrapPile />
+        <div class="absolute bottom-0 left-[calc(-9.5%+12px)] w-[24.5%]"><Grep tracker /></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cases" class="wrap pt-[clamp(48px,5.4vw,72px)] pb-[clamp(120px,11vw,140px)]">
+    <h2 id="cases" class={`mb-6 ${sectionTitle}`}>{t.cases.title}</h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(480px,100%),1fr))] gap-6">
+      {
+        first && (
+          <article id={`case-${first.n}`} class={card}>
+            <div class="bg-sky px-[clamp(16px,3vw,40px)] pt-8">
+              <ShopScene />
+            </div>
+            <div class="px-7 pt-[26px] pb-[30px]">
+              <div class="flex items-center gap-3.5">
+                <NumberTag n={first.n} act />
+                <span class="flex flex-wrap gap-2">
+                  <Chip tone="act">{t.cases.start}</Chip>
+                  <Chip>{first.topic}</Chip>
+                </span>
+              </div>
+              <h3 class="mt-4 text-[28px] leading-tight font-semibold">{first.title}</h3>
+              <p class="mt-2.5 text-pretty">{first.quote}</p>
+            </div>
+          </article>
+        )
+      }
+      <div class="flex flex-col gap-6">
+        {
+          others.map((item, i) => {
+            const Scene = scenes[i]!;
+            return (
+              <article id={`case-${item.n}`} class={`${card} flex flex-auto flex-wrap`}>
+                <div class="flex flex-[1_1_200px] items-end bg-sky px-5 pt-6">
+                  <div class="mx-auto w-full max-w-[230px]">
+                    <Scene />
+                  </div>
+                </div>
+                <div class="min-w-0 flex-[2_1_270px] p-6">
+                  <div class="flex items-center gap-3.5">
+                    <NumberTag n={item.n} />
+                    <Chip>{item.topic}</Chip>
+                  </div>
+                  <h3 class="mt-3.5 text-[22px] leading-[1.3] font-semibold">{item.title}</h3>
+                  <p class="mt-2 text-[17px] leading-[1.55] text-pretty">{item.quote}</p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <h3 class="mt-14 font-display text-[36px] leading-[1.15] font-semibold">{t.cases.allTitle}</h3>
+    <p class="mt-2 mb-7 max-w-[46em]">
+      {t.cases.allStart} <span class="marker">{t.cases.allMarked}</span>{t.cases.allEnd}
+    </p>
+    <div
+      class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-start gap-x-[clamp(24px,3.6vw,48px)] gap-y-10"
+    >
+      {
+        t.cases.levels.map((level) => (
+          <div>
+            <h4
+              class:list={[
+                "mb-1 flex items-baseline justify-between gap-3 rounded-box border-2 border-ink px-3.5 pt-[9px] pb-2",
+                level.open ? "bg-yellow" : "bg-sheet",
+              ]}
+            >
+              <span class="font-display text-[26px] leading-[1.2] font-semibold">{level.name}</span>
+              <span class:list={["text-[16px]", level.open ? "font-semibold" : "font-normal"]}>{level.status}</span>
+            </h4>
+            <ol class:list={["text-[17px] leading-[1.4]", !level.open && "text-muted"]}>
+              {level.titles.map((title, i) => (
+                <li data-case-row class="grid grid-cols-[40px_minmax(0,1fr)] border-b border-line py-2.5">
+                  <span class="font-display text-[21px] leading-6 font-medium">
+                    {String(level.first + i).padStart(2, "0")}
+                  </span>
+                  <span>{title}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="wrap relative h-0">
+    <div class="absolute right-[clamp(32px,9vw,150px)] bottom-0 h-[88px] w-[132px] overflow-hidden"><Grep still /></div>
+  </div>
+
+  <section aria-labelledby="check" class="bg-ink text-mist">
+    <div class="wrap section-y">
+      <div class={`${twoColumns} items-start gap-x-10 gap-y-3.5`}>
+        <h2 id="check" class={`${sectionTitle} text-balance text-sheet`}>{t.check.title}</h2>
+        <div>
+          <p class="mt-1.5 text-pretty">{t.check.body}</p>
+          <p class="mt-3 text-pretty">{t.check.grep}</p>
+        </div>
+      </div>
+      <div class={`${twoColumns} mt-10 gap-x-10 gap-y-8`}>
+        <div class="flex flex-col">
+          <h3 class="mb-2.5 leading-[1.4] font-semibold text-sheet">{t.check.before.title}</h3>
+          <div class={`${screen} content-start`}>
+            <TerminalRun lines={t.check.before.lines} result={t.check.before.result} />
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <h3 class="mb-2.5 leading-[1.4] font-semibold text-sheet">{t.check.after.title}</h3>
+          <div class={screen}>
+            <TerminalRun lines={t.check.after.lines} result={t.check.after.result} code={t.check.after.code} />
+            <pre aria-hidden="true" class="text-[16px] leading-tight text-dim">{dogArt}</pre>
+          </div>
+        </div>
+      </div>
+      <p class="mt-6 max-w-[36em]">{t.check.paste}</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="badges" class="pegboard border-b-2 border-ink">
+    <div class="wrap section-y">
+      <div class="box inline-block max-w-full px-6 pt-[18px] pb-5">
+        <h2 id="badges" class={sectionTitle}>{t.badges.title}</h2>
+        <p class="mt-1.5">{t.badges.body} <span class="marker">{t.badges.marked}</span></p>
+      </div>
+      <ul class="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-9">
+        {
+          badges.map((badge) => (
+            <li class="flex min-w-0 flex-[0_1_clamp(130px,15.4vw,200px)] flex-col items-center">
+              <span class="size-3.5 rounded-full bg-ink" />
+              <Image src={badge.src} alt="" class="-mt-2 w-[145px] max-w-none" />
+              <div class="box mt-1.5 w-full flex-[1_0_auto] px-2 pt-[9px] pb-[11px] text-center text-[16px] leading-[1.35]">
+                <h3 class="font-display text-[22px] leading-[1.2] font-semibold">{badge.name}</h3>
+                <p>{badge.rule}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="ready" class="relative overflow-hidden bg-sky">
+    <div class="absolute inset-x-0 bottom-0"><Backdrop /></div>
+    <div
+      class="wrap relative flex flex-wrap items-end justify-between gap-x-16 gap-y-8 pt-[clamp(48px,5.4vw,72px)]"
+    >
+      <div class="max-w-[560px] min-w-0 flex-[1_1_440px] pb-[clamp(0px,5.4vw,72px)]">
+        <h2 id="ready" class={sectionTitle}>{t.ready.title}</h2>
+        <p class="mt-3.5 mb-[26px] text-pretty">{t.ready.body}</p>
+        <SignInButton />
+      </div>
+      <div class="relative min-w-0 flex-[0_1_460px]">
+        <LaptopScene />
+        <div class="absolute bottom-0 left-[4%] w-[34%]"><Grep /></div>
+      </div>
+    </div>
+  </section>
+</Base>

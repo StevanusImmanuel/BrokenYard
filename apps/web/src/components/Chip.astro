@@ -1,0 +1,15 @@
+---
+interface Props {
+  tone?: "plain" | "act";
+}
+const { tone = "plain" } = Astro.props;
+---
+
+<span
+  class:list={[
+    "inline-block rounded-box border-2 px-[9px] py-px text-[16px] leading-normal font-semibold",
+    tone === "act" ? "border-ink bg-yellow" : "border-edge bg-sheet",
+  ]}
+>
+  <slot />
+</span>
