@@ -16,6 +16,7 @@ export default defineConfig({
     // --ignore-lock keeps the server in the foreground, so Playwright can stop it.
     command: "pnpm build && pnpm exec astro preview --ignore-lock",
     url,
-    reuseExistingServer: !process.env.CI,
+    // Always test a fresh build, never whatever is still running from earlier.
+    reuseExistingServer: false,
   },
 });

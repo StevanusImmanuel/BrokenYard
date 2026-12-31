@@ -6,17 +6,65 @@ import Mark from "./Mark.astro";
 const t = en.common;
 ---
 
-<header class="border-b-2 border-ink bg-paper">
-  <div class="wrap flex flex-wrap items-center gap-x-[clamp(20px,3.4vw,44px)] py-2.5">
+<header id="top" class="grain sticky top-0 z-40 border-b-2 border-ink bg-paper">
+  <div class="flex items-center justify-between gap-5 px-[clamp(16px,2.2vw,32px)] py-2.5">
     <a
       href={links.home}
       class="inline-flex items-center gap-2.5 font-display text-[28px] leading-[44px] font-semibold whitespace-nowrap no-underline"
     >
       <span class="w-9 flex-none"><Mark /></span>{t.name}
     </a>
-    <nav aria-label={t.mainNav} class="ml-auto flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
+    <nav aria-label={t.mainNav} class="flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
       <a href={links.about}>{t.about}</a>
       <a href={links.signIn} class="font-semibold">{t.signIn}</a>
     </nav>
   </div>
+
+  {/* The cord: scrolling pulls it across the page, and at the bottom it reaches the socket. */}
+  <div data-cord aria-hidden="true" class="cord pointer-events-none absolute inset-x-0 top-full h-0">
+    <span class="line"></span>
+    <svg class="plug" viewBox="0 0 38 22" fill="var(--cord)" stroke="#1E2B2E" stroke-width="2" stroke-linejoin="round">
+      <path d="M2 6h16v10H2zM18 2h8v18h-8z" /><path d="M26 7h10M26 15h10" stroke-width="3.4" stroke-linecap="round" />
+    </svg>
+    <svg class="socket" viewBox="0 0 26 30" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2" stroke-linejoin="round">
+      <path d="M8 2h17v26H8z" /><path d="M3 6h5v18H3z" fill="#1E2B2E" /><circle class="lamp" cx="17" cy="15" r="4" />
+    </svg>
+  </div>
 </header>
+
+<style>
+  .cord {
+    --cord: #a03a1c;
+    --pulled: 0;
+  }
+  .line {
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: calc(100% - 62px);
+    height: 6px;
+    background: var(--cord);
+    border-block: 1px solid var(--color-ink);
+    transform: scaleX(var(--pulled));
+    transform-origin: left;
+  }
+  .plug {
+    position: absolute;
+    top: -12px;
+    left: -2px;
+    width: 38px;
+    transform: translateX(calc(var(--pulled) * (100vw - 62px)));
+  }
+  .socket {
+    position: absolute;
+    top: -16px;
+    right: 0;
+    width: 26px;
+  }
+  :global([data-power="on"]) .cord {
+    --cord: var(--color-yellow);
+  }
+  :global([data-power="on"]) .lamp {
+    fill: var(--color-yellow);
+  }
+</style>

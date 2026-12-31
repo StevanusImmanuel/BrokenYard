@@ -7,7 +7,13 @@
     "signInGitHub": "Sign in with GitHub",
     "license": "Code under AGPL-3.0. Case content under CC BY 4.0.",
     "source": "Source on GitHub",
-    "petGrep": "Grep, the yard dog. Pet him"
+    "petGrep": "Grep, the yard dog. Pet him",
+    "wakeGrep": "Grep, the yard dog, asleep. Pet him",
+    "yardFooter": {
+      "off": "Follow the cord. It ends up somewhere around here.",
+      "on": "You plugged it in. Grep says thanks.",
+      "back": "Unplug it and go back up"
+    }
   },
   "landing": {
     "title": "BrokenYard: fix broken servers before it's your job to",
@@ -23,7 +29,8 @@
         "Case 01, the shop went down after an update",
         "Case 02, every deploy wipes the data",
         "Case 03, the site is up, but it says 502"
-      ]
+      ],
+      "more": "See what a case is like"
     },
     "cases": {
       "title": "A few of the cases",
@@ -103,7 +110,7 @@
     "check": {
       "title": "Run the check when you think it's fixed",
       "body": "The broken system runs in Docker on your own laptop. The check looks at it and tells you what works and what still doesn't.",
-      "grep": "The dog is Grep. He lives in the yard, and he's good at sniffing through logs.",
+      "grep": "The dog is Grep. He lives in the yard, and he's good at sniffing through logs. The crow is Cron. He turns up at the same time every day.",
       "command": "$ ./yard check",
       "passed": "Passed",
       "failed": "Failed",
@@ -202,6 +209,48 @@
     "ready": {
       "title": "You'll need a laptop and Docker",
       "body": "Haven't got Docker yet? We'll help you set it up after you sign in, on Windows, macOS or Linux. BrokenYard is free."
+    },
+    "story": {
+      "title": "What a case is like",
+      "intro": "Say it's Monday, and this shop is yours to look after.",
+      "steps": [
+        {
+          "title": "Something's down",
+          "body": "The products page throws an error and the emails are piling up. That's all anyone can tell you.",
+          "mail": {
+            "subject": "Are you closed?",
+            "text": "I tried to order twice. The products page just says error."
+          }
+        },
+        {
+          "title": "Look around",
+          "body": "See what's running. Read the logs. Follow the cable until you find the part that doesn't add up. If you're stuck, there are hints, and each one tells you a bit more.",
+          "commands": [
+            [
+              "docker compose ps",
+              "See what's running"
+            ],
+            [
+              "docker compose logs shop",
+              "Read what the shop is saying"
+            ]
+          ]
+        },
+        {
+          "title": "Fix it",
+          "body": "Change what's broken and start it again. If you make it worse, one command puts the case back how it was.",
+          "commands": [
+            [
+              "docker compose up -d",
+              "Apply a change you made"
+            ],
+            [
+              "./yard reset",
+              "Put the case back how it was"
+            ]
+          ]
+        }
+      ]
     }
   }
 }

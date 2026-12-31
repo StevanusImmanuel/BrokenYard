@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets";
+import dayFar from "../assets/yard/day-far.svg";
+import dayNear from "../assets/yard/day-near.svg";
+import duskFar from "../assets/yard/dusk-far.svg";
+import duskNear from "../assets/yard/dusk-near.svg";
+import nightFar from "../assets/yard/night-far.svg";
+import nightNear from "../assets/yard/night-near.svg";
+
+interface Props {
+  time?: "day" | "dusk" | "night";
+  /** Lines up at the bottom of its section instead of the top. */
+  fromBottom?: boolean;
+  speeds?: [number, number];
+}
+const { time = "day", fromBottom = false, speeds = [0.22, 0.1] } = Astro.props;
+const views = {
+  day: { far: dayFar, near: dayNear },
+  dusk: { far: duskFar, near: duskNear },
+  night: { far: nightFar, near: nightNear },
+};
+const { far, near } = views[time];
+const layer = "absolute inset-x-0 bottom-0 h-[300px] w-full max-w-none object-cover object-bottom";
+---
+
+<div class="relative h-[300px]">
+  <div data-drift={speeds[0]} data-from-bottom={fromBottom} class="absolute inset-0"><Image src={far} alt="" class={layer} /></div>
+  <div data-drift={speeds[1]} data-from-bottom={fromBottom} class="absolute inset-0"><Image src={near} alt="" class={layer} /></div>
+</div>

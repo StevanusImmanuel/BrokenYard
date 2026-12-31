@@ -26,6 +26,7 @@
   --color-yellow-bright: #ffcf52;
   --color-marker: #ffd75e;
   --color-coral-soft: #f0a184;
+  --color-steel: #c7d1cd;
   --color-ground: #e2c48c;
   --color-sand: #ebd7ae;
   --color-sand-hole: #d0b684;
@@ -96,3 +97,63 @@
     transition: none !important;
   }
 }
+
+/* Paper grain sits on top of any flat color. */
+@utility grain {
+  background-image: url("../assets/grain.png");
+}
+
+/* Printed dots that fade out. */
+@utility halftone {
+  background: radial-gradient(circle, currentColor 2.2px, transparent 2.7px) 0 0 / 13px 13px;
+  mask-image: linear-gradient(var(--fade, to bottom left), #000, transparent 62%);
+}
+
+/* Ribs of a shipping container. */
+@utility ribbed {
+  background-image: repeating-linear-gradient(90deg, transparent 0 11px, rgb(30 43 46 / 0.09) 11px 14px, rgb(255 255 255 / 0.4) 14px 16px);
+}
+
+@utility hazard {
+  background: repeating-linear-gradient(-52deg, var(--color-yellow) 0 18px, var(--color-ink) 18px 36px);
+}
+
+.motion [data-reveal] {
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    rotate 1.1s cubic-bezier(0.3, 1.9, 0.4, 1);
+  transition-delay: calc(var(--order, 0) * 90ms);
+}
+.motion [data-reveal]:not(.seen) {
+  opacity: 0;
+}
+.motion [data-reveal="rise"]:not(.seen) {
+  transform: translateY(36px);
+}
+.motion [data-reveal="hang"] {
+  transform-origin: 50% -40px;
+}
+.motion [data-reveal="hang"]:not(.seen) {
+  transform: translateY(-30px);
+  rotate: -7deg;
+}
+.motion [data-reveal="peek"]:not(.seen) {
+  opacity: 1;
+}
+.motion [data-reveal="peek"] > * {
+  transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s;
+}
+.motion [data-reveal="peek"]:not(.seen) > * {
+  transform: translateY(100%);
+}
+
+.turn-1 { --order: 1; }
+.turn-2 { --order: 2; }
+.turn-3 { --order: 3; }
+.turn-4 { --order: 4; }
+.turn-5 { --order: 5; }
+.turn-6 { --order: 6; }
+.turn-7 { --order: 7; }
+.turn-8 { --order: 8; }
+.turn-9 { --order: 9; }

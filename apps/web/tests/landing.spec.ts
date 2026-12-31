@@ -60,6 +60,8 @@ for (const width of [320, 360, 768, 1024, 1280, 1920]) {
 }
 
 test("has no accessibility problems axe can find", async ({ page }) => {
+  // Check the page as it ends up, not halfway through a fade.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);

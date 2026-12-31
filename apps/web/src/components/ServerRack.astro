@@ -1,0 +1,17 @@
+---
+const units = Array.from({ length: 14 }, (_, i) => i);
+---
+
+<svg aria-hidden="true" viewBox="0 0 210 700" preserveAspectRatio="xMidYMin slice" class="block size-full" fill="#253539" stroke="#3B4D51" stroke-width="2.4">
+  <path d="M6-10h198v730H6z" fill="#1A2629" />
+  {
+    units.map((i) => (
+      <g transform={`translate(18 ${14 + i * 50})`}>
+        <rect width="174" height="42" />
+        {i % 3 === 1 ? <path d="M14 10v22M24 10v22M34 10v22M44 10v22M54 10v22M64 10v22M74 10v22M84 10v22" /> : <path d="M12 11h46v20H12zM66 11h46v20H66z" fill="#1A2629" />}
+        <circle cx="136" cy="21" r="4.5" fill={i % 4 === 2 ? "#F0B92D" : "#7FB4DC"} stroke="none" />
+        <circle cx="154" cy="21" r="4.5" fill={i % 5 === 3 ? "#E8704F" : "#3B4D51"} stroke="none" />
+      </g>
+    ))
+  }
+</svg>

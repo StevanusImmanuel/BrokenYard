@@ -1,16 +1,161 @@
 ---
 import en from "../i18n/en.json";
 import { links } from "../lib/links";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+import Yard from "./Yard.astro";
 
 const t = en.common;
+const letters = [...t.name.toUpperCase()];
+const stars = [[3, 30], [8, 62], [14, 24], [20, 50], [26, 26], [31, 40], [69, 30], [74, 48], [80, 22], [84, 62], [96, 30], [97, 66]];
+const bulbs = Array.from({ length: 15 }, (_, i) => {
+  const x = 40 + i * 80;
+  const inSwag = (x % 400) / 400;
+  return { x, y: 14 + 4 * 46 * inSwag * (1 - inSwag), turn: (i % 9) + 1 };
+});
 ---
 
-<footer class="border-t-2 border-ink bg-ink text-mist">
-  <div class="wrap flex flex-wrap justify-between gap-x-8 pt-3.5 pb-5.5 text-[16px] leading-[44px]">
-    <span class="py-2.5 leading-normal">{t.license}</span>
-    <span class="flex gap-7 text-sheet">
-      <a href={links.about} class="focus-visible:outline-sheet">{t.about}</a>
-      <a href={links.source} class="focus-visible:outline-sheet">{t.source}</a>
-    </span>
+<footer class="night relative overflow-hidden border-t-2 border-ink text-mist">
+  <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[420px]">
+    <svg class="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100" fill="#DCE5E1">
+      {stars.map(([x = 0, y = 0], i) => <ellipse cx={x} cy={y + 14} rx={i % 3 ? 0.11 : 0.18} ry={i % 3 ? 0.36 : 0.6} />)}
+    </svg>
+    <div class="moon absolute max-sm:hidden top-[96px] right-[9%] size-[clamp(64px,7vw,104px)] rounded-full"></div>
+  </div>
+
+  <svg aria-hidden="true" class="relative block h-auto w-[max(100%,900px)] max-w-none" viewBox="0 0 1200 92" fill="none" stroke="#0E171B" stroke-width="3">
+    <path d="M0 14Q200 106 400 14Q600 106 800 14Q1000 106 1200 14" />
+    {
+      bulbs.map(({ x, y, turn }) => (
+        <g transform={`translate(${x} ${y})`} class={`bulb turn-${turn}`}>
+          <path d="M-4 0h8v9h-8z" fill="#0E171B" /><path class="globe" d="M-5 9c-7 8-5 18 5 18s12-10 5-18z" />
+        </g>
+      ))
+    }
+  </svg>
+
+  <div class="relative">
+    <div class="absolute inset-x-0 bottom-0"><Yard time="night" fromBottom speeds={[-0.3, -0.14]} /></div>
+
+    <div class="relative px-4 pt-[clamp(18px,3vw,44px)] text-center">
+      <p class="powered-off text-[18px]">{t.yardFooter.off}</p>
+      <p class="powered-on text-[18px] font-semibold text-yellow">{t.yardFooter.on}</p>
+      <div aria-hidden="true" class="sign mt-3 inline-block">
+        <div class="relative flex justify-center">
+          {letters.map((letter, i) => <span class:list={["letter", `turn-${Math.min(i + 1, 9)}`, i === 4 && "loose"]}>{letter}</span>)}
+          <div class="absolute right-[2%] bottom-[79%] w-[clamp(44px,7vw,96px)]"><Cron /></div>
+        </div>
+        <div class="truss"></div>
+        <div class="posts"></div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-0 left-[clamp(8px,6vw,110px)] flex w-[clamp(150px,20vw,280px)] items-end">
+      <svg aria-hidden="true" viewBox="0 0 200 170" class="block h-auto w-[74%] flex-none" fill="#35505F" stroke="#0E171B" stroke-width="4" stroke-linejoin="round">
+        <path d="M24 74h152v94H24z" /><path d="M24 100h152M24 126h152M24 150h152" stroke="#2A4250" stroke-width="3" />
+        <path d="M4 82L100 10l96 72-12 12-84-62-84 62z" fill="#8C4632" />
+        <path d="M66 168v-42c0-46 68-46 68 0v42z" fill="#0E171B" />
+        <path d="M70 60h60v22H70z" fill="#DCE5E1" /><text x="100" y="78" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[20px] font-semibold">GREP</text>
+      </svg>
+      <div class="-ml-[16%] rim w-[46%] flex-none"><Grep asleep /></div>
+    </div>
+
+    <svg aria-hidden="true" viewBox="0 0 120 330" class="absolute overflow-visible right-[clamp(10px,7vw,120px)] bottom-0 block w-[clamp(34px,8vw,110px)]" fill="#0E171B" stroke="#0E171B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path class="beam" d="M36 66L-60 330h210L76 66z" stroke="none" />
+      <path d="M86 330V40c0-26-30-30-34-8" fill="none" stroke-width="9" /><path d="M30 54c0-16 52-16 52 0z" /><path class="globe" d="M40 56h32c0 14-32 14-32 0z" /><path d="M74 318h24v14H74z" />
+    </svg>
+  </div>
+
+  <div class="plate relative border-t-2 border-night">
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-[clamp(20px,3.2vw,48px)] py-5 text-[16px] leading-[44px]">
+      <span class="leading-normal">{t.license}</span>
+      <span class="flex flex-wrap gap-x-7 text-sheet">
+        <a href={links.about}>{t.about}</a>
+        <a href={links.source}>{t.source}</a>
+        <a href="#top">{t.yardFooter.back}</a>
+      </span>
+    </div>
   </div>
 </footer>
+
+<style>
+  .night {
+    background: linear-gradient(#4f7d98 0 26px, #3a637c 26px 58px, #2a4b61 58px 100px, #1e3646 100px 160px, #16232f 160px);
+  }
+  .moon {
+    background: radial-gradient(circle at 34% 38%, #d3d9cf 0 11%, transparent 11.5%), radial-gradient(circle at 64% 62%, #d3d9cf 0 15%, transparent 15.5%),
+      radial-gradient(circle at 60% 24%, #d3d9cf 0 7%, transparent 7.5%), #f3efd6;
+  }
+  .rim {
+    filter: drop-shadow(2px 0 #dce5e1) drop-shadow(-2px 0 #dce5e1) drop-shadow(0 -2px #dce5e1);
+  }
+  .globe {
+    fill: #3b5567;
+    transition: fill 0.12s;
+    transition-delay: calc(var(--order, 0) * 80ms);
+  }
+  .beam {
+    fill: transparent;
+    transition: fill 0.3s;
+  }
+  .sign {
+    max-width: 100%;
+  }
+  .letter {
+    position: relative;
+    font: 600 clamp(58px, 16.5vw, 232px) / 0.9 var(--font-display);
+    background: radial-gradient(circle, #4b6779 2px, transparent 2.6px) 0 0 / 11px 11px, #2d4454;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px #0e171b;
+    transition: background-color 0.1s;
+    transition-delay: calc(var(--order) * 90ms);
+  }
+  .loose {
+    transform: rotate(9deg) translateY(5%);
+    transform-origin: 20% 10%;
+  }
+  .truss {
+    height: 18px;
+    border: 2px solid #0e171b;
+    background: repeating-linear-gradient(60deg, #0e171b 0 2px, transparent 2px 13px), repeating-linear-gradient(-60deg, #0e171b 0 2px, transparent 2px 13px), #466275;
+  }
+  .posts {
+    height: clamp(90px, 15vw, 190px);
+    margin-inline: 12%;
+    border-inline: 9px solid #0e171b;
+    background: linear-gradient(#0e171b, #0e171b) 50% 0 / 9px 100% no-repeat;
+  }
+  .plate {
+    background: repeating-linear-gradient(45deg, transparent 0 9px, #1b2a31 9px 12px) 0 0 / 34px 34px, repeating-linear-gradient(-45deg, transparent 0 9px, #1b2a31 9px 12px) 17px 17px / 34px 34px,
+      #121d22;
+  }
+  .powered-on {
+    display: none;
+  }
+
+  :global([data-power="on"]) .globe {
+    fill: #ffd75e;
+  }
+  :global([data-power="on"]) .beam {
+    fill: rgb(255 215 94 / 0.13);
+  }
+  :global([data-power="on"]) .letter {
+    background-color: #f0b92d;
+    background-image: radial-gradient(circle, #fff3c4 2.4px, transparent 3px);
+    -webkit-text-stroke-color: #0e171b;
+  }
+  :global([data-power="on"]) .loose {
+    animation: flicker 1.7s steps(1) 1;
+  }
+  :global([data-power="on"]) .powered-off {
+    display: none;
+  }
+  :global([data-power="on"]) .powered-on {
+    display: block;
+  }
+  @keyframes flicker {
+    0%, 28%, 44%, 70% { background-color: #2d4454; }
+    20%, 36%, 52%, 78% { background-color: #f0b92d; }
+  }
+</style>

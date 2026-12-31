@@ -1,0 +1,51 @@
+---
+/** Cron, the crow. Shows up on schedule. Decorative. */
+interface Props {
+  /** Flies off when you scroll away, and comes back when you do. */
+  flies?: boolean;
+}
+const { flies = false } = Astro.props;
+const shape =
+  "M18 25L1 35l18 8c-2 18 4 36 20 44 14 7 32 6 44-3 14 0 26-2 34-10-14-2-26-8-37-18C70 47 60 42 53 41c6-16-2-32-17-32-9 0-16 6-18 16z";
+---
+
+<div class="cron" data-perch={flies ? "" : undefined}>
+  <svg aria-hidden="true" viewBox="-6 -8 130 112" class="block h-auto w-full overflow-visible" stroke-linejoin="round" stroke-linecap="round">
+    <g class="legs" fill="none" stroke="#1E2B2E" stroke-width="3.6"><path d="M50 88v13M66 88v13M42 102h13M58 102h13" /></g>
+    <path d={shape} fill="#F6F8F6" stroke="#F6F8F6" stroke-width="10" />
+    <path class="up" d="M50 58C44 34 56 8 86-4c0 14 2 22-4 32 6 2 4 8 0 12 4 4 0 14-6 22z" fill="#35474B" stroke="#1E2B2E" stroke-width="3" />
+    <path d={shape} fill="#1E2B2E" stroke="#1E2B2E" stroke-width="3" />
+    <path d="M18 25L1 35l18 8c-3-6-3-12-1-18z" fill="#F0B92D" stroke="#1E2B2E" stroke-width="3" />
+    <path d="M4 35l13-1" fill="none" stroke="#1E2B2E" stroke-width="2" />
+    <path d="M40 10l5-10 3 8 8-5-2 11z" fill="#1E2B2E" />
+    <circle cx="31" cy="26" r="6.5" fill="#F6F8F6" /><circle cx="29" cy="27" r="3" fill="#1E2B2E" />
+    <path d="M23 18l13-1" fill="none" stroke="#F6F8F6" stroke-width="2.4" />
+    <path class="down" d="M52 54c16-3 34 8 46 22-18 6-42 2-49-9z" fill="#35474B" stroke="#F6F8F6" stroke-width="1.6" />
+    <path class="down" d="M62 62c10 1 18 5 26 12M60 69c8 3 14 4 20 6" fill="none" stroke="#7F8E8E" stroke-width="1.8" />
+    <path d="M23 46c6 8 20 8 29-2" fill="none" stroke="#F0B92D" stroke-width="4" />
+    <circle cx="35" cy="63" r="10" fill="#F6F8F6" stroke="#F0B92D" stroke-width="3.4" /><path d="M35 57v6l5 2" fill="none" stroke="#1E2B2E" stroke-width="2.4" />
+  </svg>
+</div>
+
+<style>
+  .up {
+    display: none;
+    transform-origin: 62px 58px;
+  }
+  .cron {
+    transition: transform 1.5s cubic-bezier(0.5, 0, 0.7, 0.4);
+  }
+  .cron[data-away] {
+    transform: translate(-46vw, -340px) rotate(8deg);
+  }
+  .cron[data-away] .up {
+    display: inline;
+    animation: flap 0.24s ease-in-out 7;
+  }
+  .cron[data-away] :is(.down, .legs) {
+    display: none;
+  }
+  @keyframes flap {
+    50% { transform: scaleY(-0.5); }
+  }
+</style>

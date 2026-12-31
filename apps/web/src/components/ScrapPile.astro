@@ -4,14 +4,14 @@ import en from "../i18n/en.json";
 const t = en.landing.hero;
 ---
 
-<svg role="group" aria-label={t.pile} viewBox="0 -62 760 602" class="block h-auto w-full" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<svg role="group" aria-label={t.pile} viewBox="0 -62 760 602" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
 <g stroke-width="2.2">
 <path d="M722 470V-48M748 470V-48M722 452l26-34-26-34 26-34-26-34 26-34-26-34 26-34-26-34 26-34-26-34 26-34-26-34 26-34-26-22" fill="none"/>
 <path d="M196 -48h560v22H196z" fill="#C7D1CD"/>
 <path d="M196 -26l20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22 20-22 20 22" fill="none"/>
 <path d="M708 -26h54v40h-54z"/><path d="M716 -18h24v18h-24z" fill="#1E2B2E"/>
 </g>
-<g class="load">
+<g class="load" data-sway="1">
 <path d="M300 -30h36v14h-36z" fill="#1E2B2E"/>
 <path d="M318 -16V58M318 58L252 96M318 58L384 96" fill="none"/>
 <path d="M310 46h16v14h-16z" fill="#F0B92D"/>
@@ -79,6 +79,10 @@ const t = en.landing.hero;
 <path d="M598 346c24 0 20 26 14 50s-6 34-6 58"/>
 <path d="M598 454h16v18h-16zM602 472v9M610 472v9" fill="#A03A1C" stroke-width="3"/>
 </g>
+<defs><pattern id="wear" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.8" fill="#1E2B2E" stroke="none" opacity=".17"/></pattern></defs>
+<g stroke="none" fill="url(#wear)"><path d="M570 282h18v110h-18zM300 412h46v42h-46zM288 454h46v42h-46zM296 496h46v42h-46zM356 500h316v38H356zM160 384h150c-2 16-8 28-16 28H164zM732 458h20v70c-4 6-10 9-20 10z"/></g>
+<g fill="none" stroke-width="2"><path d="M432 418l26 9M512 508l22-7M390 512l14 5" stroke="#7FB4DC"/><path d="M238 334l18 5M184 346l12-4" stroke="#B94E31"/><path d="M270 466l10 6M214 422l8 5" stroke="#9FB0AC"/></g>
+<text class="stencil" x="462" y="483" text-anchor="middle" fill="#DCE5E1" stroke="none">NOT TO CODE</text>
 <g stroke-width="2">
 <a href="#case-01" class="tag" aria-label={t.tags[0]} data-n="1"><path d="M592 270L648 246" fill="none"/><path d="M640 234l12-12h72v48h-72l-12-12z" fill="#F0B92D"/><circle cx="653" cy="246" r="4"/><text x="691" y="258" text-anchor="middle" fill="#1E2B2E" stroke="none">01</text></a>
 <a href="#case-02" class="tag" aria-label={t.tags[1]} data-n="2"><path d="M236 318L214 262" fill="none"/><path d="M156 226l12-12h72v48h-72l-12-12z" fill="#F0B92D"/><circle cx="169" cy="238" r="4"/><text x="207" y="250" text-anchor="middle" fill="#1E2B2E" stroke="none">02</text></a>
@@ -89,7 +93,10 @@ const t = en.landing.hero;
 <style>
   .load {
     transform-origin: 318px -20px;
-    animation: load 3.2s ease-in-out 1;
+  }
+  .stencil {
+    font: 600 38px var(--font-display);
+    letter-spacing: 0.04em;
   }
   .screen {
     font: 600 34px var(--font-mono);
@@ -117,12 +124,6 @@ const t = en.landing.hero;
   }
   .tag:hover path:nth-of-type(2) {
     fill: var(--color-yellow-bright);
-  }
-  @keyframes load {
-    0%, 100% { transform: rotate(0); }
-    20% { transform: rotate(3deg); }
-    45% { transform: rotate(-2.4deg); }
-    70% { transform: rotate(1.2deg); }
   }
   @keyframes flick {
     50% { opacity: 0.25; }

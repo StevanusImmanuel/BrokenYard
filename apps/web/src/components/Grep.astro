@@ -6,15 +6,17 @@ interface Props {
   still?: boolean;
   /** Sniff around when a case tag on the scrap pile is picked. */
   tracker?: boolean;
+  /** Asleep until you pet him or the yard gets power. */
+  asleep?: boolean;
 }
-const { still = false, tracker = false } = Astro.props;
+const { still = false, tracker = false, asleep = false } = Astro.props;
 const Tag = still ? "span" : "button";
 const attrs = still
   ? { "aria-hidden": "true" as const }
-  : { type: "button" as const, "aria-label": en.common.petGrep, "data-grep": tracker ? "tracker" : "" };
+  : { type: "button" as const, "aria-label": asleep ? en.common.wakeGrep : en.common.petGrep, "data-grep": tracker ? "tracker" : asleep ? "sleeper" : "" };
 ---
 
-<Tag class="grep block w-full rounded-box leading-[0]" data-mood="waiting" {...attrs}>
+<Tag class="grep block w-full rounded-box leading-[0]" data-mood={asleep ? "asleep" : "waiting"} {...attrs}>
 <svg aria-hidden="true" viewBox="0 0 200 240" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 <g class="tail">
 <path d="M134 214C166 220 186 206 176 178" fill="none" stroke-width="7"/>
@@ -73,7 +75,9 @@ const attrs = still
   const picked = () => /^#case-0[1-3]$/.test(location.hash);
 
   function settle(dog: HTMLElement) {
-    dog.dataset.mood = dog.dataset.grep === "tracker" && picked() ? "sniffing" : "waiting";
+    const role = dog.dataset.grep;
+    const sleeping = role === "sleeper" && document.documentElement.dataset.power !== "on";
+    dog.dataset.mood = sleeping ? "asleep" : role === "tracker" && picked() ? "sniffing" : "waiting";
   }
 
   for (const dog of dogs) {
@@ -87,6 +91,9 @@ const attrs = still
     });
   }
   addEventListener("hashchange", () => dogs.forEach(settle));
+  new MutationObserver(() => {
+    for (const dog of dogs) if (dog.dataset.grep === "sleeper") settle(dog);
+  }).observe(document.documentElement, { attributeFilter: ["data-power"] });
 
   function lookAt(dog: HTMLElement, x: number, y: number) {
     const box = dog.getBoundingClientRect();
@@ -142,6 +149,13 @@ const attrs = still
   .blink:not([data-mood="happy"]) .eyes-open { display: none; }
   .blink:not([data-mood="happy"]) .eyes-shut { display: inline; }
 
+  :global([data-step="2"]) .grep .head { transform: translate(-10px, 22px) rotate(-11deg); }
+  :global([data-step="2"]) .grep .face { transform: translate(-5px, 5px); }
+  :global([data-fixed="yes"]) .grep .head { transform: translate(0, -3px) rotate(-3deg); }
+  :global([data-fixed="yes"]) .grep :is(.rest, .eyes-open) { display: none; }
+  :global([data-fixed="yes"]) .grep :is(.open, .eyes-happy) { display: inline; }
+  :global([data-fixed="yes"]) .grep .tail { animation: wag-a 0.34s ease-in-out 8; }
+
   [data-mood="sniffing"] .head { transform: translate(-10px, 22px) rotate(-11deg); }
   [data-mood="sniffing"] .ear,
   [data-mood="sniffing"] .flop { transform: rotate(10deg); }
@@ -149,6 +163,13 @@ const attrs = still
   [data-mood="sniffing"] .brow-r { transform: translateY(5px) rotate(-12deg); }
   [data-mood="sniffing"] .face { transform: translate(-5px, 5px); }
   [data-mood="sniffing"] .nose { animation: sniff 0.3s ease-in-out 6; }
+
+  [data-mood="asleep"] .head { transform: translate(-3px, 25px) rotate(-7deg); }
+  [data-mood="asleep"] .ear { transform: rotate(34deg); }
+  [data-mood="asleep"] .flop { transform: rotate(-4deg); }
+  [data-mood="asleep"] .face { transform: none; }
+  [data-mood="asleep"] .eyes-open { display: none; }
+  [data-mood="asleep"] .eyes-shut { display: inline; }
 
   [data-mood="happy"] .head { transform: translate(0, -3px) rotate(-3deg); }
   [data-mood="happy"] .ear { transform: rotate(-5deg); }
