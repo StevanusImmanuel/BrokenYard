@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import AboutChapter from "../components/AboutChapter.astro";
 import CaseIcon from "../components/CaseIcon.astro";
 import Chip from "../components/Chip.astro";
 import Cloud from "../components/Cloud.astro";
@@ -296,8 +297,10 @@ o'')}____//
     <div class="plank border-t-2 border-ink"></div>
   </section>
 
+  <AboutChapter />
+
   <section aria-labelledby="ready" class="dusk relative overflow-hidden">
-    <div data-drift="-0.25" data-from-bottom class="absolute bottom-[120px] left-[52%] size-[clamp(150px,20vw,280px)]">
+    <div data-drift="-0.05" data-from-bottom class="absolute bottom-[90px] left-[52%] size-[clamp(150px,20vw,280px)]">
       <div class="sun-low size-full rounded-full"></div>
     </div>
     <div class="absolute inset-x-0 bottom-0"><Yard time="dusk" fromBottom speeds={[-0.12, -0.05]} /></div>

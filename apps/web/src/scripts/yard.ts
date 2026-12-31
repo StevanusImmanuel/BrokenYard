@@ -16,6 +16,9 @@ const belts = all("[data-belt]");
 const scrubbed = all("[data-scrub]");
 const cron = all("[data-perch]");
 const cord = document.querySelector<HTMLElement>("[data-cord]");
+const aboutLink = document.querySelector<HTMLElement>("[data-about-link]");
+const aboutStart = document.querySelector<HTMLElement>("[data-scrub='door']");
+const aboutEnd = document.querySelector<HTMLElement>("#ready");
 const story = document.querySelector<HTMLElement>("[data-story]");
 const steps = all("[data-step-text]");
 
@@ -24,6 +27,14 @@ function pullCord() {
   const done = room < 40 ? 1 : clamp(scrollY / room);
   cord?.style.setProperty("--pulled", String(done));
   root.dataset.power = room - scrollY < 40 ? "on" : "off";
+}
+
+function markMenu() {
+  if (!aboutLink || !aboutStart || !aboutEnd) return;
+  const middle = innerHeight / 2;
+  const inside = aboutStart.getBoundingClientRect().top < middle && aboutEnd.getBoundingClientRect().top > middle;
+  if (inside) aboutLink.setAttribute("aria-current", "location");
+  else aboutLink.removeAttribute("aria-current");
 }
 
 function tellStory() {
@@ -65,8 +76,13 @@ function drift() {
     belt.style.setProperty("--shift", `${shift.toFixed(1)}px`);
   }
   for (const el of scrubbed) {
-    const { top } = el.getBoundingClientRect();
-    el.style.setProperty("--p", clamp((innerHeight * 0.72 - top) / (innerHeight * 0.5)).toFixed(3));
+    const { top, height } = el.getBoundingClientRect();
+    // The door is pinned while it rolls up, and is fully open with some scroll to spare.
+    const done =
+      el.dataset.scrub === "door"
+        ? (66 - top) / ((height - innerHeight + 66) * 0.78)
+        : (innerHeight * 0.72 - top) / (innerHeight * 0.5);
+    el.style.setProperty("--p", clamp(done).toFixed(3));
   }
   for (const bird of cron) bird.toggleAttribute("data-away", scrollY > innerHeight * 0.22);
 }
@@ -89,6 +105,7 @@ let queued = false;
 function update() {
   queued = false;
   pullCord();
+  markMenu();
   tellStory();
   drift();
   if (!calm.matches) {
@@ -124,6 +141,8 @@ if (calm.matches) {
     { rootMargin: "0px 0px -12% 0px" },
   );
   hidden.forEach((el) => watcher.observe(el));
+  // Turning motion on makes the page taller, so line a link like /#data up again.
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
 }
 
 addEventListener("scroll", queue, { passive: true });

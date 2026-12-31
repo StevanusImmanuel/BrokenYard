@@ -138,7 +138,7 @@
 }
 
 @utility dusk {
-  background: linear-gradient(#cbe3ee 0 22%, #bcd9e7 22% 40%, #a9ccdf 40% 58%, #98c0d6 58%);
+  background: linear-gradient(#bcd9e7 0 30%, #a9ccdf 30% 58%, #98c0d6 58%);
 }
 
 @utility rail {

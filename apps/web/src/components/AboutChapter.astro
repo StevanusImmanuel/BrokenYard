@@ -1,0 +1,373 @@
+---
+import { Image } from "astro:assets";
+import mug from "../assets/badges/mug.svg";
+import en from "../i18n/en.json";
+import { links } from "../lib/links";
+import CaseIcon from "./CaseIcon.astro";
+import CodeCrossing from "./CodeCrossing.astro";
+import CrewCard from "./CrewCard.astro";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+import ShopScene from "./ShopScene.astro";
+import TidyShop from "./TidyShop.astro";
+import Workbench from "./Workbench.astro";
+
+const t = en.about;
+const [grep, cron, person] = t.crew.members as [string[], string[], string[]];
+const title = "text-[clamp(40px,4.4vw,60px)] leading-none text-balance";
+---
+
+<section aria-labelledby="about-title" data-scrub="door" class="door relative border-b-2 border-ink">
+  {/* The menu lands here: far enough into the scroll for the door to be up. */}
+  <span id="about" class="absolute"></span>
+  <div class="stage relative overflow-hidden">
+    <div class="wall absolute inset-0"></div>
+    <div class="absolute inset-x-0 bottom-0 h-[70px] border-t-2 border-ink floor"></div>
+    <div
+      class="relative mx-auto grid h-full max-w-[1440px] content-between gap-x-10 px-[clamp(20px,3.2vw,40px)] pb-[44px] lg:grid-cols-2 lg:content-stretch lg:items-end"
+    >
+      <div class="pt-[60px] pb-6 lg:self-center lg:pt-6 lg:pb-[70px]">
+        <h2 id="about-title" class="text-[clamp(44px,6.2vw,92px)] leading-[0.96] tracking-[-0.01em] text-balance">{t.hero.title}</h2>
+        <p class="mt-[clamp(14px,2vw,24px)] max-w-[29em] text-[clamp(18px,1.5vw,20px)] leading-[1.55] text-pretty">{t.hero.body}</p>
+      </div>
+      <div>
+        <div class="shelf relative mx-auto mb-[clamp(20px,5vh,64px)] max-w-[560px]">
+          <div class="flex items-end justify-around px-[3%]">
+            {[2, 5, 6].map((n) => <div class="w-[21%]"><CaseIcon n={n} /></div>)}
+            <div class="w-[17%]"><Cron /></div>
+          </div>
+          <div class="board"></div>
+        </div>
+        <div class="bench mx-auto flex items-end">
+          <div class="w-[72%] flex-none"><Workbench /></div>
+          <div class="-ml-[2%] w-[27%] flex-none"><Grep /></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim absolute inset-0 bg-ink"></div>
+    <div aria-hidden="true" class="shutter absolute inset-0">
+      <p class="name">{t.door.name}</p>
+      <p class="paper box grain">{t.door.note}</p>
+      <span class="handle"></span>
+    </div>
+    <div aria-hidden="true" class="roller absolute inset-x-0 top-0 h-7 border-b-2 border-ink"></div>
+  </div>
+</section>
+
+<section aria-labelledby="why" class="wrap section-y">
+  <div class="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+    <div>
+      <h2 id="why" class={title}>{t.why.title}</h2>
+      {t.why.body.map((text) => <p class="mt-4 text-pretty">{text}</p>)}
+    </div>
+    <div class="grid gap-6 sm:grid-cols-2 sm:pb-10">
+      <figure data-reveal="rise" class="photo rotate-[-1.5deg]">
+        <div class="grain border-2 border-ink bg-sky px-4 pt-6"><TidyShop /></div>
+        <figcaption>{t.why.lesson}</figcaption>
+      </figure>
+      <figure data-reveal="rise" class="photo turn-2 rotate-[2deg] sm:translate-y-10">
+        <div aria-hidden="true" class="grain border-2 border-ink bg-sky px-4 pt-6"><ShopScene /></div>
+        <figcaption>{t.why.work}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="how" class="grain relative bg-ink text-mist">
+  <div class="hazard absolute inset-x-0 top-0 h-3.5 border-b-2 border-night"></div>
+  <div class="wrap pt-[clamp(60px,6vw,88px)] pb-[clamp(48px,5.4vw,72px)]">
+    <div class="grid gap-x-14 gap-y-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+      <h2 id="how" class={`${title} text-sheet`}>{t.how.title}</h2>
+      <div>
+        <p class="text-pretty">{t.how.body}</p>
+        <p class="mt-3.5 text-pretty">
+          {t.how.codeStart} <code class="rounded-box border border-edge bg-night px-2 py-0.5 font-mono text-[0.92em] whitespace-nowrap text-sheet">{t.how.code}</code> {t.how.codeEnd}
+        </p>
+      </div>
+    </div>
+    <figure class="mt-10">
+      <CodeCrossing />
+      <figcaption class="mt-4 text-center text-balance">{t.how.caption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="data" aria-labelledby="data-title" class="wrap section-y scroll-mt-14">
+  <h2 id="data-title" class={title}>{t.data.title}</h2>
+  <p class="mt-3 text-[20px]">{t.data.intro}</p>
+  <div class="mt-[clamp(70px,8vw,110px)] grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="relative">
+      <div class="absolute bottom-full left-[7%] w-[clamp(74px,9vw,112px)]"><Cron /></div>
+      <svg aria-hidden="true" viewBox="0 0 120 70" class="absolute right-[8%] bottom-full block w-[clamp(90px,11vw,140px)]" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round"><path d="M6 52h92v16H6z" fill="#2B62C4" /><path d="M16 36h88v16H16z" fill="#F0B92D" /><path d="M10 20h84v16H10z" fill="#E8704F" /><path d="M20 20l6-14h54l4 14" /></svg>
+      <dl class="cabinet">
+        {
+          t.data.items.map(([name, why], i) => (
+            <div class={`drawer turn-${i + 1}`} data-reveal="drawer">
+              <dt><span class="plate">{name}</span></dt>
+              <dd>{why}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div aria-hidden="true" class="flex justify-between px-[5%]"><span class="foot"></span><span class="foot"></span></div>
+    </div>
+    <div class="note box grain px-7 pt-8 pb-7" data-reveal="hang">
+      <h3 class="font-display text-[32px] leading-[1.1] font-semibold">{t.data.neverTitle}</h3>
+      <ul class="mt-4">
+        {
+          t.data.never.map((item) => (
+            <li class="grid grid-cols-[30px_minmax(0,1fr)] border-b border-line py-2.5">
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="mt-1.5 w-[17px]" stroke="#A03A1C" stroke-width="4" stroke-linecap="round"><path d="M3 3l14 14M17 3L3 17" /></svg>
+              <span class="font-semibold">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4 text-[17px]">{t.data.neverBody}</p>
+      <p class="mt-3 text-[17px]">{t.data.logs}</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="leaving" class="pegboard relative border-y-2 border-ink">
+  <div class="wrap grid items-center gap-x-14 gap-y-8 py-[clamp(48px,5.4vw,72px)] lg:grid-cols-2">
+    <div class="box px-7 pt-6 pb-7">
+      <h2 id="leaving" class={title}>{t.leaving.title}</h2>
+      <p class="mt-4 text-pretty">{t.leaving.start} <b class="font-semibold">{t.leaving.action}</b>{t.leaving.end}</p>
+    </div>
+    <ol class="grid gap-6 sm:grid-cols-2">
+      {
+        t.leaving.when.map(([time, what], i) => (
+          <li class={`turn-${i * 2 + 1}`} data-reveal="hang">
+            <div data-sway={i ? "0.9" : "0.6"} class="ticket">
+              <h3 class="font-display text-[30px] leading-[1.1] font-semibold">{time}</h3>
+              <p class="mt-2 leading-[1.45]">{what}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="crew" class="early relative overflow-hidden">
+  <div class="wrap relative pt-[clamp(48px,5.4vw,72px)] pb-[clamp(40px,5vw,72px)]">
+    <h2 id="crew" class={title}>{t.crew.title}</h2>
+    <div class="rail mt-7 h-4 border-2 border-ink"></div>
+    <div class="grid gap-x-8 gap-y-2 md:grid-cols-3">
+      <CrewCard name={grep[0]!} role={grep[1]!}>
+        <div slot="picture" class="-mb-[34px] w-[128px]"><Grep /></div>
+        {grep[2]}
+      </CrewCard>
+      <CrewCard name={cron[0]!} role={cron[1]!}>
+        <div slot="picture" class="w-[138px]"><Cron /></div>
+        {cron[2]}
+      </CrewCard>
+      <CrewCard name={person[0]!} role={person[1]!}>
+        <div slot="picture" class="self-center"><Image src={mug} alt="" class="w-[132px]" /></div>
+        {person[2]}
+      </CrewCard>
+    </div>
+    <div class="box mt-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-5 px-7 py-6">
+      <div class="max-w-[42em] flex-[1_1_380px]">
+        <p>
+          {t.crew.free} <a href={links.source}>{t.crew.open}</a>. {t.crew.wrong} <a href={links.issues}>{t.crew.issue}</a> {t.crew.there}
+        </p>
+        <p class="mt-2 text-muted">{t.crew.notDocker}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .door {
+    --p: 1;
+  }
+  .stage {
+    min-height: 640px;
+  }
+  .stage > .grid {
+    min-height: inherit;
+  }
+  .wall {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 118px, rgb(30 43 46 / 0.13) 118px 120px),
+      url("../assets/grain.png"),
+      linear-gradient(#e9f1f3, #c9dfe8);
+  }
+  .floor {
+    background:
+      repeating-linear-gradient(100deg, transparent 0 150px, #a9773b 150px 152px),
+      repeating-linear-gradient(0deg, transparent 0 21px, #b98548 21px 23px),
+      #ddae74;
+  }
+  .board {
+    height: 14px;
+    margin-top: -3px;
+    border: 2px solid var(--color-ink);
+    background: #ddae74;
+  }
+  .bench {
+    max-width: 640px;
+  }
+  .shutter,
+  .dim,
+  .roller {
+    display: none;
+  }
+  .shutter {
+    transform: translateY(calc(var(--p) * -100%));
+    border-bottom: 16px solid var(--color-ink);
+    background:
+      repeating-linear-gradient(transparent 0 32px, rgb(30 43 46 / 0.55) 32px 34px, rgb(255 255 255 / 0.28) 34px 37px),
+      url("../assets/grain.png"),
+      #4d7fa3;
+    place-content: center;
+    justify-items: center;
+    gap: 26px;
+  }
+  .name {
+    font: 600 clamp(64px, 15vw, 210px) / 0.9 var(--font-display);
+    letter-spacing: 0.03em;
+    color: var(--color-sheet);
+  }
+  .paper {
+    padding: 10px 24px 12px;
+    font-size: 20px;
+    font-weight: 600;
+    rotate: -2deg;
+  }
+  .handle {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    width: 110px;
+    height: 22px;
+    margin-left: -55px;
+    border: 5px solid var(--color-ink);
+    border-top-width: 9px;
+    border-radius: 0 0 9px 9px;
+    background: var(--color-steel);
+  }
+  .dim {
+    opacity: calc((1 - var(--p)) * 0.6);
+  }
+  .roller {
+    background: repeating-linear-gradient(90deg, transparent 0 58px, var(--color-ink) 58px 60px), #8fa0a0;
+  }
+  /* With motion on, the room is taller than the screen, so there's something to scroll while the door goes up. */
+  :global(.motion) .door {
+    height: 195vh;
+  }
+  :global(.motion) #about {
+    top: 84vh;
+    scroll-margin-top: 66px;
+  }
+  :global(.motion) .stage {
+    position: sticky;
+    top: 66px;
+    height: calc(100svh - 66px);
+    min-height: 0;
+  }
+  :global(.motion) .shutter {
+    display: grid;
+  }
+  :global(.motion) :is(.dim, .roller) {
+    display: block;
+  }
+  @media (max-height: 760px) {
+    .shelf {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .bench {
+      max-width: min(100%, 52vh);
+    }
+  }
+  .early {
+    background: linear-gradient(#e3edf0 0 24%, #d7e8ef 24% 52%, #cbe3ee 52%);
+  }
+  .photo {
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-sheet);
+    padding: 12px 12px 0;
+  }
+  .photo figcaption {
+    padding: 10px 4px 14px;
+    font: 600 26px/1.15 var(--font-display);
+  }
+  .cabinet {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px 3px 0 0;
+    background: #35474b url("../assets/grain.png");
+  }
+  .drawer {
+    display: grid;
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 70px;
+    align-items: center;
+    gap: 6px 24px;
+    padding: 16px 20px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: linear-gradient(#dce5e1 0 5px, transparent 5px), #c7d1cd url("../assets/grain.png");
+  }
+  .drawer::after {
+    content: "";
+    height: 18px;
+    border: 3px solid var(--color-ink);
+    border-top-width: 6px;
+    border-radius: 0 0 9px 9px;
+    background: var(--color-sheet);
+  }
+  .plate {
+    display: block;
+    padding: 5px 12px 6px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-sheet);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .foot {
+    width: 54px;
+    height: 16px;
+    background: var(--color-ink);
+  }
+  .note {
+    position: relative;
+  }
+  .note::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 96px;
+    height: 28px;
+    margin-left: -48px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-marker);
+    rotate: -3deg;
+  }
+  .ticket {
+    position: relative;
+    height: 100%;
+    padding: 46px 22px 22px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: radial-gradient(circle at 50% 24px, var(--color-ink) 7px, transparent 7.5px), var(--color-sheet) url("../assets/grain.png");
+    transform-origin: 50% 24px;
+  }
+  @media (max-width: 640px) {
+    .drawer {
+      grid-template-columns: minmax(0, 1fr) 54px;
+    }
+    .drawer dd {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>
