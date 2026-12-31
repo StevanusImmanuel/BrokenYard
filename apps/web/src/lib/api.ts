@@ -1,4 +1,4 @@
-import type { ErrorCode, ErrorReply, Me, StartReply, SubmitReply } from "contract";
+import type { Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, ProfileEdit, QuestionPage, StartReply, SubmitReply } from "contract";
 import type { Debrief } from "contract/case-content";
 import { links } from "./links";
 
@@ -10,9 +10,11 @@ export class ApiError extends Error {
   }
 }
 
-async function ask<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+
+async function ask<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const request: RequestInit = { method, cache: "no-store", signal: AbortSignal.timeout(GIVE_UP_MS) };
-  if (method === "POST") {
+  if (method !== "GET") {
     request.headers = { "content-type": "application/json" };
     request.body = JSON.stringify(body ?? {});
   }
@@ -38,8 +40,34 @@ export async function getMe(): Promise<Me> {
 export const getMeIfSignedIn = () => ask<Me>("GET", "/api/me").catch(() => undefined);
 
 export const signOut = () => ask("POST", "/api/auth/sign-out");
+export const saveProfile = (edit: ProfileEdit) => ask<Me>("PATCH", "/api/me", edit);
+export const deleteAccount = () => ask("DELETE", "/api/me");
 export const startCase = (id: string) => ask<StartReply>("POST", `/api/cases/${id}/session`);
 export const submitCode = (id: string, code: string) => ask<SubmitReply>("POST", `/api/cases/${id}/submit`, { code });
 export const giveUp = (id: string) => ask("POST", `/api/cases/${id}/give-up`);
 export const openHint = (id: string, n: number) => ask("POST", `/api/cases/${id}/hints/${n}`);
 export const getDebrief = (id: string) => ask<Debrief>("GET", `/api/cases/${id}/debrief`);
+
+export interface QuestionFilter {
+  caseId: string;
+  words: string;
+  waiting: boolean;
+}
+export function getQuestions({ caseId, words, waiting }: QuestionFilter, cursor?: string) {
+  const query = new URLSearchParams();
+  if (caseId) query.set("case", caseId);
+  if (words) query.set("q", words);
+  if (waiting) query.set("waiting", "1");
+  if (cursor) query.set("cursor", cursor);
+  return ask<QuestionPage>("GET", `/api/discussions${query.size ? `?${query}` : ""}`);
+}
+type Post = "discussion" | "reply";
+const postPath = (type: Post, id: string) => `/api/${type === "reply" ? "replies" : "discussions"}/${encodeURIComponent(id)}`;
+
+export const getQuestion = (id: string) => ask<Discussion>("GET", postPath("discussion", id));
+export const askQuestion = (question: NewQuestion) => ask<{ id: string }>("POST", "/api/discussions", question);
+export const sendReply = (id: string, reply: NewReply) => ask("POST", `${postPath("discussion", id)}/replies`, reply);
+export const acceptReply = (id: string, replyId: string | null) => ask("PUT", `${postPath("discussion", id)}/accepted`, { replyId });
+export const editPost = (type: Post, id: string, body: string) => ask("PATCH", postPath(type, id), { body });
+export const deletePost = (type: Post, id: string) => ask("DELETE", postPath(type, id));
+export const sendReport = (report: NewReport) => ask("POST", "/api/reports", report);

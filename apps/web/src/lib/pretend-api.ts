@@ -1,8 +1,9 @@
 // Stands in for the API on the dev server, so pages can be tried from start to finish before it exists.
 // Your progress lasts until you close the tab. Add ?sample=first, going or done to an address to start from there.
-import { caseFile, completionCode, earnedBadges, errorStatus, type ErrorCode, type Me } from "contract";
+import { caseFile, completionCode, earnedBadges, errorStatus, profileEdit, type ErrorCode, type Me } from "contract";
 import { readDebrief } from "contract/case-content";
 import { parse } from "yaml";
+import { answerCommunity } from "./pretend-community";
 import { samples } from "./samples";
 
 const files = import.meta.glob<string>("../../../../cases/*/case.yaml", { query: "?raw", import: "default", eager: true });
@@ -27,8 +28,20 @@ const refuse = (code: ErrorCode) => Response.json({ error: { code, message: code
 export async function answer(path: string, request: RequestInit): Promise<Response> {
   await new Promise((done) => setTimeout(done, 350));
   const me = read();
-  if (path === "/api/me") return Response.json(me);
+  if (path === "/api/me") {
+    if (request.method === "PATCH") {
+      const edit = profileEdit.safeParse(JSON.parse(String(request.body)));
+      if (!edit.success) return refuse("INVALID_INPUT");
+      if (edit.data.username === "grep") return refuse("USERNAME_TAKEN");
+      Object.assign(me, edit.data);
+      write(me);
+    }
+    if (request.method === "DELETE") sessionStorage.clear();
+    return Response.json(me);
+  }
   if (path === "/api/auth/sign-out") return Response.json({});
+
+  if (/^\/api\/(discussions|replies|reports)/.test(path)) return answerCommunity(path, request, me);
 
   const [, id, action = ""] = /^\/api\/cases\/(\d{2})\/(.+)$/.exec(path) ?? [];
   const item = cases.find((one) => one.id === id && one.published);

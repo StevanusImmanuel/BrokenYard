@@ -41,3 +41,14 @@ export function copyButtons(inside: ParentNode) {
     });
   }
 }
+
+/** Runs a button's job once at a time, and shows that it's working. */
+export async function whileWorking(button: HTMLElement, job: () => Promise<void>) {
+  if (button.getAttribute("aria-disabled") === "true") return;
+  const label = button.textContent;
+  button.setAttribute("aria-disabled", "true");
+  button.textContent = button.dataset.going ?? label;
+  await job();
+  button.removeAttribute("aria-disabled");
+  button.textContent = label;
+}

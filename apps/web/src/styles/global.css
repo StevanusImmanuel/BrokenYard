@@ -151,6 +151,10 @@
     repeating-linear-gradient(-60deg, var(--color-ink) 0 2px, transparent 2px 13px), var(--color-steel);
 }
 
+/* Things that swing in can lean past the edge for a moment. That shouldn't make the page slide sideways. */
+.motion main {
+  overflow-x: clip;
+}
 .motion [data-reveal] {
   transition:
     opacity 0.5s ease-out,
@@ -235,4 +239,82 @@
   padding-inline: 16px 20px;
   font-size: 17px;
   line-height: 42px;
+}
+
+@utility page-column {
+  max-width: 980px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 3.2vw, 40px);
+}
+
+/* A little paper behind words that sit on a busy drawing. */
+@utility slip {
+  padding: 3px 0.4em;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  box-decoration-break: clone;
+  line-height: 1.75;
+}
+
+/* Text boxes. */
+.field {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-paper);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.field[aria-invalid="true"] {
+  border-color: #8a2f15;
+}
+textarea.field {
+  resize: vertical;
+}
+:is(textarea, select):focus-visible {
+  outline: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 6px var(--color-yellow);
+}
+.problem {
+  color: #8a2f15;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.problem:empty {
+  display: none;
+}
+
+/* Questions that need an answer first. */
+dialog.ask {
+  width: min(580px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(22px, 3vw, 36px);
+  overflow-y: auto;
+  border: 2px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+}
+dialog.ask::backdrop {
+  background: rgb(20 29 31 / 0.66);
+}
+.motion dialog.ask[open] {
+  animation: drop-in 0.25s ease-out;
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-24px); }
+}
+.press.danger {
+  background: #8a2f15;
+  color: #fff;
+}
+.press.danger[aria-disabled="true"] {
+  border-color: var(--color-edge);
+  background: var(--color-mist);
+  color: var(--color-muted);
+  cursor: not-allowed;
 }

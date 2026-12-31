@@ -148,7 +148,7 @@ function writeProgress() {
 }
 
 function writeWall(me: Me) {
-  const towards: Record<string, readonly [number, number]> = towardsBadges(progress);
+  const towards: Record<string, readonly [number, number]> = towardsBadges(me);
   for (const el of all("[data-badge]")) {
     const id = el.dataset.badge ?? "";
     const [have, need] = towards[id] ?? [0, 1];
@@ -160,7 +160,7 @@ function writeWall(me: Me) {
 }
 
 function writeLog(me: Me) {
-  const badgeNames: Record<string, { name: string }> = t.wall.badges;
+  const badgeNames: Record<string, { name: string }> = en.badges;
   const marks = { started: ">", solved: "✔", gave_up: "?", earned: "+" };
   const lines = yardLog(me).slice(0, 8);
   const list = one("[data-log]");

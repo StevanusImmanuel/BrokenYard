@@ -1,0 +1,50 @@
+---
+import { links } from "../lib/links";
+import en from "../i18n/en.json";
+import BackLink from "./BackLink.astro";
+import Yard from "./Yard.astro";
+
+/** The top of a signed-in page: the way back, a title and a line about it. The slot is for a drawing. */
+interface Props {
+  title: string;
+  lead?: string;
+  time?: "day" | "dusk" | "night";
+  back?: { href: string; label: string };
+}
+const { title, lead, time = "day", back = { href: links.dashboard, label: en.casePage.back } } = Astro.props;
+---
+
+<section class={`head ${time} relative overflow-hidden border-b-2 border-ink`}>
+  <div aria-hidden="true">
+    <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[var(--dots)]"></div>
+    <div class="absolute inset-x-0 bottom-[26px]"><Yard time={time} speeds={[0, 0]} /></div>
+    <div class="dirt absolute inset-x-0 bottom-0 h-[28px] border-t-2 border-ink bg-ground"></div>
+    {time === "night" && <div class="absolute inset-x-0 bottom-0 h-[28px] bg-[rgb(15_26_34/0.62)]"></div>}
+  </div>
+  <div class="page-column relative grid gap-x-10 pt-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+    <div class="pb-[clamp(40px,5vw,64px)]">
+      <BackLink href={back.href}>{back.label}</BackLink>
+      <h1 class="mt-5 text-[clamp(44px,6vw,76px)] leading-[0.98] tracking-[-0.01em] text-balance">{title}</h1>
+      {lead && <p class="mt-3 max-w-[31em] text-[20px]"><span class="slip">{lead}</span></p>}
+      <slot name="action" />
+    </div>
+    <div class="max-sm:hidden"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .head {
+    --dots: #a9ccdf;
+    background: var(--color-sky);
+  }
+  .dusk {
+    background: linear-gradient(#a9ccdf 0 24%, #bcd9e7 24% 48%, #cbe3ee 48% 66%, #f6e9b8 66%);
+  }
+  .night {
+    --dots: #1d2e3b;
+    background: linear-gradient(#0f1a22 0 20%, #16232f 20% 44%, #1b2c3a 44% 66%, #22384a 66%);
+  }
+  .night h1 {
+    color: var(--color-sheet);
+  }
+</style>

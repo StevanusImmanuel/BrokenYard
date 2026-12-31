@@ -7,6 +7,12 @@ export const links = {
   cases: "/app/cases",
   case: (slug: string) => `/app/cases/${slug}`,
   download: (id: string, slug: string) => `/app/downloads/${id}-${slug}.zip`,
+  community: "/app/community",
+  communityFor: (id: string) => `/app/community?case=${id}`,
+  ask: "/app/community/ask",
+  question: (id: string) => `/app/community/question?id=${encodeURIComponent(id)}`,
+  wall: "/app/wall",
+  settings: "/app/settings",
   setup: "/setup",
   /** Setup, with a way back to the case you came from. */
   setupFrom: (slug: string) => `/setup?from=${slug}`,

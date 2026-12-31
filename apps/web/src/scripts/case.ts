@@ -4,7 +4,7 @@ import { normalizeCode } from "contract/completion-code";
 import en from "../i18n/en.json";
 import { ApiError, getDebrief, getMe, giveUp, openHint, startCase, submitCode } from "../lib/api";
 import { fill } from "../lib/bench";
-import { copyButtons, replay, rich } from "../lib/dom";
+import { copyButtons, replay, rich, whileWorking } from "../lib/dom";
 import { showAccount } from "./account";
 import { systemScene } from "./system-scene";
 
@@ -45,18 +45,7 @@ function sayEnded() {
   one("[data-ended]").hidden = false;
 }
 
-/** Runs one request at a time per button, and shows that it's working. */
-function working(button: HTMLElement, job: () => Promise<void>) {
-  const label = button.textContent;
-  return async () => {
-    if (button.getAttribute("aria-disabled") === "true") return;
-    button.setAttribute("aria-disabled", "true");
-    button.textContent = button.dataset.going ?? label;
-    await job();
-    button.removeAttribute("aria-disabled");
-    button.textContent = label;
-  };
-}
+const working = (button: HTMLElement, job: () => Promise<void>) => () => whileWorking(button, job);
 
 function goTo(target: HTMLElement, focus = target) {
   target.scrollIntoView({ behavior: calm.matches ? "instant" : "smooth", block: "start" });

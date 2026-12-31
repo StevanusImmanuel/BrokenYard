@@ -1,0 +1,88 @@
+---
+import FireDrum from "../../components/FireDrum.astro";
+import PageHead from "../../components/PageHead.astro";
+import en from "../../i18n/en.json";
+import Base from "../../layouts/Base.astro";
+import { cases } from "../../lib/cases";
+import { links } from "../../lib/links";
+
+const t = en.community;
+const open = cases.filter((one) => one.published);
+---
+
+<Base title={t.title} description={t.description} current="community" app hidden>
+  <div data-community>
+    <PageHead title={t.heading} lead={t.lead} time="dusk">
+      <a slot="action" href={links.ask} class="press act mt-5">{t.ask}</a>
+      <FireDrum />
+    </PageHead>
+    <div class="page-column py-[clamp(28px,4vw,44px)]">
+      <form data-filter action={links.community} role="search" class="box grain grid items-end gap-x-5 gap-y-4 p-[clamp(18px,2.4vw,26px)] md:grid-cols-[minmax(0,1fr)_240px_auto]">
+        <div><label for="q" class="font-semibold">{t.search}</label><input id="q" name="q" type="search" maxlength="80" class="field mt-1" /></div>
+        <div><label for="case" class="font-semibold">{t.case}</label><select id="case" name="case" class="field mt-1"><option value="">{t.allCases}</option>{open.map((one) => <option value={one.id}>{one.id} {one.title}</option>)}</select></div>
+        <button type="submit" class="press plain">{t.searchButton}</button>
+        <label class="tick flex w-fit cursor-pointer items-center gap-3 md:col-span-3"><input type="checkbox" name="waiting" value="1" />{t.waiting}</label>
+      </form>
+
+      <p data-found role="status" class="mt-7 text-[17px] text-muted">{t.loading}</p>
+      <noscript><p>{en.dashboard.noScript}</p></noscript>
+      <ul data-questions class="mt-3 grid gap-4"></ul>
+      <div class="mt-6 text-center"><button type="button" data-more hidden class="press plain">{t.more}</button></div>
+
+      <section data-nothing hidden class="box grain mt-3 p-[clamp(20px,2.6vw,32px)]"><h2 data-nothing-title class="text-[30px] leading-[1.1]"></h2><p data-nothing-body class="mt-2"></p><a data-ask-link href={links.ask} class="press act mt-4">{t.ask}</a></section>
+      <section data-trouble hidden class="box grain mt-3 p-[clamp(20px,2.6vw,32px)]"><h2 class="text-[30px] leading-[1.1]">{t.trouble}</h2><button type="button" data-retry class="press act mt-4">{t.retry}</button></section>
+
+      <template data-row>
+        <li class="row box grain relative grid gap-x-6 gap-y-3 px-[clamp(18px,2.4vw,26px)] py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div class="min-w-0">
+            <h2 class="font-sans text-[21px] leading-[1.35] font-semibold wrap-anywhere"><a data-title class="after:absolute after:inset-0"></a></h2>
+            <p class="mt-1.5 text-[17px] leading-[1.45] text-muted wrap-anywhere"><span data-case class="mr-2 rounded-box border border-ink bg-yellow px-2 py-px font-display text-[18px] font-semibold text-ink"></span><span data-by></span></p>
+          </div>
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[17px] sm:flex-col sm:items-end"><span data-state class="state"></span><span data-replies class="text-muted"></span></p>
+        </li>
+      </template>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import "../../scripts/community";
+</script>
+
+<style>
+  .tick input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--color-ink);
+  }
+  .row:hover {
+    background-color: #fdf6df;
+  }
+  .row a:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .row a:focus-visible::after {
+    outline: 3px solid var(--color-ink);
+    box-shadow: 0 0 0 6px var(--color-yellow);
+  }
+  .state {
+    padding: 0 10px;
+    border: 2px solid var(--color-edge);
+    border-radius: 3px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .state[data-answered] {
+    border-color: #1f5b43;
+    background: #1f5b43;
+    color: #fff;
+  }
+  :global(.motion) .row {
+    animation: slide 0.4s ease-out calc(var(--order, 0) * 60ms) backwards;
+  }
+  @keyframes slide {
+    from { opacity: 0; transform: translateY(18px); }
+  }
+</style>

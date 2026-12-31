@@ -15,7 +15,8 @@ const t = en.dashboard;
 // Only what the page needs. Everything here can be read in the page's source.
 const list: BenchCase[] = cases.map(({ id, slug, title, level, topics, hints, published, story }) => ({ id, slug, title, level, topics, hints, published, story }));
 const badgeFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/badges/*.svg", { eager: true });
-const badges = Object.entries(t.wall.badges).map(([id, badge]) => {
+const badges = (["first-bolt", "hands-dirty", "basics-done", "no-peeking"] as const).map((id) => {
+  const badge = en.badges[id];
   const file = badgeFiles[`../assets/badges/${badge.art}.svg`];
   if (!file) throw new Error(`No drawing for badge "${badge.art}"`);
   return { id, ...badge, src: file.default };
@@ -140,6 +141,7 @@ const card = "box grain p-[clamp(20px,2.6vw,32px)]";
               ))
             }
           </ul>
+          <p class="mt-6 text-center"><a href={links.wall} class="press plain">{t.wall.all}</a></p>
         </section>
     </div>
   </div>

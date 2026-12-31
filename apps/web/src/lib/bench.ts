@@ -45,13 +45,18 @@ export function yardLog({ progress, badges }: Pick<Me, "progress" | "badges">): 
 }
 
 /** How far along you are with each badge on the wall. */
-export function towardsBadges(progress: Progress[]) {
+export function towardsBadges({ progress, bestAnswers }: Pick<Me, "progress" | "bestAnswers">) {
   const solved = progress.filter((p) => p.status === "solved");
   return {
     "first-bolt": [Math.min(solved.length, 1), 1],
     "hands-dirty": [Math.min(solved.length, 5), 5],
     "basics-done": [solved.filter((p) => p.caseId <= "07").length, 7],
     "no-peeking": [Math.min(solved.filter((p) => p.hintsOpened === 0).length, 5), 5],
+    "good-neighbor": [Math.min(bestAnswers, 3), 3],
+    "halfway-there": [Math.min(solved.length, 10), 10],
+    "past-the-middle": [solved.filter((p) => p.caseId >= "08" && p.caseId <= "15").length, 8],
+    "night-shift": [solved.filter((p) => p.caseId >= "16").length, 5],
+    "workshop-chief": [Math.min(solved.length, 20), 20],
   } as const;
 }
 
@@ -80,4 +85,14 @@ export const fill = (text: string, values: Record<string, string | number>) =>
 export function initials(name: string) {
   const words = name.trim().split(/\s+/);
   return [words[0], words.length > 1 ? words.at(-1) : ""].map((w) => [...(w ?? "")][0] ?? "").join("").toUpperCase();
+}
+
+/** "5 minutes ago", "3 hours ago", then calendar days. */
+export function timeAgo(then: Date, now: Date) {
+  const minutes = Math.round((then.getTime() - now.getTime()) / 60_000);
+  const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  if (minutes > -1) return "just now";
+  if (minutes > -60) return format.format(minutes, "minute");
+  if (minutes > -60 * 12) return format.format(Math.round(minutes / 60), "hour");
+  return daysAgo(then, now);
 }

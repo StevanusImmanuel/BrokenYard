@@ -1,0 +1,65 @@
+---
+import PageHead from "../../../components/PageHead.astro";
+import en from "../../../i18n/en.json";
+import Base from "../../../layouts/Base.astro";
+import { cases } from "../../../lib/cases";
+import { links } from "../../../lib/links";
+
+const t = en.community.form;
+const open = cases.filter((one) => one.published);
+const block = "border-t border-line pt-6";
+---
+
+<Base title={t.title} description={t.description} current="community" app hidden>
+  <div data-ask-page>
+    <PageHead title={t.heading} lead={t.lead} time="dusk" back={{ href: links.community, label: t.back }} />
+    <div class="page-column py-[clamp(28px,4vw,44px)]">
+      <form data-form novalidate class="box grain mx-auto grid max-w-[760px] gap-7 p-[clamp(20px,3vw,36px)]">
+        <div><label for="case" class="text-[21px] font-semibold">{t.case}</label><select id="case" class="field mt-2">{open.map((one) => <option value={one.id}>{one.id} {one.title}</option>)}</select></div>
+        <fieldset class={block} aria-describedby="step-says">
+          <legend class="float-left mb-2 w-full text-[21px] font-semibold">{t.step}</legend>
+          <div class="clear-both grid gap-2">{t.steps.map((label, i) => <label class="choice"><input type="radio" name="step" value={label} id={i === 0 ? "step" : undefined} /><span>{label}</span></label>)}</div>
+          <p id="step-says" role="status" class="problem mt-2"></p>
+        </fieldset>
+        <div class={block}><label for="title" class="text-[21px] font-semibold">{t.subject}</label><p id="title-help" class="text-[17px] text-muted">{t.subjectHelp}</p><input id="title" type="text" maxlength="120" autocomplete="off" aria-describedby="title-help title-says" class="field mt-2" /><p id="title-says" role="status" class="problem mt-2"></p></div>
+        <div class={block}><label for="tried" class="text-[21px] font-semibold">{t.tried}</label><p id="tried-help" class="text-[17px] text-muted">{t.triedHelp}</p><textarea id="tried" rows="4" maxlength="2500" aria-describedby="tried-help tried-says" class="field mt-2"></textarea><p id="tried-says" role="status" class="problem mt-2"></p></div>
+        <div class={block}><label for="error" class="text-[21px] font-semibold">{t.error}</label> <span class="text-[17px] text-muted">({t.optional})</span><p id="error-help" class="text-[17px]"><span class="marker">{t.errorHelp}</span></p><textarea id="error" rows="4" maxlength="2000" spellcheck="false" aria-describedby="error-help" class="field mt-2 bg-ink! font-mono text-[16px]! text-sheet"></textarea></div>
+        <div class={block}>
+          <label class="choice"><input type="checkbox" id="spoiler" aria-describedby="spoiler-help" /><span>{t.spoiler}</span></label><p id="spoiler-help" class="mt-1.5 text-[17px] text-muted">{t.spoilerHelp}</p>
+          <p role="status" data-problem class="problem mt-5"></p>
+          <button type="submit" data-going={t.sending} class="press act mt-5">{t.send}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import "../../../scripts/ask";
+</script>
+
+<style>
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 16px;
+    border: 2px solid var(--color-edge);
+    border-radius: 3px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .choice:hover {
+    background: var(--color-mist);
+  }
+  .choice:has(:checked) {
+    border-color: var(--color-ink);
+    background: #f7df9e;
+  }
+  .choice input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--color-ink);
+  }
+</style>

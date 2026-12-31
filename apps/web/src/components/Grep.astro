@@ -89,12 +89,18 @@ const attrs = still
       dog.dataset.mood = "happy";
       // Switching between two identical animations restarts the wag on every pet.
       dog.dataset.wag = dog.dataset.wag === "a" ? "b" : "a";
-      grins.set(dog, window.setTimeout(() => settle(dog), 1600));
+      grins.set(
+        dog,
+        window.setTimeout(() => {
+          grins.delete(dog);
+          settle(dog);
+        }, 1600),
+      );
     });
   }
   addEventListener("casepicked", () => dogs.forEach(settle));
   new MutationObserver(() => {
-    for (const dog of dogs) if (dog.dataset.grep === "sleeper") settle(dog);
+    for (const dog of dogs) if (dog.dataset.grep === "sleeper" && !grins.has(dog)) settle(dog);
   }).observe(document.documentElement, { attributeFilter: ["data-power"] });
 
   function lookAt(dog: HTMLElement, x: number, y: number) {

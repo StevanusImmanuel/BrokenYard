@@ -1,0 +1,62 @@
+---
+import en from "../i18n/en.json";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+---
+
+{/* Where everyone ends up after a day at the yard. Clicking the drum makes the fire flare. */}
+<div data-fire class="fire flex items-end">
+  <div class="w-[104px] flex-none"><Grep /></div>
+  <button type="button" data-log aria-label={en.community.lit} class="-mx-1 block w-[150px] flex-none rounded-box">
+    <svg aria-hidden="true" viewBox="0 0 170 200" class="block h-auto w-full overflow-visible" stroke="#1E2B2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="85" cy="78" r="78" fill="#FFE08A" opacity="0.5" stroke="none" class="glow" />
+      <g class="flames"><path class="flame b" d="M42 108C22 74 52 66 50 34c22 14 24 32 22 44 8-8 12-22 8-42 34 20 58 44 44 72z" fill="#E8704F" /><path class="flame a" d="M58 108c-10-22 8-28 10-46 12 10 14 20 12 28 6-4 8-12 8-20 18 14 26 24 18 38z" fill="#F0B92D" /></g>
+      <path d="M58 100l58-14M54 92l54 14" stroke="#5A3A22" stroke-width="11" /><path d="M58 100l58-14M54 92l54 14" stroke="#A86F3C" stroke-width="6" />
+      <path d="M36 104v80c0 7 22 13 49 13s49-6 49-13v-80z" fill="#6F8F9C" /><path d="M36 104c0 7 22 12 49 12s49-5 49-12" fill="none" /><path d="M36 132c0 7 22 12 49 12s49-5 49-12M36 160c0 7 22 12 49 12s49-5 49-12" fill="none" />
+      <g fill="#F0B92D" stroke-width="3"><circle cx="60" cy="152" r="5" /><circle cx="85" cy="156" r="5" /><circle cx="110" cy="152" r="5" /></g>
+      <g class="embers" fill="#F0B92D" stroke="none"><circle cx="62" cy="50" r="3.5" /><circle cx="96" cy="34" r="3" /><circle cx="112" cy="60" r="3.5" /><circle cx="78" cy="22" r="2.5" /></g>
+    </svg>
+  </button>
+  <div class="w-[84px] flex-none pb-1"><Cron /></div>
+</div>
+
+<script>
+  import { replay } from "../lib/dom";
+  const fire = document.querySelector<HTMLElement>("[data-fire]")!;
+  fire.querySelector("[data-log]")!.addEventListener("click", () => replay(fire, "flare"));
+</script>
+
+<style>
+  .flame {
+    transform-origin: 85px 108px;
+  }
+  .embers {
+    visibility: hidden;
+  }
+  /* The fire burns for a little while, then settles. */
+  :global(.motion) .flame {
+    animation: lick 0.55s ease-in-out 9 alternate;
+  }
+  :global(.motion) .flame.a {
+    animation-duration: 0.42s;
+    animation-delay: 0.1s;
+  }
+  :global(.motion) .flare .flames {
+    animation: burst 0.9s ease-out;
+    transform-origin: 85px 108px;
+  }
+  :global(.motion) .flare .embers {
+    animation: rise 1.1s ease-out;
+  }
+  @keyframes lick {
+    to { transform: scale(0.93, 1.09) skewX(-4deg); }
+  }
+  @keyframes burst {
+    30% { transform: scale(1.22, 1.45); }
+    65% { transform: scale(0.95, 0.96); }
+  }
+  @keyframes rise {
+    from { visibility: visible; transform: translateY(20px); }
+    to { visibility: visible; transform: translateY(-52px); opacity: 0; }
+  }
+</style>

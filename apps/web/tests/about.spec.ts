@@ -99,6 +99,7 @@ test("says what's stored, what isn't, and how long copies last", async ({ page }
     "Name, username and photo",
     "Email",
     "Your progress",
+    "Questions and answers",
     "Login details",
   ]);
   await expect(data.getByText("Your GitHub password")).toBeVisible();

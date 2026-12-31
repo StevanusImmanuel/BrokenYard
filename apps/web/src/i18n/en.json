@@ -281,7 +281,7 @@
     },
     "data": {
       "title": "What we store about you",
-      "intro": "Five things. Here's each one, and why we need it.",
+      "intro": "Six things. Here's each one, and why we need it.",
       "items": [
         [
           "Your GitHub ID",
@@ -289,7 +289,7 @@
         ],
         [
           "Name, username and photo",
-          "The start of your profile. Nobody else can see it."
+          "Your name shows next to anything you write in the community. The rest stays private."
         ],
         [
           "Email",
@@ -298,6 +298,10 @@
         [
           "Your progress",
           "Cases you started or solved, hints you opened, and badges."
+        ],
+        [
+          "Questions and answers",
+          "What you write in the community. Anyone who's signed in can read it."
         ],
         [
           "Login details",
@@ -315,13 +319,13 @@
     },
     "leaving": {
       "title": "Leaving",
-      "start": "Open the menu on your initials and choose",
+      "start": "Go to Settings, in the menu on your initials, and choose",
       "action": "Delete account",
       "end": ". That's it, no email to write.",
       "when": [
         [
           "Right away",
-          "Your profile, progress and badges are gone."
+          "Your profile, progress and badges are gone. Questions and answers stay up, under \"Deleted user\"."
         ],
         [
           "Within 7 days",
@@ -474,7 +478,10 @@
     "whatWeStore": "What we store about you",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
-    "signOutFailed": "That didn't work. Try again in a minute."
+    "signOutFailed": "That didn't work. Try again in a minute.",
+    "wall": "Your wall",
+    "settings": "Settings",
+    "community": "Community"
   },
   "dashboard": {
     "title": "Your BrokenYard dashboard",
@@ -525,28 +532,7 @@
       "heading": "Your wall",
       "yours": "It's yours",
       "count": "{have} of {need}",
-      "badges": {
-        "first-bolt": {
-          "name": "First Bolt",
-          "art": "bolt",
-          "how": "Solve your first case"
-        },
-        "hands-dirty": {
-          "name": "Hands Dirty",
-          "art": "glove",
-          "how": "Solve 5 cases"
-        },
-        "basics-done": {
-          "name": "Basics Done",
-          "art": "toolbox",
-          "how": "Finish cases 01 to 07"
-        },
-        "no-peeking": {
-          "name": "No Peeking",
-          "art": "mask",
-          "how": "Solve 5 without hints"
-        }
-      }
+      "all": "See all nine badges"
     },
     "trouble": {
       "heading": "We couldn't load your bench",
@@ -723,7 +709,8 @@
       "body": "These commands help you look around. Run them in the same folder.",
       "words": "New words on this page",
       "hints": "Stuck? Open a hint",
-      "next": "I think I fixed it"
+      "next": "I think I fixed it",
+      "community": "Ask the community"
     },
     "four": {
       "title": "Prove it",
@@ -900,5 +887,248 @@
     },
     "actionLabel": "{action}, case {id}, {title}",
     "trouble": "We couldn't load your progress, but you can still open the cases."
+  },
+  "badges": {
+    "first-bolt": {
+      "name": "First Bolt",
+      "art": "bolt",
+      "how": "Solve your first case"
+    },
+    "hands-dirty": {
+      "name": "Hands Dirty",
+      "art": "glove",
+      "how": "Solve 5 cases"
+    },
+    "basics-done": {
+      "name": "Basics Done",
+      "art": "toolbox",
+      "how": "Finish cases 01 to 07"
+    },
+    "no-peeking": {
+      "name": "No Peeking",
+      "art": "mask",
+      "how": "Solve 5 without hints"
+    },
+    "good-neighbor": {
+      "name": "Good Neighbor",
+      "art": "mug",
+      "how": "Get 3 of your answers picked as best"
+    },
+    "halfway-there": {
+      "name": "Halfway There",
+      "art": "gauge",
+      "how": "Solve 10 cases"
+    },
+    "past-the-middle": {
+      "name": "Past the Middle",
+      "art": "tape",
+      "how": "Finish cases 08 to 15"
+    },
+    "night-shift": {
+      "name": "Night Shift",
+      "art": "lantern",
+      "how": "Finish cases 16 to 20"
+    },
+    "workshop-chief": {
+      "name": "Workshop Chief",
+      "art": "hat",
+      "how": "Solve all 20"
+    }
+  },
+  "wall": {
+    "title": "Your badge wall",
+    "description": "Every badge in the yard, and how to get it.",
+    "heading": "Your wall",
+    "lead": "Badges are for you. There's no leaderboard, and once you have one, it stays.",
+    "loading": "Getting your badges…",
+    "groups": {
+      "yours": "Yours",
+      "reach": "Within reach",
+      "later": "Later on"
+    },
+    "none": "Nothing here yet. Fix your first case and First Bolt goes up.",
+    "since": "Yours since {date}",
+    "count": "{have} of {need}",
+    "waiting": "Waiting on the harder cases",
+    "spin": "Turn {name} around",
+    "pick": "Pick a case",
+    "trouble": "We couldn't load your badges. Try again in a minute."
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Your name, your username and your account.",
+    "heading": "Settings",
+    "loading": "Getting your details…",
+    "profile": "Your profile",
+    "name": "Name",
+    "nameHelp": "What we call you around here.",
+    "username": "Username",
+    "usernameHelp": "3 to 30 characters: small letters, numbers and hyphens.",
+    "bio": "About you",
+    "optional": "Optional",
+    "bioHelp": "Plain text. Links won't turn into links.",
+    "count": "{n} of {max}",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "unsaved": "Not saved yet",
+    "errors": {
+      "name": "Add a name first.",
+      "username": "Use 3 to 30 small letters, numbers or hyphens. Start and end with a letter or number.",
+      "USERNAME_TAKEN": "Someone already has that username.",
+      "SIGN_IN_REQUIRED": "Your session ended. Sign in again, then save.",
+      "other": "We couldn't save that. Try again in a minute."
+    },
+    "pass": "Your yard pass",
+    "passNote": "Only your name shows in the community, next to what you write. The rest is just for you.",
+    "noBio": "Nothing here yet.",
+    "account": "Your account",
+    "github": "Signed in with GitHub",
+    "githubBody": "Your email comes from there. Nobody else sees it.",
+    "stored": "What we store",
+    "storedBody": "A short list, in plain words.",
+    "storedLink": "Read the list",
+    "remove": "Delete your account",
+    "removeBody": "Your profile, progress and badges go with it.",
+    "removeAsk": "Delete account",
+    "sure": {
+      "heading": "Delete your account?",
+      "body": "Your profile, your progress and your badges will be gone. We can't bring them back.",
+      "rest": "Questions and answers you wrote stay up, under \"Deleted user\". Copies in our backups disappear within 7 days. Case files on your laptop stay where they are.",
+      "type": "Type `delete` to confirm",
+      "keep": "Keep my account",
+      "go": "Delete it",
+      "going": "Deleting…",
+      "failed": "That didn't work. Your account is still here. Try again in a minute."
+    },
+    "gone": {
+      "heading": "Your account is gone",
+      "body": "Thanks for fixing things with us. You can come back whenever you like.",
+      "front": "Front page"
+    },
+    "trouble": "We couldn't load your details. Try again in a minute."
+  },
+  "community": {
+    "title": "The BrokenYard community",
+    "description": "Ask about a case, or help someone who's stuck where you were.",
+    "heading": "Ask around the fire",
+    "lead": "Stuck on a case? Someone here was probably stuck in the same place.",
+    "ask": "Ask a question",
+    "search": "Search the questions",
+    "searchButton": "Search",
+    "case": "Case",
+    "allCases": "All cases",
+    "waiting": "Only questions without an answer",
+    "loading": "Getting the questions…",
+    "found": {
+      "one": "1 question",
+      "other": "{n} questions"
+    },
+    "more": "Show more",
+    "none": "No questions match that",
+    "noneBody": "Try fewer words, or ask it yourself.",
+    "empty": "Nobody has asked anything yet",
+    "emptyBody": "You could be the first.",
+    "trouble": "We couldn't load the questions.",
+    "retry": "Try again",
+    "answered": "Answered",
+    "open": "Needs an answer",
+    "replies": {
+      "zero": "No replies yet",
+      "one": "1 reply",
+      "other": "{n} replies"
+    },
+    "by": "{name}, {when}",
+    "deleted": "Deleted user",
+    "lit": "Put another log on the fire",
+    "form": {
+      "title": "Ask a question",
+      "description": "A few short questions help others help you.",
+      "heading": "Ask a question",
+      "lead": "Four short questions. They make it much easier for someone to help you.",
+      "back": "Back to the community",
+      "case": "Which case is it about?",
+      "step": "How far did you get?",
+      "steps": [
+        "It won't start",
+        "It runs, but I can't find what's wrong",
+        "I found it, but my fix doesn't work",
+        "My fix works, but the check says no"
+      ],
+      "subject": "What's your question?",
+      "subjectHelp": "One line, like \"Why does the shop say connection refused?\"",
+      "tried": "What have you tried?",
+      "triedHelp": "Even if it didn't work. It saves people from suggesting the same thing.",
+      "error": "What does the error say?",
+      "errorHelp": "Paste it from your terminal. Take out passwords and tokens first.",
+      "optional": "Optional",
+      "spoiler": "This gives away part of the answer",
+      "spoilerHelp": "We'll cover it until someone chooses to look.",
+      "send": "Post it",
+      "sending": "Posting…",
+      "got": "How far I got",
+      "triedLabel": "What I tried",
+      "errorLabel": "The error",
+      "problems": {
+        "title": "Use at least 10 characters, so people know what it's about.",
+        "tried": "Tell us one thing you've tried, even a small one.",
+        "step": "Pick the one that fits best."
+      }
+    },
+    "question": {
+      "title": "Question",
+      "description": "A question about a BrokenYard case.",
+      "loading": "Getting the question…",
+      "aboutCase": "Case {id}, {title}",
+      "replies": "Replies",
+      "noReplies": "No replies yet. Know something that could help?",
+      "best": "This one worked",
+      "pick": "This fixed it",
+      "picking": "Saving…",
+      "unpick": "Undo",
+      "spoiler": "This gives away part of the answer",
+      "show": "Show it",
+      "edited": "edited",
+      "report": "Report",
+      "edit": "Edit",
+      "remove": "Delete",
+      "reply": "Your reply",
+      "replyHelp": "Use `backticks` around commands, and three of them for longer output. Leave out passwords.",
+      "send": "Reply",
+      "sending": "Sending…",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "Write something first.",
+      "missing": "This question isn't here anymore",
+      "missingBody": "Whoever asked it may have deleted it.",
+      "trouble": "We couldn't load this question.",
+      "sure": {
+        "question": "Delete your question?",
+        "questionBody": "The replies go with it. We can't bring them back.",
+        "reply": "Delete your reply?",
+        "replyBody": "We can't bring it back.",
+        "keep": "Keep it",
+        "go": "Delete it",
+        "going": "Deleting…"
+      },
+      "reporting": {
+        "heading": "What's wrong with it?",
+        "reasons": {
+          "secret": "It shows a password or token",
+          "spoiler": "It gives away the answer without a warning",
+          "rude": "It's rude or unkind",
+          "spam": "It's spam"
+        },
+        "send": "Send report",
+        "sending": "Sending…",
+        "cancel": "Never mind",
+        "thanks": "Thanks. We'll take a look."
+      }
+    },
+    "errors": {
+      "TOO_MANY_POSTS": "That's a lot in one hour. Give it a little while, then post this again.",
+      "SIGN_IN_REQUIRED": "Your session ended. Copy what you wrote, sign in again, and post it.",
+      "other": "That didn't work. What you wrote is still here, so try again in a minute."
+    }
   }
 }

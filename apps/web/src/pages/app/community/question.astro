@@ -1,0 +1,164 @@
+---
+import BackLink from "../../../components/BackLink.astro";
+import Rich from "../../../components/Rich.astro";
+import Yard from "../../../components/Yard.astro";
+import en from "../../../i18n/en.json";
+import Base from "../../../layouts/Base.astro";
+import { cases } from "../../../lib/cases";
+import { links } from "../../../lib/links";
+
+const t = en.community.question;
+const about = Object.fromEntries(cases.map(({ id, slug, title, published }) => [id, { title, href: published ? links.case(slug) : links.cases }]));
+---
+
+<Base title={t.title} description={t.description} current="community" app hidden>
+  <div data-question-page data-cases={JSON.stringify(about)}>
+    <section class="hero relative overflow-hidden border-b-2 border-ink">
+      <div aria-hidden="true" class="absolute inset-x-0 -bottom-[60px]"><Yard time="dusk" speeds={[0, 0]} /></div>
+      <div class="page-column relative pt-5 pb-8">
+        <BackLink href={links.community} data-back="">{en.community.form.back}</BackLink>
+        <div data-ready hidden>
+          <p class="mt-5"><a data-about class="slip font-semibold"></a></p>
+          <h1 data-title class="mt-3 w-fit max-w-full bg-sheet px-4 py-2 text-[clamp(32px,4.4vw,52px)] leading-[1.06] text-balance wrap-anywhere"></h1>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-column py-[clamp(28px,4vw,44px)]">
+      <p data-loading role="status">{t.loading}</p>
+      <noscript><p>{en.dashboard.noScript}</p></noscript>
+      <section data-missing hidden class="box grain p-[clamp(20px,2.6vw,32px)]"><h1 class="text-[34px] leading-[1.1]">{t.missing}</h1><p class="mt-2">{t.missingBody}</p></section>
+      <section data-trouble hidden class="box grain p-[clamp(20px,2.6vw,32px)]"><h1 class="text-[34px] leading-[1.1]">{t.trouble}</h1><button type="button" data-retry class="press act mt-4">{en.community.retry}</button></section>
+
+      <div data-ready hidden>
+        <div data-asked></div>
+        <h2 class="mt-10 text-[32px] leading-[1.1]">{t.replies}</h2>
+        <p data-no-replies hidden class="mt-2">{t.noReplies}</p>
+        <ol data-replies class="mt-4 grid gap-4"></ol>
+
+        <form data-reply novalidate class="box grain mt-8 p-[clamp(18px,2.6vw,28px)]">
+          <label for="reply" class="text-[21px] font-semibold">{t.reply}</label>
+          <p id="reply-help" class="text-[17px] text-muted"><Rich text={t.replyHelp} /></p>
+          <textarea id="reply" rows="5" maxlength="5000" aria-describedby="reply-help reply-says" class="field mt-2"></textarea>
+          <label class="mt-3 flex w-fit cursor-pointer items-center gap-3"><input type="checkbox" id="spoiler" class="size-[22px] accent-ink" />{en.community.form.spoiler}</label>
+          <p id="reply-says" role="status" class="problem mt-3"></p>
+          <button type="submit" data-going={t.sending} class="press act mt-4">{t.send}</button>
+        </form>
+      </div>
+
+      <template data-post>
+        <article class="post box relative" tabindex="-1">
+          <p data-best hidden class="best">✔ {t.best}</p>
+          <div class="p-[clamp(18px,2.6vw,28px)]">
+            <p class="flex flex-wrap items-center gap-x-3 leading-[1.4]"><span data-initials aria-hidden="true" class="grid size-10 place-items-center rounded-box border-2 border-ink bg-sand text-[15px] font-semibold"></span><b data-name class="font-semibold wrap-anywhere"></b><span data-when class="text-[17px] text-muted"></span></p>
+            <div data-cover hidden class="cover mt-4"><p class="font-semibold">{t.spoiler}</p><button type="button" data-show class="press plain mt-2.5">{t.show}</button></div>
+            <div data-body tabindex="-1" class="prose mt-4 wrap-anywhere"></div>
+            <form data-edit-form hidden novalidate class="mt-4"><textarea rows="7" maxlength="5000" aria-label={t.edit} class="field"></textarea><p role="status" data-edit-says class="problem mt-2"></p><div class="mt-3 flex flex-wrap gap-3"><button type="submit" data-going={en.settings.saving} class="press act">{t.save}</button><button type="button" data-cancel class="press plain">{t.cancel}</button></div></form>
+            <p role="status" data-says class="problem mt-3"></p>
+            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
+              <button type="button" data-pick data-going={t.picking} hidden class="press plain mr-2">{t.pick}</button>
+              <button type="button" data-unpick hidden class="quiet">{t.unpick}</button>
+              <button type="button" data-edit hidden class="quiet">{t.edit}</button>
+              <button type="button" data-remove hidden class="quiet">{t.remove}</button>
+              <button type="button" data-report hidden class="quiet">{t.report}</button>
+              <span data-thanks role="status" class="text-[17px] text-muted"></span>
+            </div>
+          </div>
+        </article>
+      </template>
+    </div>
+
+    <dialog data-sure class="ask" aria-labelledby="sure">
+      <h2 id="sure" class="text-[34px] leading-[1.05]"></h2><p data-sure-body class="mt-3"></p><p role="status" data-sure-says class="problem mt-3"></p>
+      <div class="mt-5 flex flex-wrap gap-3"><button type="button" data-keep class="press act">{t.sure.keep}</button><button type="button" data-delete data-going={t.sure.going} class="press danger">{t.sure.go}</button></div>
+    </dialog>
+    <dialog data-reporting class="ask" aria-labelledby="reporting">
+      <form method="dialog" novalidate>
+        <h2 id="reporting" class="text-[34px] leading-[1.05]">{t.reporting.heading}</h2>
+        <div role="radiogroup" aria-labelledby="reporting" class="mt-4 grid gap-1">{Object.entries(t.reporting.reasons).map(([id, text], i) => <label class="flex cursor-pointer items-center gap-3 py-1.5"><input type="radio" name="reason" value={id} checked={i === 0} class="size-[22px] accent-ink" />{text}</label>)}</div>
+        <p role="status" data-report-says class="problem mt-3"></p>
+        <div class="mt-5 flex flex-wrap gap-3"><button type="submit" data-going={t.reporting.sending} class="press act">{t.reporting.send}</button><button type="button" data-never class="press plain">{t.reporting.cancel}</button></div>
+      </form>
+    </dialog>
+  </div>
+</Base>
+
+<script>
+  import "../../../scripts/question";
+</script>
+
+<style>
+  .hero {
+    background: linear-gradient(#a9ccdf 0 24%, #bcd9e7 24% 48%, #cbe3ee 48% 70%, #f6e9b8 70%);
+  }
+  h1[data-title] {
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+  }
+  .best {
+    padding: 5px clamp(18px, 2.6vw, 28px);
+    background: #1f5b43;
+    color: #fff;
+    font-weight: 600;
+  }
+  .post:has(.best:not([hidden])) {
+    border-color: #1f5b43;
+    box-shadow: 0 0 0 2px #1f5b43;
+  }
+  .cover {
+    padding: 22px 20px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--color-sheet), var(--color-sheet)) 50% 50% / calc(100% - 24px) calc(100% - 24px) no-repeat,
+      repeating-linear-gradient(-52deg, var(--color-yellow) 0 18px, var(--color-ink) 18px 36px);
+  }
+  .cover > * {
+    margin-inline: 14px;
+  }
+  .quiet {
+    font-size: 17px;
+    line-height: 44px;
+    text-decoration: underline;
+  }
+  .quiet:hover {
+    text-decoration-thickness: 3px;
+  }
+  .prose :global(> * + *) {
+    margin-top: 14px;
+  }
+  .prose :global(strong) {
+    font-weight: 600;
+  }
+  .prose :global(code) {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--color-mist);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  .prose :global(pre) {
+    overflow-x: auto;
+    padding: 12px 16px;
+    border-radius: 3px;
+    background: var(--color-ink);
+    color: var(--color-sheet);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .prose :global(pre code) {
+    padding: 0;
+    background: none;
+    overflow-wrap: normal;
+  }
+  .prose :global(ul) {
+    padding-left: 24px;
+    list-style: square;
+  }
+  :global(.motion) .post.fresh {
+    animation: pinned 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  @keyframes pinned {
+    from { opacity: 0; transform: translateY(26px) rotate(-1deg); }
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import Grep from "../../components/Grep.astro";
+import PageHead from "../../components/PageHead.astro";
+import Rich from "../../components/Rich.astro";
+import en from "../../i18n/en.json";
+import Base from "../../layouts/Base.astro";
+import { links } from "../../lib/links";
+
+const t = en.settings;
+const heading = "text-[32px] leading-[1.1]";
+const card = "box grain p-[clamp(20px,2.6vw,32px)]";
+const row = "flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line py-5";
+---
+
+<Base title={t.title} description={t.description} app hidden>
+  <div data-settings>
+    <PageHead title={t.heading}><div class="w-[130px]"><Grep /></div></PageHead>
+    <div class="page-column py-[clamp(28px,4vw,44px)]">
+      <p data-loading role="status">{t.loading}</p>
+      <noscript><p>{en.dashboard.noScript}</p></noscript>
+      <div data-ready hidden class="grid gap-7">
+        <div class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <form data-form novalidate class={card}>
+            <h2 class={heading}>{t.profile}</h2>
+            <div class="mt-5"><label for="name" class="font-semibold">{t.name}</label><p id="name-help" class="text-[17px] text-muted">{t.nameHelp}</p><input id="name" type="text" maxlength="50" autocomplete="nickname" aria-describedby="name-help name-says" class="field mt-1.5" /><p id="name-says" role="status" class="problem mt-1.5"></p></div>
+            <div class="mt-5"><label for="username" class="font-semibold">{t.username}</label><p id="username-help" class="text-[17px] text-muted">{t.usernameHelp}</p><input id="username" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="username-help username-says" class="field mt-1.5 font-mono" /><p id="username-says" role="status" class="problem mt-1.5"></p></div>
+            <div class="mt-5"><label for="bio" class="font-semibold">{t.bio}</label> <span class="text-[17px] text-muted">({t.optional})</span><textarea id="bio" rows="3" maxlength="160" aria-describedby="bio-help" class="field mt-1.5"></textarea><p id="bio-help" class="mt-1.5 flex flex-wrap justify-between gap-x-5 text-[17px] text-muted"><span>{t.bioHelp}</span><span data-count></span></p></div>
+            <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2"><button type="submit" data-going={t.saving} class="press act">{t.save}</button><p role="status" data-note class="font-semibold"></p></div>
+          </form>
+
+          <aside aria-labelledby="pass" class="lg:sticky lg:top-[92px]">
+            <h2 id="pass" class="text-[22px] leading-[1.3]">{t.pass}</h2>
+            <div class="pass box relative mt-7 overflow-visible">
+              <svg aria-hidden="true" viewBox="0 0 90 60" class="strap absolute" fill="none" stroke="#7FB4DC" stroke-width="9"><path d="M8 0l37 46L82 0" /></svg>
+              <div aria-hidden="true" class="clip absolute"></div>
+              <div class="flex items-center gap-3.5 border-b-2 border-ink bg-[#2b62c4] px-5 pt-7 pb-4 text-white"><span data-initials aria-hidden="true" class="grid size-[54px] flex-none place-items-center rounded-box border-2 border-ink bg-sand text-[21px] font-semibold text-ink"></span><p class="min-w-0 leading-[1.3] wrap-anywhere"><b data-shown-name class="text-[20px] font-semibold"></b><br /><span data-shown-username class="font-mono text-[16px]"></span></p></div>
+              <p data-shown-bio class="min-h-[92px] px-5 py-4 text-[17px] leading-[1.45] wrap-anywhere"></p>
+            </div>
+            <p class="mt-3 text-[17px] leading-[1.45] text-muted">{t.passNote}</p>
+          </aside>
+        </div>
+
+        <section aria-labelledby="account" class={card}>
+          <h2 id="account" class={`${heading} mb-4`}>{t.account}</h2>
+          <div class={row}><div class="min-w-0 flex-[1_1_300px]"><h3 class="font-semibold">{t.github}</h3><p class="text-muted">{t.githubBody}</p></div></div>
+          <div class={row}><div class="min-w-0 flex-[1_1_300px]"><h3 class="font-semibold">{t.stored}</h3><p class="text-muted">{t.storedBody}</p></div><a href={links.about} class="press plain">{t.storedLink}</a></div>
+          <div class={row}><div class="min-w-0 flex-[1_1_300px]"><h3 class="font-semibold">{t.remove}</h3><p class="text-muted">{t.removeBody}</p></div><button type="button" data-remove class="press plain">{t.removeAsk}</button></div>
+        </section>
+      </div>
+    </div>
+
+    <dialog data-sure class="ask" aria-labelledby="sure">
+      <div data-asking>
+        <h2 id="sure" class="text-[38px] leading-[1.05]">{t.sure.heading}</h2>
+        <p class="mt-3.5">{t.sure.body}</p>
+        <p class="mt-3">{t.sure.rest}</p>
+        <form data-delete-form method="dialog" novalidate>
+          <label for="word" class="mt-5 block font-semibold"><Rich text={t.sure.type} /></label>
+          <input id="word" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" class="field mt-1.5 max-w-[260px] font-mono" />
+          <p role="status" data-delete-failed data-text={t.sure.failed} class="problem mt-2"></p>
+          <div class="mt-5 flex flex-wrap gap-3"><button type="button" data-keep class="press act">{t.sure.keep}</button><button type="submit" data-delete data-going={t.sure.going} aria-disabled="true" class="press danger">{t.sure.go}</button></div>
+        </form>
+      </div>
+      <div data-gone hidden><h2 tabindex="-1" class="text-[38px] leading-[1.05]">{t.gone.heading}</h2><p class="mt-3.5">{t.gone.body}</p><a href={links.home} class="press act mt-5">{t.gone.front}</a></div>
+    </dialog>
+  </div>
+</Base>
+
+<script>
+  import "../../scripts/settings";
+</script>
+
+<style>
+  .strap {
+    top: -52px;
+    left: calc(50% - 45px);
+    width: 90px;
+  }
+  .clip {
+    top: -13px;
+    left: calc(50% - 11px);
+    width: 22px;
+    height: 24px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-yellow);
+  }
+  .pass {
+    margin-top: 62px;
+    transform-origin: 50% -50px;
+  }
+  :global(.motion) .pass {
+    animation: dangle 1.6s cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  :global(.motion) .pass.changed {
+    animation: nudge 0.9s cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  @keyframes dangle {
+    0% { transform: rotate(9deg); }
+    35% { transform: rotate(-5deg); }
+    65% { transform: rotate(3deg); }
+    85% { transform: rotate(-1deg); }
+  }
+  @keyframes nudge {
+    25% { transform: rotate(3deg); }
+    60% { transform: rotate(-2deg); }
+  }
+</style>

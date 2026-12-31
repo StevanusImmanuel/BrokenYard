@@ -1,7 +1,7 @@
 // Made-up accounts for looking at signed-in pages before the API exists. Only the dev server serves them.
 import type { Me } from "contract";
 
-const rani = { username: "ranip", displayName: "Rani Putri" };
+const rani = { username: "ranip", displayName: "Rani Putri", bio: null, bestAnswers: 0 };
 const yesterday = new Date(Date.now() - 86_400_000).toISOString();
 const today = new Date(Date.now() - 1_800_000).toISOString();
 const shop = { caseId: "01", sessionCode: "AB12CD34", startedAt: yesterday };

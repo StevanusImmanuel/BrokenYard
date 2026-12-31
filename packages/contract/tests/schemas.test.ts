@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { caseFile, me, sessionCode } from "../src/index";
+import { caseFile, me, profileEdit, sessionCode } from "../src/index";
 
 const shop = {
   id: "01",
@@ -32,6 +32,14 @@ test("session codes leave out letters people mix up", () => {
 });
 
 test("the account reply never carries an email", () => {
-  const reply = me.parse({ username: "ranip", displayName: "Rani Putri", progress: [], badges: [], email: "rani@example.com" });
+  const reply = me.parse({ username: "ranip", displayName: "Rani Putri", bio: null, bestAnswers: 0, progress: [], badges: [], email: "rani@example.com" });
   expect(reply).not.toHaveProperty("email");
+});
+
+test.each(["ab", "Rani", "rani_p", "-rani", "rani-", "a--b", "a".repeat(31), "rani p"])("%j can't be a username", (username) => {
+  expect(profileEdit.safeParse({ displayName: "Rani", username, bio: null }).success).toBe(false);
+});
+
+test("nobody can slip a role into their profile", () => {
+  expect(profileEdit.safeParse({ displayName: "Rani", username: "ranip", bio: null, role: "moderator" }).success).toBe(false);
 });

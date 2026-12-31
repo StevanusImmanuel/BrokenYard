@@ -37,10 +37,21 @@ export type Progress = z.infer<typeof progress>;
 export const me = z.object({
   username: z.string(),
   displayName: z.string(),
+  bio: z.string().nullable(),
+  /** How many of your answers someone picked as the one that worked. */
+  bestAnswers: z.int().min(0),
   progress: z.array(progress),
   badges: z.array(z.object({ id: z.enum(badgeIds), earnedAt: z.iso.datetime() })),
 });
 export type Me = z.infer<typeof me>;
+
+/** What PATCH /api/me takes. */
+export const profileEdit = z.strictObject({
+  displayName: z.string().trim().min(1).max(50),
+  username: z.string().regex(/^[a-z\d]+(-[a-z\d]+)*$/).min(3).max(30),
+  bio: z.string().trim().max(160).nullable(),
+});
+export type ProfileEdit = z.infer<typeof profileEdit>;
 
 /** The answer to POST /api/cases/:id/session. */
 export const startReply = z.object({ caseId, sessionCode, download: z.string() });
