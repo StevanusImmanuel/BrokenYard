@@ -46,3 +46,19 @@ test("Grep can be petted from the keyboard, then calms down", async ({ page }) =
   await expect(grep).toHaveAttribute("data-mood", "happy");
   await expect(grep).toHaveAttribute("data-mood", "waiting", { timeout: 4000 });
 });
+
+test("the link in the opening scrolls to the story", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See what a case is like" }).click();
+  await expect(page.getByRole("heading", { name: "What a case is like" })).toBeInViewport({ timeout: 8000 });
+  await expect(page).toHaveURL(/4321\/$/);
+});
+
+test("a jump still lands when another scroll is already under way", async ({ page }) => {
+  await page.goto("/about");
+  await page.getByRole("banner").getByRole("link", { name: "BrokenYard" }).click();
+  await page.waitForTimeout(250);
+  await page.getByRole("link", { name: "See what a case is like" }).dispatchEvent("click");
+  await page.waitForTimeout(2500);
+  await expect(page.getByRole("heading", { name: "What a case is like" })).toBeInViewport();
+});
