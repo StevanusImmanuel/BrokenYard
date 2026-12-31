@@ -1,27 +1,36 @@
 ---
 import en from "../i18n/en.json";
 import { links } from "../lib/links";
+import AppHeader from "./AppHeader.astro";
 import Mark from "./Mark.astro";
 
 interface Props {
-  current?: "sign-in" | undefined;
+  current?: "sign-in" | "dashboard" | undefined;
+  /** The menu for signed-in pages. */
+  app?: boolean;
 }
-const { current } = Astro.props;
+const { current, app = false } = Astro.props;
 const t = en.common;
 ---
 
 <header id="top" class="grain sticky top-0 z-40 border-b-2 border-ink bg-paper">
-  <div class="flex items-center justify-between gap-5 px-[clamp(16px,2.2vw,32px)] py-2.5">
+  <div class="flex flex-wrap items-center justify-between gap-x-[clamp(20px,3.4vw,44px)] px-[clamp(16px,2.2vw,32px)] py-2.5">
     <a
-      href={links.home}
+      href={app ? links.dashboard : links.home}
       class="inline-flex items-center gap-2.5 font-display text-[28px] leading-[44px] font-semibold whitespace-nowrap no-underline"
     >
       <span class="w-9 flex-none"><Mark /></span>{t.name}
     </a>
-    <nav aria-label={t.mainNav} class="flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
-      <a href={links.about} data-about-link class="aria-[current=location]:decoration-[3px]">{t.about}</a>
-      <a href={links.signIn} aria-current={current === "sign-in" ? "page" : undefined} class="font-semibold aria-[current=page]:decoration-[3px]">{t.signIn}</a>
-    </nav>
+    {
+      app ? (
+        <AppHeader current={current === "dashboard" ? current : undefined} />
+      ) : (
+        <nav aria-label={t.mainNav} class="flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
+          <a href={links.about} data-about-link class="aria-[current=location]:decoration-[3px]">{t.about}</a>
+          <a href={links.signIn} aria-current={current === "sign-in" ? "page" : undefined} class="font-semibold aria-[current=page]:decoration-[3px]">{t.signIn}</a>
+        </nav>
+      )
+    }
   </div>
 
   {/* The cord: scrolling pulls it across the page, and at the bottom it reaches the socket. */}

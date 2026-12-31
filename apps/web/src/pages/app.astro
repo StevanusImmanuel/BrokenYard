@@ -1,0 +1,199 @@
+---
+import { Image } from "astro:assets";
+import bolt from "../assets/badges/bolt.svg";
+import Bench from "../components/Bench.astro";
+import CaseIcon from "../components/CaseIcon.astro";
+import Yard from "../components/Yard.astro";
+import en from "../i18n/en.json";
+import Base from "../layouts/Base.astro";
+import type { BenchCase } from "../lib/bench";
+import { cases } from "../lib/cases";
+import { links } from "../lib/links";
+
+const t = en.dashboard;
+// Only what the page needs. Everything here can be read in the page's source.
+const list: BenchCase[] = cases.map(({ id, slug, title, topics, hints, published }) => ({ id, slug, title, topics, hints, published }));
+const building = list.find((one) => !one.published);
+const art = { "first-bolt": bolt };
+const badges = Object.entries(t.wall.badges).map(([id, copy]) => ({ id, ...copy, src: art[id as keyof typeof art] }));
+const heading = "text-[30px] leading-[1.12] text-balance";
+const card = "box grain p-[clamp(20px,2.6vw,32px)]";
+---
+
+<Base title={t.title} description={t.description} current="dashboard" app hidden>
+  <div data-dashboard data-state="loading" data-cases={JSON.stringify(list)}>
+    <section class="hero relative overflow-hidden border-b-2 border-ink">
+      <div aria-hidden="true">
+        <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[var(--dots)]"></div>
+        <div class="for-day sun absolute top-[8%] left-[44%] max-lg:left-[76%] size-[clamp(90px,11vw,150px)] rounded-full"></div>
+        <div class="for-dusk sun-low absolute bottom-[90px] left-[40%] size-[clamp(130px,15vw,210px)] max-lg:left-[70%] rounded-full"></div>
+        <div class="for-night moon absolute top-[9%] left-[43%] size-[clamp(46px,5vw,74px)] rounded-full max-lg:left-[82%]"></div>
+        {(["day", "dusk", "night"] as const).map((time) => <div class={`for-${time} absolute inset-x-0 bottom-[46px]`}><Yard time={time} speeds={[0, 0]} /></div>)}
+        <div class="dirt absolute inset-x-0 bottom-0 h-[46px] border-t-2 border-ink bg-ground"></div>
+        <div class="for-night absolute inset-x-0 bottom-0 h-[46px] bg-[rgb(15_26_34/0.62)]"></div>
+      </div>
+      <div class="wrap relative grid gap-x-12 pt-[clamp(28px,4vw,52px)] pb-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-end">
+        <div class="words self-center pb-[clamp(20px,3vw,48px)]">
+          <h1 data-hello class="text-[clamp(46px,6vw,80px)] leading-[0.98] tracking-[-0.01em] text-balance wrap-anywhere">{t.loading}</h1>
+          <p data-lead role="status" class="mt-4 max-w-[26em] text-[20px] leading-[1.5] text-pretty">{t.loadingLead}</p>
+          <noscript><p class="mt-4 text-[20px]">{t.noScript}</p></noscript>
+        </div>
+        <Bench items={list.filter((one) => one.published).map((one) => Number(one.id))} />
+      </div>
+    </section>
+
+    <div data-show="trouble" hidden class="wrap py-[clamp(28px,4vw,48px)]">
+      <section class={`${card} max-w-[760px]`}>
+        <h2 class={heading}>{t.trouble.heading}</h2>
+        <p class="mt-3">{t.trouble.body}</p>
+        <button type="button" data-retry data-trying={t.trouble.retrying} class="press act mt-5">{t.trouble.retry}</button>
+      </section>
+    </div>
+
+    <div data-ready hidden class="wrap grid gap-7 py-[clamp(28px,4vw,48px)] lg:grid-cols-[minmax(0,1fr)_350px]">
+      <div class="flex min-w-0 flex-col gap-7">
+        <section data-show="first" hidden class={`${card} pb-2`}>
+          <h2 class={heading}>{t.steps.heading}</h2>
+          <ol class="mt-1">
+            {
+              t.steps.list.map((step, i) => (
+                <li class="grid grid-cols-[clamp(36px,5vw,60px)_minmax(0,1fr)] border-edge py-5 not-last:border-b">
+                  <span aria-hidden="true" class="font-display text-[38px] leading-[38px] font-medium">{i + 1}</span>
+                  <div class="flex flex-wrap items-center justify-between gap-x-7 gap-y-3.5">
+                    <div class="min-w-0 flex-[1_1_260px]"><h3 data-text class="text-[20px] leading-[38px] font-semibold">{step.title}</h3><p data-text>{step.body}</p></div>
+                    {step.action && <a href={links.setup} data-text {...(i === 1 && { "data-open": "" })} class:list={["press", i === 1 ? "act" : "plain"]}>{step.action}</a>}
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <section data-show="going" hidden class="box grain overflow-hidden">
+          <div aria-hidden="true" class="hazard h-4 border-b-2 border-ink"></div>
+          <div class="p-[clamp(20px,2.6vw,32px)]">
+            <h2 class={heading}>{t.going.heading}</h2>
+            <p data-text class="mt-3 text-[22px] leading-[1.35] font-semibold text-balance">{"{id} {title}"}</p>
+            <p data-text class="mt-1.5">{t.going.started}</p>
+            <p class="mt-4">{t.going.again}</p>
+            <div class="mt-2 flex items-stretch rounded-box bg-ink text-sheet">
+              <code data-command class="min-w-0 flex-1 px-4 py-[11px] font-mono text-[15.5px] leading-[26px] wrap-anywhere"><span class="whitespace-nowrap">./yard start</span> <span class="whitespace-nowrap">--session <span data-session></span></span></code>
+              <button type="button" data-copy data-copied={t.going.copied} aria-label={t.going.copyLabel} class="min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]">{t.going.copy}</button>
+            </div>
+            <a href={links.cases} data-open class="press act mt-5">{t.going.open}</a>
+          </div>
+        </section>
+
+        <section data-show="next" hidden class={card}>
+          <h2 class={heading}>{t.next.heading}</h2>
+          <p data-text class="mt-3 text-[22px] leading-[1.35] font-semibold text-balance">{"{id} {title}"}</p>
+          <a href={links.cases} data-open data-text class="press act mt-5">{t.next.open}</a>
+        </section>
+
+        <section data-show="done" hidden class={card}>
+          <h2 class={heading}>{t.done.heading}</h2>
+          <p class="mt-3 text-[22px] leading-[1.35] font-semibold text-balance">{t.done.body}</p>
+          {building && <p class="mt-1.5">{t.done.later.replace("{id}", building.id)}</p>}
+        </section>
+
+        <section aria-labelledby="notebook" class="notebook box relative flex-1 pr-[clamp(18px,2.6vw,32px)] pb-6 pl-[clamp(52px,6vw,78px)]">
+          <h2 id="notebook" class={`${heading} pt-6`}>{t.notebook.heading}</h2>
+          <p class="mt-1.5 mb-4 text-muted">{t.notebook.body}</p>
+          <ul data-notes></ul>
+          <template data-note>
+            <li class="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-line py-4">
+              <span aria-hidden="true" data-text class="w-9 font-display text-[30px] leading-none font-semibold">{"{id}"}</span>
+              <div class="min-w-0 flex-[1_1_260px]"><p data-text class="text-[19px] leading-[1.45] font-semibold">{"{lesson}"}</p><p data-text class="text-[17px] leading-[1.45] text-muted">{"{title}{peeked}"}</p></div>
+              <a data-open href={links.cases} class="text-[17px] leading-[44px]">{t.notebook.read}</a>
+            </li>
+          </template>
+          <template data-blank>
+            <li class="flex items-center gap-5 border-t border-line py-4 text-muted">
+              <span aria-hidden="true" data-text class="w-9 font-display text-[30px] leading-none font-semibold">{"{id}"}</span>
+              <span aria-hidden="true" class="h-3.5 max-w-[260px] flex-1 border-b-2 border-dashed border-edge max-sm:hidden"></span>
+              <span data-text>{t.notebook.empty}</span>
+            </li>
+          </template>
+        </section>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-7">
+        <section aria-labelledby="wall" class="pegboard rounded-box border-2 border-ink px-5 pt-5 pb-6">
+          <h2 id="wall" class="box grain inline-block px-4 py-1.5 text-[28px] leading-[1.2]">{t.wall.heading}</h2>
+          <ul class="mt-4 grid gap-5">
+            {
+              badges.map(({ id, name, how, src }) => (
+                <li data-badge={id} data-yours={t.wall.yours} class="group flex flex-col items-center">
+                  <Image src={src} alt="" width={120} height={120} data-sway="1.4" class="swing opacity-40 grayscale group-data-[earned]:opacity-100 group-data-[earned]:grayscale-0" />
+                  <div class="box mt-1.5 px-4 pt-1.5 pb-2 text-center"><h3 class="font-display text-[22px] leading-[1.2] font-semibold">{name}</h3><p data-how class="text-[16px] leading-[1.35]">{how}</p></div>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section data-show="first going" hidden class={`${card} flex-1`}>
+          <h2 class="text-[28px] leading-[1.12]">{t.stuck.heading}</h2>
+          <p class="mt-2.5 text-[17px] leading-[1.55]">{t.stuck.body}</p>
+          <ol class="mt-3.5 text-[17px] leading-[1.45]">{t.stuck.hints.map(([name, what]) => <li class="grid grid-cols-[74px_minmax(0,1fr)] border-t border-line py-2"><b class="font-semibold">{name}</b><span>{what}</span></li>)}</ol>
+        </section>
+
+        {
+          building && (
+            <section data-show="next done" hidden class={`${card} flex-1`}>
+              <h2 class="text-[28px] leading-[1.12]">{t.building.heading}</h2>
+              <div class="mt-3 grid grid-cols-[78px_minmax(0,1fr)] items-center gap-4"><div class="opacity-55"><CaseIcon n={Number(building.id)} /></div><p class="leading-[1.4]"><b class="font-semibold">{building.id} {building.title}</b><br /><span class="text-[16px] inline-block text-muted first-letter:uppercase">{building.topics.join(", ")}</span></p></div>
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import "../scripts/dashboard";
+</script>
+
+<style>
+  .hero {
+    --dots: #a9ccdf;
+    background: var(--color-sky);
+  }
+  [data-sky="dusk"] .hero {
+    background: linear-gradient(#a9ccdf 0 22%, #bcd9e7 22% 44%, #cbe3ee 44% 60%, #f6e9b8 60%);
+  }
+  [data-sky="night"] .hero {
+    --dots: #1d2e3b;
+    --frame: #7f98a5;
+    --rim: drop-shadow(2px 0 #dce5e1) drop-shadow(-2px 0 #dce5e1) drop-shadow(0 -2px #dce5e1);
+    background: linear-gradient(#0f1a22 0 20%, #16232f 20% 44%, #1b2c3a 44% 66%, #22384a 66%);
+  }
+  [data-sky="night"] .words {
+    color: var(--color-sheet);
+  }
+  :is(.for-dusk, .for-night),
+  :is([data-sky="dusk"], [data-sky="night"]) .for-day {
+    display: none;
+  }
+  [data-sky="dusk"] .for-dusk,
+  [data-sky="night"] .for-night {
+    display: block;
+  }
+  .moon {
+    background:
+      radial-gradient(circle at 34% 38%, #d3d9cf 0 11%, transparent 11.5%),
+      radial-gradient(circle at 64% 62%, #d3d9cf 0 15%, transparent 15.5%),
+      #f3efd6;
+  }
+  .swing {
+    transform-origin: 50% -14px;
+  }
+  /* Punched holes and a red margin line, like a pad from the workshop. */
+  .notebook {
+    background:
+      radial-gradient(circle, var(--color-paper) 6px, var(--color-ink) 6.5px 8px, transparent 8.5px) 4px 14px / 32px 46px repeat-y,
+      linear-gradient(#e8704f, #e8704f) clamp(40px, 4.4vw, 58px) 0 / 2px 100% no-repeat,
+      var(--color-sheet);
+  }
+</style>

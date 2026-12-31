@@ -1,0 +1,100 @@
+---
+import en from "../i18n/en.json";
+import CaseIcon from "./CaseIcon.astro";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+
+interface Props {
+  /** The numbers of the cases that can end up on the bench. */
+  items: number[];
+}
+const { items } = Astro.props;
+const t = en.dashboard;
+---
+
+<div data-bench class="bench flex items-end">
+  <div class="relative min-w-0 flex-1">
+    <svg aria-hidden="true" viewBox="0 0 620 400" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path class="beam" d="M284 106h92l82 156H202z" fill="#FFE59A" stroke="none" />
+      <g class="frame"><path d="M58 284v114M562 284v114" stroke-width="16" /><path d="M58 352h504" stroke-width="8" /></g>
+      <path d="M96 300h112v48H96z" fill="#E8704F" /><path d="M96 316h112M134 300v-10h36v10" fill="none" />
+      <path d="M404 314h96v34h-96z" fill="#DDAE74" /><path d="M404 326h96M428 314v34M476 314v34" fill="none" stroke-width="3" />
+      <path d="M14 260h592v26H14z" fill="#DDAE74" /><path d="M40 273h90M160 270h60M300 276h120M470 270h90" fill="none" stroke="#B58F52" stroke-width="3" />
+      <path d="M66 214h92v14H84v18h52v14H52v-34c0-8 6-12 14-12z" fill="#7FB4DC" /><path d="M158 200v34h16v-34zM174 217h34M208 204v26" fill="#7FB4DC" />
+      <path d="M494 222h34v38h-34z" fill="#2B62C4" /><path d="M528 230c18 0 18 22 0 22" fill="none" />
+      <g class="steam frame" fill="none" stroke-width="3"><path d="M504 212c-6-8 6-12 0-22M518 212c-6-8 6-12 0-22" /></g>
+      <path d="M576 260v-14h-34v14z" fill="#1E2B2E" /><path class="frame" d="M560 246L584 146 332 44" fill="none" stroke-width="7" /><circle cx="584" cy="146" r="9" /><circle cx="332" cy="46" r="8" />
+      <path class="bulb" d="M302 100a28 20 0 0 0 56 0z" /><path d="M312 50h36l30 52h-96z" fill="#E8704F" /><path d="M318 62l-16 28" fill="none" stroke="#F0A184" />
+      <g class="sparks" fill="none" stroke="#E8704F" stroke-width="5"><path d="M238 196l-22-14M232 218l-26 0M424 190l20-16M430 214l26-2M330 158v-20" /></g>
+    </svg>
+    <button type="button" data-lamp data-on={t.lampOn} data-off={t.lampOff} aria-label={t.lampOn} class="lamp absolute rounded-box"></button>
+    <div aria-hidden="true" class="item absolute">
+      {items.map((n) => <div data-item={String(n).padStart(2, "0")} hidden><CaseIcon n={n} /></div>)}
+    </div>
+    <div class="crow absolute"><Cron /></div>
+  </div>
+  <div class="rim -ml-[3%] w-[25%] flex-none"><Grep /></div>
+</div>
+
+<style>
+  .frame {
+    stroke: var(--frame, var(--color-ink));
+  }
+  .beam {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .bulb {
+    fill: #7f8e8e;
+    transition: fill 0.12s;
+  }
+  .lit .beam {
+    opacity: 0.62;
+  }
+  .lit .bulb {
+    fill: var(--color-yellow-bright);
+  }
+  .lamp {
+    top: 9%;
+    left: 44%;
+    width: 19%;
+    height: 22%;
+  }
+  .item {
+    bottom: 32.2%;
+    left: 38.5%;
+    width: 30%;
+  }
+  .crow {
+    bottom: 63%;
+    left: 84%;
+    width: 17%;
+  }
+  .sparks {
+    visibility: hidden;
+  }
+  .rim {
+    filter: var(--rim, none);
+  }
+  :global(.motion) .drop .item {
+    animation: drop 0.55s cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  :global(.motion) .drop.broken .sparks {
+    animation: spark 0.7s steps(1) 0.5s;
+  }
+  :global(.motion) .drop .steam {
+    animation: steam 1.8s ease-out 2;
+  }
+  @keyframes drop {
+    from { transform: translateY(-190px) rotate(-9deg); }
+    80% { transform: none; }
+    90% { transform: translateY(-9px) rotate(2deg); }
+  }
+  @keyframes spark {
+    0%, 40%, 80% { visibility: visible; }
+    20%, 60%, 100% { visibility: hidden; }
+  }
+  @keyframes steam {
+    50% { transform: translateY(-9px); opacity: 0.3; }
+  }
+</style>

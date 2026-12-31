@@ -464,5 +464,120 @@
       ],
       "done": "That's the whole yard. The page isn't here, but the front page is."
     }
+  },
+  "app": {
+    "dashboard": "Dashboard",
+    "cases": "Cases",
+    "setup": "Setup",
+    "account": "Your account",
+    "signedInAs": "Signed in with GitHub as {username}",
+    "whatWeStore": "What we store about you",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "That didn't work. Try again in a minute."
+  },
+  "dashboard": {
+    "title": "Your BrokenYard dashboard",
+    "description": "What's on your bench, what you've learned, and your badges.",
+    "loading": "Your bench",
+    "loadingLead": "Switching the lights on…",
+    "hello": {
+      "first": "Welcome, {name}",
+      "morning": "Morning, {name}",
+      "afternoon": "Afternoon, {name}",
+      "evening": "Evening, {name}",
+      "late": "Still up, {name}?"
+    },
+    "lead": {
+      "first": "This is your bench. Whatever you're fixing waits for you here.",
+      "going": "Case {id} is still in pieces on your bench.",
+      "next": "Your bench is clear, and there's another one on the pile.",
+      "done": "Nothing broken on your bench right now. Enjoy it."
+    },
+    "lampOn": "Turn the lamp on",
+    "lampOff": "Turn the lamp off",
+    "steps": {
+      "heading": "Your first fix",
+      "list": [
+        {
+          "title": "Get Docker ready",
+          "body": "The cases run on your own laptop.",
+          "action": "Go to setup"
+        },
+        {
+          "title": "Open case {id}",
+          "body": "{title}.",
+          "action": "Open case {id}"
+        },
+        {
+          "title": "Fix it and paste the code",
+          "body": "You get a badge, and the lesson goes in your notebook below."
+        }
+      ]
+    },
+    "going": {
+      "heading": "On your bench",
+      "started": "You started {when}. {opened} of {hints} hints opened.",
+      "again": "Shut your laptop since then? Start it again with:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy the start command",
+      "open": "Keep going"
+    },
+    "next": {
+      "heading": "Next on the pile",
+      "open": "Open case {id}"
+    },
+    "done": {
+      "heading": "Your bench is clear",
+      "body": "That's every case that's open right now.",
+      "later": "Case {id} is being built. It'll show up here when it's ready."
+    },
+    "notebook": {
+      "heading": "Your notebook",
+      "body": "What each case taught you, in one line.",
+      "read": "Read the case",
+      "readLabel": "Read case {id}, {title}",
+      "peeked": "You looked at the answer.",
+      "empty": "Fix case {id} to fill this in"
+    },
+    "wall": {
+      "heading": "Your wall",
+      "yours": "It's yours",
+      "badges": {
+        "first-bolt": {
+          "name": "First Bolt",
+          "how": "Solve your first case"
+        }
+      }
+    },
+    "stuck": {
+      "heading": "If you get stuck",
+      "body": "Every case has three hints. Use them. You still get First Bolt.",
+      "hints": [
+        [
+          "Hint 1",
+          "Where to look"
+        ],
+        [
+          "Hint 2",
+          "What it means"
+        ],
+        [
+          "Hint 3",
+          "Nearly the answer"
+        ]
+      ]
+    },
+    "building": {
+      "heading": "Being built"
+    },
+    "trouble": {
+      "heading": "We couldn't load your bench",
+      "body": "Your progress is safe. Anything already on your laptop still works, so keep fixing.",
+      "retry": "Try again",
+      "retrying": "Trying…"
+    },
+    "noScript": "This page needs JavaScript to show your progress."
   }
 }

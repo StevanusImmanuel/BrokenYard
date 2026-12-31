@@ -134,39 +134,6 @@ const canRetry = code !== "403" && code !== "404";
   .words {
     padding-bottom: clamp(0px, 5vw, 60px);
   }
-  .press {
-    display: inline-block;
-    height: 54px;
-    padding: 0 26px;
-    border: 2px solid var(--color-ink);
-    border-radius: 3px;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 50px;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .press:active {
-    transform: translateY(1px);
-  }
-  .act {
-    background: var(--color-yellow);
-    color: var(--color-ink);
-  }
-  .act:hover {
-    background: var(--color-yellow-bright);
-  }
-  .act[aria-disabled="true"] {
-    background: var(--color-steel);
-    cursor: progress;
-  }
-  .plain {
-    background: var(--color-sheet);
-    color: var(--color-ink);
-  }
-  .plain:hover {
-    background: var(--color-mist);
-  }
   [data-request-id=""] .with-id {
     display: none;
   }

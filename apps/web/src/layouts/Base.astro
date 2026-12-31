@@ -7,15 +7,17 @@ interface Props {
   title: string;
   description: string;
   /** Marks where you are in the main menu. */
-  current?: "sign-in";
+  current?: "sign-in" | "dashboard";
   /** The part of the front page to open at. */
   start?: "about" | undefined;
   /** One full screen without a footer. The page moves the cord by itself. */
   bare?: boolean;
   /** Keep it out of search results. */
   hidden?: boolean;
+  /** A signed-in page, with the app menu. */
+  app?: boolean;
 }
-const { title, description, current, start, bare = false, hidden = false } = Astro.props;
+const { title, description, current, start, bare = false, hidden = false, app = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,7 +32,7 @@ const { title, description, current, start, bare = false, hidden = false } = Ast
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body class="grain">
-    <Header current={current} />
+    <Header current={current} app={app} />
     <main>
       <slot />
     </main>

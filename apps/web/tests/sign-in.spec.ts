@@ -33,7 +33,7 @@ test("signing in opens the gate, then goes to GitHub", async ({ page }) => {
   await expect(scene(page)).toHaveAttribute("data-state", "open");
   await expect(page.getByRole("link", { name: "Open GitHub yourself" })).toHaveAttribute("href", github);
   await expect(page).toHaveURL(github);
-  expect(sent).toEqual({ provider: "github", callbackURL: "/app/cases", errorCallbackURL: "/sign-in/cancelled" });
+  expect(sent).toEqual({ provider: "github", callbackURL: "/app", errorCallbackURL: "/sign-in/cancelled" });
 });
 
 test("clicking twice only asks once", async ({ page }) => {

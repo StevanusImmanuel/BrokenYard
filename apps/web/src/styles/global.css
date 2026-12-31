@@ -193,3 +193,38 @@
 .turn-7 { --order: 7; }
 .turn-8 { --order: 8; }
 .turn-9 { --order: 9; }
+
+/* Buttons, and links that look like them. */
+.press {
+  display: inline-block;
+  height: 54px;
+  padding: 0 26px;
+  border: 2px solid var(--color-ink);
+  border-radius: 3px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 50px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.press:active {
+  transform: translateY(1px);
+}
+.press.act {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+}
+.press.act:hover {
+  background: var(--color-yellow-bright);
+}
+.press.act[aria-disabled="true"] {
+  background: var(--color-steel);
+  cursor: progress;
+}
+.press.plain {
+  background: var(--color-sheet);
+  color: var(--color-ink);
+}
+.press.plain:hover {
+  background: var(--color-mist);
+}

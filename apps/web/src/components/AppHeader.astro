@@ -1,0 +1,33 @@
+---
+import en from "../i18n/en.json";
+import { links } from "../lib/links";
+
+interface Props {
+  current?: "dashboard" | undefined;
+}
+const { current } = Astro.props;
+const t = en.app;
+const pages = [
+  { id: "dashboard", href: links.dashboard, label: t.dashboard },
+  { id: "cases", href: links.cases, label: t.cases },
+  { id: "setup", href: links.setup, label: t.setup },
+];
+---
+
+<nav aria-label={en.common.mainNav} class="flex flex-1 gap-[clamp(18px,2.6vw,32px)] text-[17px] leading-[44px] max-sm:order-3 max-sm:basis-full">
+  {pages.map(({ id, href, label }) => <a href={href} aria-current={current === id ? "page" : undefined} class="aria-[current=page]:font-semibold aria-[current=page]:decoration-[3px]">{label}</a>)}
+</nav>
+
+<div data-account class="relative ml-auto" hidden>
+  <button type="button" data-menu-button aria-expanded="false" aria-controls="account-menu" class="block size-11 rounded-box border-2 border-ink bg-sand text-[16px] font-semibold hover:bg-yellow aria-expanded:bg-yellow"><span aria-hidden="true" data-initials></span><span class="sr-only">{t.account}</span></button>
+  <div id="account-menu" data-menu hidden class="box absolute top-[54px] right-0 z-20 w-[264px] text-[17px]">
+    <p class="px-4.5 pt-3.5 pb-3 leading-[1.4] wrap-anywhere"><b data-name class="font-semibold"></b><br /><span data-username data-text={t.signedInAs} class="text-[16px] text-muted"></span></p>
+    <a href={links.about} class="block border-t border-line px-4.5 leading-[48px] no-underline hover:bg-mist">{t.whatWeStore}</a>
+    <button type="button" data-sign-out data-going={t.signingOut} class="block w-full border-t border-line px-4.5 text-left leading-[48px] hover:bg-mist">{t.signOut}</button>
+    <p role="status" data-sign-out-failed data-text={t.signOutFailed} class="px-4.5 text-[16px] leading-[1.4] not-empty:pb-3"></p>
+  </div>
+</div>
+
+<script>
+  import "../scripts/account";
+</script>

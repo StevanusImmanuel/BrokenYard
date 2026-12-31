@@ -44,7 +44,7 @@ async function askForAddress() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       provider: "github",
-      callbackURL: "/app/cases",
+      callbackURL: "/app",
       errorCallbackURL: "/sign-in/cancelled",
     }),
     signal: AbortSignal.timeout(GIVE_UP_MS),
