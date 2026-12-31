@@ -1,0 +1,28 @@
+---
+import en from "../../i18n/en.json";
+---
+
+<svg role="img" aria-label={en.errors["404"].scene} viewBox="0 0 560 380" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M136 74h16v304h-16z" fill="#DDAE74"/>
+<g class="one"><path d="M112 88h128l24 23-24 23H112z" fill="#7FB4DC"/><path d="M128 108h84" stroke-width="3" stroke-dasharray="2 12" fill="none"/></g><g class="two"><path d="M184 148H60l-24 23 24 23h124z" fill="#E8704F"/><path d="M76 170h84" stroke-width="3" stroke-dasharray="2 12" fill="none"/></g>
+<g class="three" transform="rotate(26 140 226)"><path d="M130 212h104v38H130z" fill="#C3DBE8"/></g>
+<g class="tag"><path d="M262 112L334 58" fill="none" stroke-width="2.2"/><path d="M310 40l20-20h132v76h-132l-20-20z" fill="#F0B92D"/><circle cx="334" cy="58" r="6"/><text x="402" y="78" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[58px] font-semibold">404</text></g>
+</svg>
+
+<style>
+.tag { transform-origin: 262px 112px; }
+  :global(.run) .tag { animation: tag 1.6s ease-in-out 1; }
+  @keyframes tag {
+    0% { transform: rotate(-16deg); }
+    30% { transform: rotate(10deg); }
+    55% { transform: rotate(-6deg); }
+    78% { transform: rotate(3deg); }
+  }
+  .one, .two { transform-origin: 144px 130px; }
+  :global(.run) .one { animation: spin 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) 1; }
+  :global(.run) .two { animation: spin 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) 1 reverse; }
+  @keyframes spin {
+    0%, 60% { transform: scaleX(-1); }
+    30%, 100% { transform: scaleX(1); }
+  }
+</style>

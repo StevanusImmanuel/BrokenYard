@@ -17,7 +17,7 @@ const notice = "notice" in copy ? copy : undefined;
 const stars = [[4, 12], [9, 27], [15, 7], [22, 20], [28, 34], [36, 9], [43, 24], [51, 6], [58, 30], [63, 13], [71, 22], [79, 8], [86, 35], [93, 17], [97, 29]] as const;
 ---
 
-<Base title={t.title} description={t.description} current="sign-in" gate>
+<Base title={t.title} description={t.description} current="sign-in" bare>
   <div data-gatehouse data-state="closed" class="gatehouse relative overflow-hidden">
     <div aria-hidden="true" class="absolute inset-0">
       <div class="night absolute inset-0">

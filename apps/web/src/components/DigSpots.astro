@@ -1,0 +1,94 @@
+---
+import en from "../i18n/en.json";
+
+const t = en.errors.dig;
+---
+
+<div class="spots">
+  {
+    t.finds.map((find, i) => (
+      <button type="button" class="spot" data-find={find} aria-label={`${t.spot} ${i + 1} of ${t.finds.length}`}>
+        <svg aria-hidden="true" viewBox="0 0 120 96" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <ellipse class="hole" cx="60" cy="78" rx="44" ry="13" fill="#1E2B2E" />
+          <g class="find">
+            {i === 0 && <g><path d="M46 22h24v26c4 8 22 8 24 20v8H46z" fill="#E8704F" /><path d="M46 68h48M46 30h24" fill="none" /></g>}
+            {i === 1 && <g><path d="M36 58c0 18 48 20 56 2 4-8 2-14-2-16-4 6-16 8-22 4z" fill="#F0B92D" /><circle cx="56" cy="38" r="17" fill="#F0B92D" /><path d="M40 38l-14 5 15 6z" fill="#E8704F" /><circle cx="51" cy="33" r="2.6" fill="#1E2B2E" /></g>}
+            {i === 2 && <g><path d="M34 22h46l8 8v44H34z" fill="#2B62C4" /><path d="M46 22h28v16H46z" fill="#C7D1CD" /><path d="M44 50h34v24H44z" /><path d="M64 25v9M50 58h22M50 66h14" fill="none" /></g>}
+            {i === 3 && <path transform="rotate(-24 60 48)" d="M36 42c-10-10 6-20 12-8h26c6-12 22-2 12 8 10 10-6 20-12 8H48c-6 12-22 2-12-8z" />}
+            {i === 4 && <g><path d="M38 16h34l14 14v46H38z" /><path d="M72 16v14h14" fill="#C7D1CD" /></g>}
+          </g>
+          <path class="mound" d="M12 84c4-30 26-44 48-44s44 14 48 44z" fill="#C08E4F" />
+          <path class="mound" d="M36 70h.1M58 56h.1M80 68h.1M66 76h.1M48 78h.1" stroke-width="6" />
+          <path class="front" d="M12 80c18 13 78 13 96 0-2 14-94 14-96 0z" fill="#C08E4F" />
+          <g class="dirt-fly" fill="#C08E4F"><circle cx="36" cy="52" r="6" /><circle cx="60" cy="40" r="7" /><circle cx="84" cy="52" r="6" /></g>
+        </svg>
+      </button>
+    ))
+  }
+</div>
+<p role="status" class="said" data-done={t.done}></p>
+
+<style>
+  .spots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 3vw, 60px);
+  }
+  .spot {
+    max-width: 128px;
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 3px;
+  }
+  .spot:hover:not([aria-disabled="true"]) .mound {
+    fill: #d6a45f;
+  }
+  .spot[aria-disabled="true"] {
+    cursor: default;
+  }
+  .hole,
+  .find,
+  .front,
+  .dirt-fly {
+    opacity: 0;
+  }
+  .find {
+    transform-origin: 60px 78px;
+  }
+  .dug :is(.hole, .find, .front) {
+    opacity: 1;
+  }
+  .dug .mound {
+    display: none;
+  }
+  .dug .find {
+    animation: pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 1;
+  }
+  .dug .dirt-fly {
+    animation: spray 0.5s ease-out 1;
+  }
+  .said {
+    display: grid;
+    width: fit-content;
+    min-height: 44px;
+    margin: 6px auto 0;
+    place-items: center;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .said:not(:empty) {
+    padding: 6px 18px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-sheet);
+  }
+  @keyframes pop {
+    0% { transform: translateY(46px) scale(0.5); }
+    55% { transform: translateY(-20px); }
+  }
+  @keyframes spray {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-46px) scaleX(2.1); transform-origin: 60px 60px; }
+  }
+</style>

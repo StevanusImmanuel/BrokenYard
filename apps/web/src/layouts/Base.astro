@@ -10,19 +10,22 @@ interface Props {
   current?: "sign-in";
   /** The part of the front page to open at. */
   start?: "about" | undefined;
-  /** The gate fills the screen by itself, so it has no footer, and it drives the cord. */
-  gate?: boolean;
+  /** One full screen without a footer. The page moves the cord by itself. */
+  bare?: boolean;
+  /** Keep it out of search results. */
+  hidden?: boolean;
 }
-const { title, description, current, start, gate = false } = Astro.props;
+const { title, description, current, start, bare = false, hidden = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-power="off" data-start={start} data-gate={gate ? "" : undefined}>
+<html lang="en" data-power="off" data-start={start} data-bare={bare ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#e9edea" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
@@ -31,7 +34,7 @@ const { title, description, current, start, gate = false } = Astro.props;
     <main>
       <slot />
     </main>
-    {!gate && <Footer />}
+    {!bare && <Footer />}
     <script>
       import "../scripts/yard";
     </script>

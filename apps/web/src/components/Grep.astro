@@ -9,7 +9,7 @@ interface Props {
   /** Asleep until you pet him or the yard gets power. */
   asleep?: boolean;
   /** The mood he goes back to. */
-  rest?: "waiting" | "puzzled";
+  rest?: "waiting" | "puzzled" | "sniffing";
 }
 const { still = false, tracker = false, asleep = false, rest = "waiting" } = Astro.props;
 const Tag = still ? "span" : "button";

@@ -1,0 +1,43 @@
+---
+import en from "../../i18n/en.json";
+---
+
+<svg role="img" aria-label={en.errors["502"].scene} viewBox="0 0 560 380" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M20 292h136v86H20z" fill="#2B62C4"/><path d="M34 304v62M50 304v62M66 304v62M82 304v62M98 304v62M114 304v62M130 304v62M144 304v62" fill="none" stroke="#173A7A" stroke-width="2"/><rect x="22" y="256" width="132" height="36" fill="#F6F8F6"/><path d="M32 266h48v16h-48z" fill="#C7D1CD"/><path d="M91 268v12M100 268v12M109 268v12" fill="none"/><circle cx="138" cy="274" r="4.5" fill="#1E2B2E"/><rect x="28" y="220" width="132" height="36" fill="#C3DBE8"/><path d="M38 230h48v16h-48z" fill="#F6F8F6"/><path d="M97 232v12M106 232v12M115 232v12" fill="none"/><circle cx="144" cy="238" r="4.5" fill="#1E2B2E"/>
+<path d="M404 292h136v86H404z" fill="#E8704F"/><path d="M418 304v62M434 304v62M450 304v62M466 304v62M482 304v62M498 304v62M514 304v62M528 304v62" fill="none" stroke="#8A2F15" stroke-width="2"/><rect x="406" y="256" width="132" height="36" fill="#F6F8F6"/><path d="M416 266h48v16h-48z" fill="#C7D1CD"/><path d="M475 268v12M484 268v12M493 268v12" fill="none"/><circle cx="522" cy="274" r="4.5" fill="#1E2B2E"/><rect x="400" y="220" width="132" height="36" fill="#C3DBE8"/><path d="M410 230h48v16h-48z" fill="#F6F8F6"/><path d="M469 232v12M478 232v12M487 232v12" fill="none"/><circle cx="516" cy="238" r="4.5" fill="#1E2B2E"/><rect x="408" y="184" width="132" height="36" fill="#F6F8F6"/><path d="M418 194h48v16h-48z" fill="#C7D1CD"/><path d="M477 196v12M486 196v12M495 196v12" fill="none"/><circle cx="524" cy="202" r="4.5" fill="#1E2B2E"/>
+<path d="M160 240c30 0 20 40 28 74" fill="none" stroke-width="3"/><g transform="translate(196 334) rotate(64)"><path d="M-22-17h40v34h-40z"/><path d="M-12-17v34M-2-17v34M8-17v34" fill="none" stroke-width="1.8"/><ellipse cx="18" cy="0" rx="7" ry="17" fill="#1E2B2E"/></g>
+<g class="loose"><path d="M212 352c20 20 34-6 50 8l8-6M262 360l9 5M262 360l6 10" fill="none" stroke="#A03A1C" stroke-width="3.5"/></g>
+<path d="M400 238c-26 2-20 40-22 78" fill="none" stroke-width="3"/><g transform="translate(374 338) rotate(112)"><path d="M-22-17h40v34h-40z"/><path d="M-12-17v34M-2-17v34M8-17v34" fill="none" stroke-width="1.8"/><ellipse cx="18" cy="0" rx="7" ry="17" fill="#1E2B2E"/></g>
+<g class="loose"><path d="M356 354c-12 16-22-2-32 8l-9-4M324 362l-8 6" fill="none" stroke="#A03A1C" stroke-width="3.5"/></g>
+<path class="taut" d="M208 350C250 352 310 352 360 352" fill="none" stroke="#A03A1C" stroke-width="3.5"/>
+<path class="snap" d="M284 330v-20M262 336l-13-14M306 336l13-14" fill="none" stroke="#F0B92D" stroke-width="5"/>
+<g class="tag"><path d="M470 184L398 92" fill="none" stroke-width="2.2"/><path d="M374 74l20-20h132v76h-132l-20-20z" fill="#F0B92D"/><circle cx="398" cy="92" r="6"/><text x="466" y="112" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[58px] font-semibold">502</text></g>
+</svg>
+
+<style>
+.tag { transform-origin: 470px 184px; }
+  :global(.run) .tag { animation: tag 1.6s ease-in-out 1; }
+  @keyframes tag {
+    0% { transform: rotate(-16deg); }
+    30% { transform: rotate(10deg); }
+    55% { transform: rotate(-6deg); }
+    78% { transform: rotate(3deg); }
+  }
+  .taut, .snap { opacity: 0; }
+  :global(.run) .taut { animation: strain 0.9s linear 1; }
+  :global(.run) .loose { animation: appear 0.9s steps(1) 1; }
+  :global(.run) .snap { animation: snap 0.35s ease-out 0.85s 1; }
+  @keyframes strain {
+    0%, 100% { opacity: 1; transform: none; }
+    55%, 75%, 95% { opacity: 1; transform: translateY(-2.5px); }
+    65%, 85% { opacity: 1; transform: translateY(2.5px); }
+  }
+  @keyframes appear {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes snap {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-14px); }
+  }
+</style>

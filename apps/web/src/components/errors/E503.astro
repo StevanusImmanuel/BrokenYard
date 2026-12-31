@@ -1,0 +1,33 @@
+---
+import en from "../../i18n/en.json";
+---
+
+<svg role="img" aria-label={en.errors["503"].scene} viewBox="0 0 560 380" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M46 128h320v250H46z"/><path d="M30 92h352l14 36H16z" fill="#E8704F"/>
+<path d="M78 164h256v214H78z" fill="#C3DBE8"/><path d="M78 184h256M78 204h256M78 224h256M78 244h256M78 264h256M78 284h256M78 304h256M78 324h256M78 344h256M78 364h256" fill="none" stroke="#4F5F62" stroke-width="2"/><path d="M190 368h32v10h-32z" fill="#1E2B2E"/>
+<g class="note"><g transform="rotate(-4 206 252)"><path d="M150 216l56-34 56 34" fill="none"/><path d="M126 216h160v68H126z"/><text x="206" y="262" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[38px] font-semibold">Back soon</text></g></g>
+<g class="snooze" stroke="none" fill="#F6F8F6"><text class="z turn-1" x="470" y="196">z</text><text class="z turn-4" x="494" y="164">z</text><text class="z turn-7" x="522" y="126">z</text></g>
+<g class="tag"><path d="M360 92L420 42" fill="none" stroke-width="2.2"/><path d="M396 24l20-20h132v76h-132l-20-20z" fill="#F0B92D"/><circle cx="420" cy="42" r="6"/><text x="488" y="62" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[58px] font-semibold">503</text></g>
+</svg>
+
+<style>
+.tag { transform-origin: 360px 92px; }
+  :global(.run) .tag { animation: tag 1.6s ease-in-out 1; }
+  @keyframes tag {
+    0% { transform: rotate(-16deg); }
+    30% { transform: rotate(10deg); }
+    55% { transform: rotate(-6deg); }
+    78% { transform: rotate(3deg); }
+  }
+  .tag path:first-child { stroke: #dce5e1; }
+  .z { font: 600 34px var(--font-display); }
+  .z:nth-child(2) { font-size: 44px; }
+  .z:nth-child(3) { font-size: 56px; }
+  .note { transform-origin: 206px 182px; }
+  :global(.run) .note { animation: tag 2.2s ease-in-out 1; }
+  :global(.run) .z { animation: snore 2.4s ease-out calc(var(--order) * 90ms) 3 both; }
+  @keyframes snore {
+    0% { opacity: 0; transform: translate(-14px, 20px); }
+    45%, 100% { opacity: 1; transform: none; }
+  }
+</style>

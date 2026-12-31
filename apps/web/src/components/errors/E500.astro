@@ -1,0 +1,50 @@
+---
+import en from "../../i18n/en.json";
+---
+
+<svg role="img" aria-label={en.errors["500"].scene} viewBox="0 0 560 380" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M44 96h176v282H44z" fill="#E8704F"/><path d="M58 110h148v254H58z" fill="#1E2B2E"/>
+<rect x="66" y="120" width="132" height="36" fill="#F6F8F6"/><path d="M76 130h48v16h-48z" fill="#C7D1CD"/><path d="M135 132v12M144 132v12M153 132v12" fill="none"/><circle cx="182" cy="138" r="4.5" fill="#1E2B2E"/><rect x="66" y="204" width="132" height="36" fill="#F6F8F6"/><path d="M76 214h48v16h-48z" fill="#C7D1CD"/><path d="M135 216v12M144 216v12M153 216v12" fill="none"/><circle cx="182" cy="222" r="4.5" fill="#1E2B2E"/><rect x="66" y="246" width="132" height="36" fill="#C3DBE8"/><path d="M76 256h48v16h-48z" fill="#F6F8F6"/><path d="M135 258v12M144 258v12M153 258v12" fill="none"/><circle cx="182" cy="264" r="4.5" fill="#1E2B2E"/><rect x="66" y="320" width="132" height="36" fill="#F6F8F6"/><path d="M76 330h48v16h-48z" fill="#C7D1CD"/><path d="M135 332v12M144 332v12M153 332v12" fill="none"/><circle cx="182" cy="338" r="4.5" fill="#1E2B2E"/>
+<g class="drawer"><g transform="rotate(-13 150 168)"><rect x="112" y="150" width="132" height="36" fill="#F6F8F6"/><path d="M122 160h48v16h-48z" fill="#C7D1CD"/><path d="M181 162v12M190 162v12M199 162v12" fill="none"/><circle cx="228" cy="168" r="4.5" fill="#1E2B2E"/></g></g>
+<path d="M220 96l58 22v252l-58 8z" fill="#E8704F"/><path d="M264 236v26" stroke-width="5"/>
+<g class="spring"><path d="M150 96c-26-6-26-14 2-14s28-10 0-12-28-12 2-13 28-10 0-12" fill="none" stroke="#A03A1C" stroke-width="4"/><path d="M138 34h30v11h-30z" fill="#C7D1CD"/></g>
+<g class="smoke"><path d="M104 84c-16-14 10-24-2-40M80 86c-12-12 8-20-2-32M192 86c-12-12 8-20-2-34" fill="none" stroke="#7F8E8E" stroke-width="5"/></g>
+<g class="bits"><path d="M300 366l10-6 10 6v10h-20zM468 370h34v8h-34zM334 372h14v6h-14z" fill="#C7D1CD"/></g>
+<g class="tag"><path d="M210 98L324 60" fill="none" stroke-width="2.2"/><path d="M300 42l20-20h132v76h-132l-20-20z" fill="#F0B92D"/><circle cx="324" cy="60" r="6"/><text x="392" y="80" text-anchor="middle" fill="#1E2B2E" stroke="none" class="font-display text-[58px] font-semibold">500</text></g>
+</svg>
+
+<style>
+.tag { transform-origin: 210px 98px; }
+  :global(.run) .tag { animation: tag 1.6s ease-in-out 1; }
+  @keyframes tag {
+    0% { transform: rotate(-16deg); }
+    30% { transform: rotate(10deg); }
+    55% { transform: rotate(-6deg); }
+    78% { transform: rotate(3deg); }
+  }
+  .spring { transform-origin: 150px 96px; }
+  :global(.run) .spring { animation: boing 1.3s cubic-bezier(0.3, 0.7, 0.4, 1) 0.15s 1 backwards; }
+  :global(.run) .smoke { animation: smoke 1.5s ease-out 3; }
+  :global(.run) .drawer { animation: slide 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) 1 backwards; }
+  :global(.run) .bits { animation: bits 0.7s cubic-bezier(0.4, 0, 0.8, 0.6) 0.15s 1 backwards; }
+  @keyframes boing {
+    0% { transform: scaleY(0.05); }
+    22% { transform: scaleY(1.7) rotate(5deg); }
+    42% { transform: scaleY(0.65) rotate(-4deg); }
+    62% { transform: scaleY(1.25); }
+    82% { transform: scaleY(0.9); }
+  }
+  @keyframes smoke {
+    0% { opacity: 0; transform: translateY(26px); }
+    40% { opacity: 1; }
+    100% { opacity: 0.2; transform: translateY(-22px); }
+  }
+  @keyframes slide {
+    0% { transform: translateX(-46px); }
+  }
+  @keyframes bits {
+    0% { transform: translate(-150px, -230px); }
+    80% { transform: none; }
+    90% { transform: translateY(-9px); }
+  }
+</style>

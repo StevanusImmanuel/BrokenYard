@@ -23,7 +23,7 @@ const story = document.querySelector<HTMLElement>("[data-story]");
 const steps = all("[data-step-text]");
 
 function pullCord() {
-  if (root.hasAttribute("data-gate")) return;
+  if (root.hasAttribute("data-bare")) return;
   const room = root.scrollHeight - innerHeight;
   const done = room < 40 ? 1 : clamp(scrollY / room);
   cord?.style.setProperty("--pulled", String(done));

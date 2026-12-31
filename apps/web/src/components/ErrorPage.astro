@@ -1,0 +1,194 @@
+---
+import en from "../i18n/en.json";
+import Base from "../layouts/Base.astro";
+import { links } from "../lib/links";
+import Cloud from "./Cloud.astro";
+import DigSpots from "./DigSpots.astro";
+import E403 from "./errors/E403.astro";
+import E404 from "./errors/E404.astro";
+import E429 from "./errors/E429.astro";
+import E500 from "./errors/E500.astro";
+import E502 from "./errors/E502.astro";
+import E503 from "./errors/E503.astro";
+import E504 from "./errors/E504.astro";
+import Grep from "./Grep.astro";
+import Yard from "./Yard.astro";
+
+export type ErrorCode = "403" | "404" | "429" | "500" | "502" | "503" | "504";
+interface Props {
+  code: ErrorCode;
+}
+const { code } = Astro.props;
+const t = en.errors;
+const copy = t[code];
+
+/** What each page looks like: its drawing, the time of day, and what Grep's up to. */
+const looks = {
+  "403": { Scene: E403, time: "dusk", dog: "waiting", at: "at-55" },
+  "404": { Scene: E404, time: "day", dog: "puzzled", at: "at-60" },
+  "429": { Scene: E429, time: "day", dog: "puzzled", at: "at-38" },
+  "500": { Scene: E500, time: "dusk", dog: "puzzled", at: "at-58" },
+  "502": { Scene: E502, time: "dusk", dog: "sniffing", at: "at-36" },
+  "503": { Scene: E503, time: "night", dog: "asleep", at: "at-68" },
+  "504": { Scene: E504, time: "dusk", dog: "waiting", at: "at-65" },
+} as const;
+const { Scene, time, dog, at } = looks[code];
+const canRetry = code !== "403" && code !== "404";
+---
+
+<Base title={`${code}: ${copy.heading}`} description={copy.body} bare hidden>
+  <section data-error={code} data-request-id="" class:list={["trouble relative overflow-hidden", time, code === "404" && "digging"]}>
+    <div aria-hidden="true">
+      <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[var(--dots)]"></div>
+      {time === "day" && <div class="sun absolute top-[8%] left-[44%] size-[clamp(100px,14vw,190px)] rounded-full"></div>}
+      {time === "day" && <div class="absolute top-[13%] left-[54%] w-[clamp(80px,10vw,140px)]"><Cloud /></div>}
+      {time === "dusk" && <div class="sun-low absolute right-[7%] bottom-[130px] size-[clamp(150px,20vw,290px)] rounded-full"></div>}
+      {time === "night" && <div class="moon absolute max-lg:hidden top-[9%] left-[46%] size-[clamp(56px,6vw,90px)] rounded-full"></div>}
+      <div class="yard absolute inset-x-0"><Yard time={time} speeds={[0, 0]} /></div>
+      <div class="ground dirt absolute inset-x-0 bottom-0 border-t-2 border-ink bg-ground"></div>
+      {time === "night" && <div class="ground absolute inset-x-0 bottom-0 bg-[rgb(15_26_34/0.62)]"></div>}
+    </div>
+
+    <div class="inner relative mx-auto grid max-w-[1320px] gap-x-12 gap-y-6 px-[clamp(20px,3.2vw,40px)] lg:grid-cols-2 lg:items-end">
+      <div class="words pt-[clamp(34px,5vw,64px)] lg:self-center">
+        <h1 class="text-[clamp(44px,6vw,86px)] leading-[0.97] tracking-[-0.01em] text-balance">{copy.heading}</h1>
+        <p class="mt-5 max-w-[28em] text-[20px] leading-[1.55] text-pretty">{copy.body}</p>
+        {
+          code === "500" && (
+            <div class="with-id mt-3">
+              <p class="max-w-[28em] text-[20px] leading-[1.55]">{t.idStart} <a href={links.issues}>{t.idLink}</a> {t.idEnd}</p>
+              <p class="mt-3 flex w-fit max-w-full items-stretch rounded-box bg-ink text-sheet">
+                <code data-id class="px-4.5 py-3 font-mono text-[18px] leading-7"></code>
+                <button type="button" data-copy data-copied={t.copied} aria-label={t.copyLabel} class="min-w-[92px] border-l border-edge px-4.5 font-semibold">{t.copy}</button>
+              </p>
+            </div>
+          )
+        }
+        <div class="mt-7 flex flex-wrap gap-3">
+          {canRetry && <button type="button" data-retry data-trying={t.retrying} class="press act">{t.retry}</button>}
+          <a href={links.home} class:list={["press", canRetry ? "plain" : "act"]}>{t.front}</a>
+        </div>
+        {canRetry && <p role="status" data-still={t.still} class="mt-3 min-h-[29px] font-semibold"></p>}
+      </div>
+
+      <div data-scene class="scene run relative mx-auto w-full max-w-[640px]">
+        <Scene />
+        <div class:list={["dog absolute bottom-[0.4%] w-[27%]", at]}>
+          <Grep asleep={dog === "asleep"} rest={dog === "asleep" ? "waiting" : dog} />
+        </div>
+      </div>
+    </div>
+
+    {code === "404" && <div class="relative mx-auto max-w-[1000px] px-4 pb-4"><DigSpots /></div>}
+  </section>
+</Base>
+
+<script>
+  import "../scripts/errors";
+</script>
+
+<style>
+  .trouble {
+    --floor: 84px;
+    --dots: #a9ccdf;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(100svh - 66px);
+  }
+  .day {
+    background: var(--color-sky);
+  }
+  .dusk {
+    --dots: #a9ccdf;
+    background: linear-gradient(#a9ccdf 0 22%, #bcd9e7 22% 44%, #cbe3ee 44% 60%, #f6e9b8 60%);
+  }
+  .night {
+    --dots: #1d2e3b;
+    background: linear-gradient(#0f1a22 0 20%, #16232f 20% 44%, #1b2c3a 44% 66%, #22384a 66%);
+    color: var(--color-sheet);
+  }
+  .moon {
+    background:
+      radial-gradient(circle at 34% 38%, #d3d9cf 0 11%, transparent 11.5%),
+      radial-gradient(circle at 64% 62%, #d3d9cf 0 15%, transparent 15.5%),
+      #f3efd6;
+  }
+  .ground {
+    height: var(--floor);
+  }
+  .yard {
+    bottom: var(--floor);
+  }
+  .inner {
+    flex: 1 1 auto;
+    width: 100%;
+    padding-bottom: calc(var(--floor) - 14px);
+  }
+  .digging {
+    --floor: 218px;
+  }
+  .digging .inner {
+    padding-bottom: 34px;
+  }
+  .words {
+    padding-bottom: clamp(0px, 5vw, 60px);
+  }
+  .press {
+    display: inline-block;
+    height: 54px;
+    padding: 0 26px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 50px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .press:active {
+    transform: translateY(1px);
+  }
+  .act {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+  .act:hover {
+    background: var(--color-yellow-bright);
+  }
+  .act[aria-disabled="true"] {
+    background: var(--color-steel);
+    cursor: progress;
+  }
+  .plain {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+  }
+  .plain:hover {
+    background: var(--color-mist);
+  }
+  [data-request-id=""] .with-id {
+    display: none;
+  }
+  .scene {
+    cursor: pointer;
+  }
+  .at-36 { left: 36.5%; }
+  .at-38 { left: 38.5%; }
+  .at-55 { left: 55%; }
+  .at-58 { left: 58%; }
+  .at-60 { left: 60%; }
+  .at-65 { left: 65%; }
+  .at-68 { left: 68%; }
+  .night .dog {
+    filter: drop-shadow(1.5px 0 #dce5e1) drop-shadow(-1.5px 0 #dce5e1) drop-shadow(0 -1.5px #dce5e1);
+  }
+  @media (max-width: 1023px) {
+    .scene {
+      max-width: min(100%, 460px);
+    }
+    .digging {
+      --floor: 150px;
+    }
+  }
+</style>

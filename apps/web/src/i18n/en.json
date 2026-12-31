@@ -406,5 +406,63 @@
         "You can delete your account and your progress at any time."
       ]
     ]
+  },
+  "errors": {
+    "403": {
+      "heading": "You can't open this one",
+      "body": "It belongs to someone else, or your account doesn't have access to it.",
+      "scene": "A locked yard gate with a 403 tag on it"
+    },
+    "404": {
+      "heading": "We couldn't find that page",
+      "body": "The address might have a typo, or the page has moved. Grep thinks it's buried around here somewhere.",
+      "scene": "A signpost with blank signs, tagged 404"
+    },
+    "429": {
+      "heading": "That's a lot of requests",
+      "body": "You're going faster than we can keep up with. Wait a minute, then try again.",
+      "scene": "A ball machine that has fired far too many tennis balls, tagged 429"
+    },
+    "500": {
+      "heading": "Something broke on our side",
+      "body": "It wasn't anything you did. Give it a minute, then try again.",
+      "scene": "An open server cabinet with a spring popping out and smoke rising, tagged 500"
+    },
+    "502": {
+      "heading": "This 502 isn't a case",
+      "body": "It's a real one. Two of our servers stopped understanding each other. Give it a minute, then try again.",
+      "scene": "Two servers joined by a tin can telephone with a snapped string, tagged 502"
+    },
+    "503": {
+      "heading": "We're having trouble right now",
+      "body": "Anything already on your laptop still works, so keep fixing. You can save your code once we're back.",
+      "scene": "A workshop with its shutter down and a sign that says Back soon, tagged 503"
+    },
+    "504": {
+      "heading": "That took too long",
+      "body": "Our server didn't answer in time. If you were checking a code, look at your cases first. It may have gone through.",
+      "scene": "A clock with a cobweb on it and an empty dog bowl, tagged 504"
+    },
+    "front": "Front page",
+    "retry": "Try again",
+    "retrying": "Trying…",
+    "still": "Still nothing. Give it another minute.",
+    "idStart": "If it keeps happening,",
+    "idLink": "send us this ID",
+    "idEnd": "and we'll look into it.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy the error ID",
+    "dig": {
+      "spot": "Dig here, spot",
+      "finds": [
+        "An old boot. Not a page.",
+        "A rubber duck. He's a good listener, though.",
+        "A floppy disk. Nobody here can read it.",
+        "A bone. Grep says that one's his.",
+        "A page! It's blank."
+      ],
+      "done": "That's the whole yard. The page isn't here, but the front page is."
+    }
   }
 }

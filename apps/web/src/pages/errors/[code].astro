@@ -1,0 +1,11 @@
+---
+// The Worker sends these with the matching status. They also work as plain addresses, for a look.
+import ErrorPage, { type ErrorCode } from "../../components/ErrorPage.astro";
+
+export function getStaticPaths() {
+  return ["403", "429", "500", "502", "503", "504"].map((code) => ({ params: { code } }));
+}
+const { code } = Astro.params as { code: ErrorCode };
+---
+
+<ErrorPage code={code} />
