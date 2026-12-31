@@ -3,6 +3,10 @@ import en from "../i18n/en.json";
 import { links } from "../lib/links";
 import Mark from "./Mark.astro";
 
+interface Props {
+  current?: "about" | "sign-in" | undefined;
+}
+const { current } = Astro.props;
 const t = en.common;
 ---
 
@@ -15,8 +19,8 @@ const t = en.common;
       <span class="w-9 flex-none"><Mark /></span>{t.name}
     </a>
     <nav aria-label={t.mainNav} class="flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
-      <a href={links.about}>{t.about}</a>
-      <a href={links.signIn} class="font-semibold">{t.signIn}</a>
+      <a href={links.about} aria-current={current === "about" ? "page" : undefined} class="aria-[current=page]:font-semibold aria-[current=page]:decoration-[3px]">{t.about}</a>
+      <a href={links.signIn} aria-current={current === "sign-in" ? "page" : undefined} class="font-semibold aria-[current=page]:decoration-[3px]">{t.signIn}</a>
     </nav>
   </div>
 

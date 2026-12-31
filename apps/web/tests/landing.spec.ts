@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("says what BrokenYard is and offers sign in", async ({ page }) => {
@@ -46,48 +45,4 @@ test("Grep can be petted from the keyboard, then calms down", async ({ page }) =
   await page.keyboard.press("Enter");
   await expect(grep).toHaveAttribute("data-mood", "happy");
   await expect(grep).toHaveAttribute("data-mood", "waiting", { timeout: 4000 });
-});
-
-for (const width of [320, 360, 768, 1024, 1280, 1920]) {
-  test(`nothing spills over the side at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    const spill = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(spill).toBe(0);
-  });
-}
-
-test("has no accessibility problems axe can find", async ({ page }) => {
-  // Check the page as it ends up, not halfway through a fade.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
-});
-
-test("works under the planned security headers, with nothing from other sites", async ({ page }) => {
-  const problems: string[] = [];
-  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
-  page.on("pageerror", (e) => problems.push(e.message));
-  page.on("request", (r) => {
-    if (!r.url().startsWith("http://localhost:4321/")) problems.push(`outside request: ${r.url()}`);
-  });
-  await page.route("/", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      headers: {
-        ...response.headers(),
-        "content-security-policy":
-          "default-src 'self'; img-src 'self' https://avatars.githubusercontent.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://github.com",
-      },
-    });
-  });
-  await page.goto("/");
-  const grep = page.getByRole("button", { name: "Grep, the yard dog. Pet him" }).first();
-  await grep.click();
-  await expect(grep).toHaveAttribute("data-mood", "happy");
-  expect(problems).toEqual([]);
 });

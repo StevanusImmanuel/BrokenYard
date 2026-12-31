@@ -252,5 +252,108 @@
         }
       ]
     }
+  },
+  "about": {
+    "title": "About BrokenYard",
+    "description": "What BrokenYard is for, how it runs, and exactly what it stores about you.",
+    "hero": {
+      "title": "A place to practice fixing things",
+      "body": "Most Docker lessons show you how to build something that works. BrokenYard starts where it stops working."
+    },
+    "why": {
+      "title": "Why it exists",
+      "lesson": "How the lesson ends",
+      "work": "How Monday starts",
+      "body": [
+        "You can finish a whole Docker course and still freeze the first time a container won't answer. Finding the fault is its own skill, and you get better at it by doing it a lot, on something that doesn't matter.",
+        "So every case here is a small system with one real mistake in it. You look around, you find it, you fix it."
+      ]
+    },
+    "how": {
+      "title": "How it runs",
+      "body": "The broken system runs on your laptop, not on our servers. We can't see your files or your terminal.",
+      "codeStart": "When your fix passes,",
+      "code": "./yard check",
+      "codeEnd": "prints a code. You paste it here, and that's how we know you solved it. You could cheat. You'd only be skipping your own practice.",
+      "laptop": "YOUR LAPTOP",
+      "site": "BROKENYARD",
+      "caption": "The code is the only thing that crosses over, and you're the one who carries it."
+    },
+    "data": {
+      "title": "What we store about you",
+      "intro": "Five things. Here's each one, and why we need it.",
+      "items": [
+        [
+          "Your GitHub ID",
+          "So we know it's you when you come back."
+        ],
+        [
+          "Name, username and photo",
+          "The start of your profile. Nobody else can see it."
+        ],
+        [
+          "Email",
+          "Your account needs one, and we'd use it if something important happened. We never show it."
+        ],
+        [
+          "Your progress",
+          "Cases you started or solved, hints you opened, and badges."
+        ],
+        [
+          "Login details",
+          "Your IP address and browser type, to keep your account safe. Cleared within a day of your login ending."
+        ]
+      ],
+      "neverTitle": "What we never get",
+      "never": [
+        "Your GitHub password",
+        "The code in your repos",
+        "Anything on your laptop"
+      ],
+      "neverBody": "We can't change anything in your GitHub account either.",
+      "logs": "Server logs are kept for 3 days."
+    },
+    "leaving": {
+      "title": "Leaving",
+      "start": "Open the menu on your initials and choose",
+      "action": "Delete account",
+      "end": ". That's it, no email to write.",
+      "when": [
+        [
+          "Right away",
+          "Your profile, progress and badges are gone."
+        ],
+        [
+          "Within 7 days",
+          "The copies in our backups disappear too."
+        ]
+      ]
+    },
+    "crew": {
+      "title": "Who's behind it",
+      "members": [
+        [
+          "Grep",
+          "Yard dog",
+          "Sniffs through logs. Likes being petted."
+        ],
+        [
+          "Cron",
+          "Crow",
+          "Turns up at the same time every day."
+        ],
+        [
+          "One person",
+          "Everything else",
+          "Builds BrokenYard in their spare time."
+        ]
+      ],
+      "free": "It's free, and the code is",
+      "open": "open on GitHub",
+      "wrong": "If a case is wrong or confusing,",
+      "issue": "open an issue",
+      "there": "there.",
+      "notDocker": "BrokenYard isn't part of Docker or GitHub."
+    }
   }
 }

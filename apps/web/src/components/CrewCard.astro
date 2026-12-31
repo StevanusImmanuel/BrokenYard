@@ -1,0 +1,22 @@
+---
+interface Props {
+  name: string;
+  role: string;
+}
+const { name, role } = Astro.props;
+---
+
+<div data-sway="0.35" class="card flex h-full flex-col">
+  <svg aria-hidden="true" viewBox="0 0 60 60" class="mx-auto block w-[60px]" fill="none" stroke="#1E2B2E" stroke-width="6"><path d="M8-4L26 42M52-4L34 42" /><path d="M22 40h16v16H22z" fill="#F0B92D" stroke-width="3" /></svg>
+  <div class="box grain relative flex-auto px-6 pt-4 pb-6 text-center">
+    <span class="mx-auto block h-3 w-12 rounded-full border-2 border-ink bg-paper"></span>
+    <div class="mt-4 grid h-[150px] place-items-end justify-center overflow-hidden rounded-box border-2 border-ink bg-sky"><slot name="picture" /></div>
+    <h3 class="mt-4 font-display text-[32px] leading-none font-semibold">{name}</h3>
+    <p class="mt-1.5 text-[16px] font-semibold text-muted">{role}</p>
+    <p class="mt-2.5 leading-[1.45] text-balance"><slot /></p>
+  </div>
+</div>
+
+<style>
+  .card { transform-origin: 50% 0; }
+</style>

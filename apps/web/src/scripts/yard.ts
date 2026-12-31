@@ -13,6 +13,7 @@ const drifters = all("[data-drift]").map((el) => ({
 }));
 const swayers = all("[data-sway]").map((el) => ({ el, amount: Number(el.dataset.sway) }));
 const belts = all("[data-belt]");
+const scrubbed = all("[data-scrub]");
 const cron = all("[data-perch]");
 const cord = document.querySelector<HTMLElement>("[data-cord]");
 const story = document.querySelector<HTMLElement>("[data-story]");
@@ -62,6 +63,10 @@ function drift() {
     const passed = clamp((innerHeight - box.top) / (innerHeight + box.height));
     const shift = -passed * Math.max(0, belt.scrollWidth - innerWidth);
     belt.style.setProperty("--shift", `${shift.toFixed(1)}px`);
+  }
+  for (const el of scrubbed) {
+    const { top } = el.getBoundingClientRect();
+    el.style.setProperty("--p", clamp((innerHeight * 0.72 - top) / (innerHeight * 0.5)).toFixed(3));
   }
   for (const bird of cron) bird.toggleAttribute("data-away", scrollY > innerHeight * 0.22);
 }

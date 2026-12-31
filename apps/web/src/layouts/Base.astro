@@ -6,8 +6,10 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description: string;
+  /** Marks where you are in the main menu. */
+  current?: "about" | "sign-in";
 }
-const { title, description } = Astro.props;
+const { title, description, current } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,7 +23,7 @@ const { title, description } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body class="grain">
-    <Header />
+    <Header current={current} />
     <main>
       <slot />
     </main>

@@ -298,7 +298,7 @@ o'')}____//
 
   <section aria-labelledby="ready" class="dusk relative overflow-hidden">
     <div data-drift="-0.25" data-from-bottom class="absolute bottom-[120px] left-[52%] size-[clamp(150px,20vw,280px)]">
-      <div class="sun low size-full rounded-full"></div>
+      <div class="sun-low size-full rounded-full"></div>
     </div>
     <div class="absolute inset-x-0 bottom-0"><Yard time="dusk" fromBottom speeds={[-0.12, -0.05]} /></div>
     <div
@@ -318,25 +318,6 @@ o'')}____//
 </Base>
 
 <style>
-  .sun {
-    background: radial-gradient(circle, #f6e9b8 3px, transparent 3.5px) 0 0 / 11px 11px;
-    background-color: #f3efd6;
-  }
-  .sun.low {
-    background-color: #ffe08a;
-    background-image: radial-gradient(circle, #ffd05a 3px, transparent 3.5px);
-  }
-  .dirt {
-    background-image:
-      radial-gradient(ellipse 5px 3px, #b98f50 98%, transparent),
-      repeating-linear-gradient(115deg, transparent 0 12px, #d1af72 12px 17px), url("../assets/grain.png");
-    background-size: 97px 41px, 100% 16px, auto;
-    background-position: 20px 8px, 0 34px, 0 0;
-    background-repeat: repeat, repeat-x, repeat;
-  }
-  .dusk {
-    background: linear-gradient(#cbe3ee 0 22%, #bcd9e7 22% 40%, #a9ccdf 40% 58%, #98c0d6 58%);
-  }
   .step {
     transition: opacity 0.3s;
   }
@@ -346,11 +327,6 @@ o'')}____//
   .mail {
     rotate: -1.5deg;
     background: repeating-linear-gradient(-45deg, #e8704f 0 12px, #f6f8f6 12px 20px, #2b62c4 20px 32px, #f6f8f6 32px 40px);
-  }
-  .rail {
-    border-radius: 3px;
-    background: repeating-linear-gradient(60deg, var(--color-ink) 0 2px, transparent 2px 13px),
-      repeating-linear-gradient(-60deg, var(--color-ink) 0 2px, transparent 2px 13px), var(--color-steel);
   }
   .chained,
   .linked {

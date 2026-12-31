@@ -8,5 +8,6 @@ export default defineConfig({
     // The security headers only allow scripts and styles from files, so nothing gets inlined.
     build: { assetsInlineLimit: 0 },
   },
-  build: { inlineStylesheets: "never" },
+  // "file" serves /about at /about, without a redirect to /about/.
+  build: { inlineStylesheets: "never", format: "file" },
 });

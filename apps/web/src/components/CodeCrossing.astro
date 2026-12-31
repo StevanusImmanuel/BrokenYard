@@ -1,0 +1,50 @@
+---
+import en from "../i18n/en.json";
+
+const t = en.about.how;
+const courses = Array.from({ length: 12 }, (_, i) => i);
+---
+
+<div data-scrub aria-hidden="true" class="crossing box relative overflow-hidden bg-sky">
+  <div class="halftone absolute inset-0 text-[#A9CCDF]"></div>
+  <svg viewBox="0 0 1000 420" class="relative block h-auto w-full" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-5 366h1010v60H-5z" fill="#E2C48C" /><path d="M40 394h70M250 400h50M760 392h80M900 402h50" stroke="#C79F5E" stroke-width="4" />
+
+    <g>
+      <path d="M44 90h400v244H44z" fill="#7FB4DC" /><path d="M60 106h368v212H60z" fill="#1E2B2E" /><path d="M20 334h448l20 32H0z" fill="#C7D1CD" /><path d="M206 344h76" stroke-width="5" />
+      <text x="244" y="70" text-anchor="middle" class="name" stroke="none">{t.laptop}</text>
+      <g transform="translate(78 128)" stroke-width="2.8"><path d="M4 30h86v58H4z" /><path d="M14 42h34v24H14z" fill="#1E2B2E" /><path d="M58 44h20v44H58z" fill="#C3DBE8" /><path d="M0 6h94l7 24H-7z" /><path d="M16 6h16l-3 24H10zM46 6h16l3 24H45zM76 6h18l7 24H82z" fill="#E8704F" /></g>
+      <path d="M170 192c24 0 24 12 44 12" fill="none" stroke="#F0B92D" stroke-width="5" />
+      <path d="M214 152v58c0 7 14 11 30 11s30-4 30-11v-58z" fill="#7FB4DC" /><ellipse cx="244" cy="152" rx="30" ry="9" fill="#C7D1CD" /><path d="M214 176c0 7 14 11 30 11s30-4 30-11" fill="none" />
+      <path d="M306 146h34l8 10h56v58h-98z" fill="#F0C795" /><path d="M306 168h98" fill="none" />
+      <path d="M78 240h330v62H78z" fill="#141D1F" stroke="#4F5F62" stroke-width="2" /><text x="92" y="266" class="term" stroke="none">$ ./yard check</text><text x="92" y="291" class="term dim" stroke="none">3 of 3 passing.</text>
+    </g>
+
+    <g>
+      <path d="M720 100h250v234H720z" /><path d="M720 100h250v34H720z" fill="#2B62C4" /><circle cx="740" cy="117" r="6" /><circle cx="760" cy="117" r="6" />
+      <text x="845" y="80" text-anchor="middle" class="name" stroke="none">{t.site}</text>
+      <path d="M744 160h126M744 182h90" stroke="#C7D1CD" stroke-width="8" /><path d="M738 214h214v58H738z" fill="#E9EDEA" />
+      <g class="solved"><circle cx="845" cy="304" r="17" fill="#F0B92D" /><path d="M837 304l6 7 11-13" fill="none" stroke-width="4.4" /></g>
+      <path d="M836 334h18v32h-18z" fill="#C7D1CD" />
+    </g>
+
+    <g class="slip"><path d="M0 218h202v50H0z" fill="#FFE08A" /><path d="M202 218l-10 8 10 8-10 8 10 9-10 8 10 9" /><text x="96" y="252" text-anchor="middle" class="code" stroke="none">K01-418B-AE6B</text></g>
+
+    <g>
+      <path d="M540 20h110v346H540z" fill="#D9A07F" />
+      {courses.map((i) => <path d={`M540 ${20 + i * 29}h110M${i % 2 ? 578 : 558} ${20 + i * 29}v29M${i % 2 ? 628 : 606} ${20 + i * 29}v29`} stroke="#A8694A" stroke-width="2.4" />)}
+      <path d="M540 20h110v346H540z" fill="none" /><path d="M530 6h130v18H530z" fill="#C7D1CD" />
+      <path d="M526 208h16v70h-16zM648 208h16v70h-16z" fill="#1E2B2E" /><path d="M556 218h78v50h-78z" fill="#1E2B2E" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .crossing { --p: 1; }
+  .name { font: 600 36px var(--font-display); letter-spacing: 0.06em; fill: #1e2b2e; }
+  .term { font: 600 20px var(--font-mono); fill: #f6f8f6; }
+  .dim { fill: #9db0ae; }
+  .code { font: 600 22px var(--font-mono); fill: #1e2b2e; }
+  .slip { transform: translateX(calc(330px + var(--p) * 414px)); }
+  .solved { opacity: calc((var(--p) - 0.92) * 13); }
+</style>

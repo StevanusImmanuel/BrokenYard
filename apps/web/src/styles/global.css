@@ -118,6 +118,35 @@
   background: repeating-linear-gradient(-52deg, var(--color-yellow) 0 18px, var(--color-ink) 18px 36px);
 }
 
+/* Sky and ground, shared by every page with a yard in it. */
+@utility sun {
+  background: radial-gradient(circle, #f6e9b8 3px, transparent 3.5px) 0 0 / 11px 11px;
+  background-color: #f3efd6;
+}
+
+@utility sun-low {
+  background: radial-gradient(circle, #ffd05a 3px, transparent 3.5px) 0 0 / 11px 11px #ffe08a;
+}
+
+@utility dirt {
+  background-image:
+    radial-gradient(ellipse 5px 3px, #b98f50 98%, transparent),
+    repeating-linear-gradient(115deg, transparent 0 12px, #d1af72 12px 17px), url("../assets/grain.png");
+  background-size: 97px 41px, 100% 16px, auto;
+  background-position: 20px 8px, 0 34px, 0 0;
+  background-repeat: repeat, repeat-x, repeat;
+}
+
+@utility dusk {
+  background: linear-gradient(#cbe3ee 0 22%, #bcd9e7 22% 40%, #a9ccdf 40% 58%, #98c0d6 58%);
+}
+
+@utility rail {
+  border-radius: 3px;
+  background: repeating-linear-gradient(60deg, var(--color-ink) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(-60deg, var(--color-ink) 0 2px, transparent 2px 13px), var(--color-steel);
+}
+
 .motion [data-reveal] {
   transition:
     opacity 0.5s ease-out,
@@ -130,6 +159,9 @@
 }
 .motion [data-reveal="rise"]:not(.seen) {
   transform: translateY(36px);
+}
+.motion [data-reveal="drawer"]:not(.seen) {
+  transform: translateX(-60px);
 }
 .motion [data-reveal="hang"] {
   transform-origin: 50% -40px;
