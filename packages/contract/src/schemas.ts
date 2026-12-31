@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { badgeIds } from "./badges";
+
+const caseId = z.string().regex(/^\d{2}$/, 'Use two digits in quotes, like "01"');
+
+/** What's in cases/<id>-<slug>/case.yaml. */
+export const caseFile = z.strictObject({
+  id: caseId,
+  slug: z.string().regex(/^[a-z\d]+(-[a-z\d]+)*$/),
+  title: z.string().min(1),
+  level: z.enum(["beginner", "intermediate", "advanced"]),
+  topics: z.array(z.string().min(1)).min(1),
+  hints: z.int().min(1),
+  salt: z.string().min(1),
+  /** False while it's being built: people can see it's coming, but can't open it. */
+  published: z.boolean(),
+});
+export type CaseFile = z.infer<typeof caseFile>;
+
+/** Eight characters, without I, L, O and 0, which are easy to misread. */
+export const sessionCode = z.string().regex(/^[A-HJKMNP-Z1-9]{8}$/);
+
+export const progress = z.object({
+  caseId,
+  status: z.enum(["in_progress", "solved", "gave_up"]),
+  hintsOpened: z.int().min(0),
+  sessionCode,
+  startedAt: z.iso.datetime(),
+  /** What the case teaches, in one line. Null until it's solved or given up, because it's the answer. */
+  lesson: z.string().nullable(),
+});
+export type Progress = z.infer<typeof progress>;
+
+/** The answer to GET /api/me. */
+export const me = z.object({
+  username: z.string(),
+  displayName: z.string(),
+  progress: z.array(progress),
+  badges: z.array(z.object({ id: z.enum(badgeIds), earnedAt: z.iso.datetime() })),
+});
+export type Me = z.infer<typeof me>;

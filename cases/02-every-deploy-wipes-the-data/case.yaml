@@ -1,0 +1,8 @@
+id: "02"
+slug: every-deploy-wipes-the-data
+title: Every deploy wipes the data
+level: beginner
+topics: [volumes]
+hints: 3
+salt: corner-shop-02
+published: false
