@@ -610,5 +610,119 @@
         "earned": "You earned {badge}"
       }
     }
+  },
+  "casePage": {
+    "back": "Back to your bench",
+    "loading": "Checking how far you got…",
+    "quoteFrom": "From the people who run the shop",
+    "start": "Start this case",
+    "starting": "Setting it up…",
+    "startFailed": "We couldn't start it. Try again in a minute.",
+    "resume": "Pick up where you left off",
+    "fixed": "Fixed",
+    "scene": {
+      "label": "What's running",
+      "send": "Send a visitor",
+      "sending": "On the way…"
+    },
+    "before": {
+      "heading": "Before you start",
+      "docker": "Have Docker running on your laptop.",
+      "setup": "Not set up yet?",
+      "setupLink": "Here's how",
+      "port": "Close anything that uses port 8080.",
+      "time": "Nothing here is timed. You can stop and come back."
+    },
+    "laptop": {
+      "heading": "You'll need your laptop for this one",
+      "body": "The case runs in Docker, so it won't work on a phone. Open this page on your laptop to get the files.",
+      "copy": "Copy the link",
+      "copied": "Copied"
+    },
+    "steps": {
+      "heading": "Get it running",
+      "files": "Get the files",
+      "filesBody": "Unzip them, then open a terminal in that folder.",
+      "download": "Download ZIP",
+      "run": "Start it",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyStart": "Copy the start command"
+    },
+    "hints": {
+      "heading": "Stuck?",
+      "body": "Open them one at a time. Nobody's counting, except the No Peeking badge.",
+      "name": "Hint {n}",
+      "kinds": [
+        "Where to look",
+        "What it means",
+        "Nearly the answer"
+      ],
+      "after": "Open hint {n} first"
+    },
+    "check": {
+      "heading": "Think you've got it?",
+      "body": "Run `./yard check` in the same folder. If everything passes, it gives you a code.",
+      "label": "Code",
+      "send": "Check code",
+      "sending": "Checking…",
+      "last": "Your code is on the last line",
+      "passing": "{n} of {n} passing. Here's your code:"
+    },
+    "errors": {
+      "shape": "That doesn't look like a code. It should look like {example}.",
+      "CODE_MISMATCH": "That code doesn't match this case. Copy it again from ./yard check.",
+      "TOO_MANY_ATTEMPTS": "Too many wrong codes. Try again in 10 minutes. The hints still work while you wait.",
+      "other": "We couldn't check that. Your code is still here, so try again in a minute.",
+      "ended": "Your session ended.",
+      "endedBody": "Sign in again to keep going. The shop on your laptop isn't affected.",
+      "signIn": "Sign in again"
+    },
+    "giveUp": {
+      "ask": "Show me the answer",
+      "body": "You'll see the whole fix. You can still solve the case afterwards, but it won't count towards the No Peeking badge.",
+      "keep": "Keep trying",
+      "reveal": "Show the answer",
+      "failed": "That didn't work. Try again in a minute."
+    },
+    "debrief": {
+      "solved": "That's fixed. Here's what was going on.",
+      "gave_up": "Here's what was going on",
+      "change": "The change",
+      "next": "Next time",
+      "cleanUp": "Clean up",
+      "cleanUpBody": "`./yard clean` removes everything this case put on your laptop.",
+      "still": "Now try it yourself. Your code still works here.",
+      "bench": "Back to your bench",
+      "failed": "We couldn't load the explanation.",
+      "retry": "Try again"
+    },
+    "badge": {
+      "yours": "{name} is yours"
+    },
+    "side": {
+      "checks": "Your fix has to pass",
+      "tools": "Tools for looking around",
+      "messy": "If things get messy",
+      "messyList": [
+        [
+          "./yard reset",
+          "Put the case back how it was"
+        ],
+        [
+          "./yard clean",
+          "Remove everything from this case"
+        ],
+        [
+          "./yard doctor",
+          "Check that Docker's ready"
+        ]
+      ],
+      "words": "Words you'll run into"
+    },
+    "upNext": {
+      "heading": "Next in the yard",
+      "soon": "Being built"
+    }
   }
 }

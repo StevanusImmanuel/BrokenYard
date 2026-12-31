@@ -41,3 +41,11 @@ export const me = z.object({
   badges: z.array(z.object({ id: z.enum(badgeIds), earnedAt: z.iso.datetime() })),
 });
 export type Me = z.infer<typeof me>;
+
+/** The answer to POST /api/cases/:id/session. */
+export const startReply = z.object({ caseId, sessionCode, download: z.string() });
+export type StartReply = z.infer<typeof startReply>;
+
+/** The answer to POST /api/cases/:id/submit when the code is right. */
+export const submitReply = z.object({ status: z.literal("solved"), solvedCount: z.int().min(1), newBadges: z.array(z.enum(badgeIds)) });
+export type SubmitReply = z.infer<typeof submitReply>;

@@ -3,11 +3,10 @@ import type { Me, Progress } from "contract";
 import en from "../i18n/en.json";
 import { getMe } from "../lib/api";
 import { daysAgo, fill, partOfDay, sky, standing, towardsBadges, whatsOnTheBench, yardLog, type BenchCase, type Standing } from "../lib/bench";
+import { copyButtons, replay, write as fillIn, type Values } from "../lib/dom";
 import { links } from "../lib/links";
 import { showAccount } from "./account";
 import { hoist } from "./hoist";
-
-type Values = Record<string, string | number>;
 
 const t = en.dashboard;
 const page = document.querySelector<HTMLElement>("[data-dashboard]")!;
@@ -38,17 +37,10 @@ function setMood(mood: string) {
   dog.dataset.mood = mood;
 }
 
-/** Writes the values into every text that asks for them, and points links at the case. */
+/** Fills in the texts, and points links at the case. */
 function write(inside: ParentNode, values: Values, item?: BenchCase) {
-  for (const el of all("[data-fill]", inside)) el.textContent = fill(el.dataset.fill ?? "", values);
+  fillIn(inside, values);
   if (item) for (const link of all<HTMLAnchorElement>("[data-open]", inside)) link.href = links.case(item.slug);
-}
-
-/** Starts a CSS animation over, even when it already ran. */
-function replay(el: HTMLElement, name: string) {
-  el.classList.remove(name);
-  void el.offsetWidth;
-  el.classList.add(name);
 }
 
 const copyOf = (name: string) => one<HTMLTemplateElement & HTMLElement>(`template[data-${name}]`).content.cloneNode(true) as DocumentFragment;
@@ -249,15 +241,5 @@ retry.addEventListener("click", async () => {
   retry.textContent = t.trouble.retry;
 });
 
-const copy = one<HTMLButtonElement>("[data-copy]");
-copy.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(one("[data-command]").textContent);
-  } catch {
-    return; // The command is on screen to select by hand.
-  }
-  copy.textContent = copy.dataset.copied ?? "";
-  setTimeout(() => (copy.textContent = t.order.copy), 2000);
-});
-
+copyButtons(page);
 void load();

@@ -1,0 +1,26 @@
+# What the case page shows next to the story. Backticks become code.
+open:
+  title: Open the shop
+  before: It's at
+  after: ". The products page is the broken one."
+# What a visitor runs into, before and after the fix.
+visit:
+  broken: The front page loads, but the products page gets an error. The shop asked its database and nobody answered.
+  fixed: Every page loads, products included.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - Database is up
+  - Products load from the database
+  - The shop survives a restart
+tools:
+  - [docker compose ps, See what's running]
+  - [docker compose logs shop, Read what the shop is saying]
+  - [docker compose exec shop sh, Step inside the container]
+  - [docker compose up -d, Apply a change you made]
+words:
+  - [Container, "One app running in its own box, with its own files and its own network."]
+  - [Compose, "Starts a group of containers together, from one file."]
+  - [Port, "The number you knock on to reach an app. This shop uses 8080."]

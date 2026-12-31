@@ -5,7 +5,7 @@ import { samples } from "../src/lib/samples";
 test.beforeEach(({ page }) => page.route("/api/me", (route) => route.fulfill({ json: samples.going })));
 
 // Rules that hold for every page.
-for (const path of ["/", "/app", "/about", "/sign-in", "/sign-in/ended", "/sign-in/cancelled", "/errors/403", "/errors/429", "/errors/500", "/errors/502", "/errors/503", "/errors/504"]) {
+for (const path of ["/", "/app", "/app/cases/shop-down-after-update", "/about", "/sign-in", "/sign-in/ended", "/sign-in/cancelled", "/errors/403", "/errors/429", "/errors/500", "/errors/502", "/errors/503", "/errors/504"]) {
   for (const width of [320, 360, 768, 1024, 1280, 1920]) {
     test(`${path} spills nothing over the side at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

@@ -6,6 +6,7 @@ export const links = {
   dashboard: "/app",
   cases: "/app/cases",
   case: (slug: string) => `/app/cases/${slug}`,
+  download: (id: string, slug: string) => `/app/downloads/${id}-${slug}.zip`,
   setup: "/setup",
   source: "https://github.com/StevanusImmanuel/BrokenYard",
   issues: "https://github.com/StevanusImmanuel/BrokenYard/issues",

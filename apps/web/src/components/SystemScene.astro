@@ -1,0 +1,150 @@
+---
+import type { Guide } from "contract/case-content";
+import en from "../i18n/en.json";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+
+interface Props {
+  parts: Guide["parts"];
+}
+const { parts } = Astro.props;
+const t = en.casePage.scene;
+const kinds = parts.map((part) => part.kind).join(" ");
+// The only setup drawn so far. Case 02 needs a volume, and 03 a proxy.
+if (kinds !== "browser shop database") throw new Error(`SystemScene can't draw "${kinds}" yet`);
+const spots = ["spot-a", "spot-b", "spot-c"];
+const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
+---
+
+<div data-scene class="scene relative mx-auto max-w-[1160px]">
+  <svg role="img" aria-label={`${t.label}: ${parts.map((part) => part.name).join(", ")}`} viewBox="0 0 1000 300" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="none" stroke-width="6"><path data-wire="in" d="M236 222C270 268 350 268 402 226" /></g>
+
+    {/* The visitor's laptop, on a crate. */}
+    <path d="M54 218h170v44H54z" fill="#DDAE74" /><path d="M54 232h170M92 218v44M186 218v44" fill="none" stroke-width="2.4" />
+    <path d="M56 104h166v98H56z" fill="#1E2B2E" /><path d="M42 202h194l-8 16H50z" fill="#C7D1CD" />
+    <path class="screen" d="M66 113h146v80H66z" />
+    <g class="see idle"><path d="M78 126h52v8H78z" fill="#7FB4DC" stroke="none" /><path d="M78 146h122M78 160h122M78 174h80" stroke="#A9B6B1" stroke-width="5" /></g>
+    <g class="see error"><circle cx="139" cy="142" r="17" fill="#E8704F" /><path d="M132 135l14 14M146 135l-14 14" stroke-width="4" /><path d="M96 176h86" stroke="#A03A1C" stroke-width="5" /></g>
+    <g class="see ok" stroke-width="2.4"><path d="M78 128h34v34H78z" fill="#7FB4DC" /><path d="M122 128h34v34h-34z" fill="#F0B92D" /><path d="M166 128h34v34h-34z" fill="#E8704F" /><path d="M80 176h30M124 176h30M168 176h30" stroke-width="4" /></g>
+
+    {/* The shop. */}
+    <g transform="translate(400 24)">
+      <path d="M18 106h176v132H18z" /><path class="window" d="M34 144h80v50H34z" /><path d="M34 204h80" fill="none" />
+      <path d="M130 146h48v92h-48z" fill="#C3DBE8" /><circle cx="169" cy="194" r="3" fill="#1E2B2E" />
+      <path d="M10 82h192l8 40H2z" /><path d="M34 82h24l-4 40H26zM82 82h24v40H78zM130 82h24l2 40h-26zM178 82h24l8 40h-26z" fill="#E8704F" />
+      <g class="shut"><path d="M52 158h44v22H52z" /><path d="M60 169h28" stroke-width="5" stroke="#A03A1C" /></g>
+      <path d="M194 156h14v24h-14z" fill="#1E2B2E" />
+    </g>
+    <g class="mail" stroke-width="2.4">
+      <path transform="translate(352 246) rotate(-14)" d={envelope} /><path transform="translate(378 250) rotate(9)" d={envelope} /><path transform="translate(366 230) rotate(3)" d={envelope} /><path transform="translate(636 250) rotate(12)" d={envelope} />
+    </g>
+
+    {/* The database. */}
+    <path d="M770 142v104c0 10 22 18 50 18s50-8 50-18V142z" fill="#7FB4DC" /><ellipse cx="820" cy="142" rx="50" ry="17" fill="#C7D1CD" />
+    <path class="ring" d="M770 176c0 10 22 18 50 18s50-8 50-18M770 212c0 10 22 18 50 18s50-8 50-18" fill="none" /><path d="M756 184h14v24h-14z" fill="#1E2B2E" />
+    <circle class="led" cx="820" cy="142" r="7" />
+
+    <path data-cable fill="none" stroke-width="7" />
+    <g data-plug><path d="M-20-9h24V9h-24z" /><path d="M4-5h12M4 5h12" stroke="#1E2B2E" stroke-width="4" /></g>
+    <g class="sparks" fill="none" stroke="#E8704F" stroke-width="4"><path d="M718 236l10-10M722 250h14M712 226v-13" /></g>
+    <g class="flash" fill="none" stroke="#F0B92D" stroke-width="5"><path d="M740 168l-12-12M730 196h-16M742 222l-10 12" /></g>
+
+    <g data-visitor class="visitor"><circle r="15" /><circle cx="-5" cy="-3" r="1.6" fill="#1E2B2E" /><circle cx="5" cy="-3" r="1.6" fill="#1E2B2E" /><path class="smile" d="M-5 4c3 4 7 4 10 0" fill="none" /><path class="frown" d="M-5 7c3-4 7-4 10 0" fill="none" /></g>
+  </svg>
+  <div class="crow absolute"><Cron /></div>
+  <div class="dog absolute"><Grep rest="sniffing" /></div>
+  <slot />
+  <ul class="names relative h-[58px] text-center text-[16px] leading-[1.25] sm:h-[66px]">
+    {parts.map((part, i) => <li class={`${spots[i]} absolute top-2`}><span class="box block px-2 py-0.5 sm:px-3"><b class="font-semibold">{part.name}</b><span class="max-sm:hidden"><br />{part.detail}</span></span></li>)}
+  </ul>
+</div>
+
+<style>
+  .names li {
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .spot-a { left: 14%; }
+  .spot-b { left: 50.5%; }
+  .spot-c { left: 82%; }
+  .crow {
+    bottom: 71%;
+    left: 53%;
+    width: 7%;
+  }
+  .scene .crow {
+    bottom: calc(100% - (100% - 62px) * 0.345);
+  }
+  /* All the way out of sight, not onto the title. */
+  .crow :global(.cron[data-away]) {
+    transform: translate(-85vw, -640px) rotate(8deg);
+  }
+  .dog {
+    bottom: calc(58px + (100% - 58px) * 0.11);
+    left: 88%;
+    width: 11.5%;
+  }
+  @media (width >= 640px) {
+    .scene .crow { bottom: calc(100% - (100% - 66px) * 0.345); }
+    .dog { bottom: calc(66px + (100% - 66px) * 0.11); }
+  }
+  .see,
+  .sparks,
+  .flash,
+  .visitor {
+    visibility: hidden;
+  }
+  [data-screen="idle"] .idle,
+  [data-screen="error"] .error,
+  [data-screen="ok"] .ok {
+    visibility: visible;
+  }
+  .window {
+    fill: #35474b;
+    transition: fill 0.2s 0.5s;
+  }
+  .led {
+    fill: #7f8e8e;
+    transition: fill 0.2s 0.4s;
+  }
+  .mail {
+    transition: opacity 0.5s 0.8s;
+  }
+  :global([data-fixed]) .window,
+  :global([data-fixed]) .led {
+    fill: var(--color-yellow-bright);
+  }
+  :global([data-fixed]) :is(.mail, .shut) {
+    opacity: 0;
+  }
+  .visitor.out {
+    visibility: visible;
+  }
+  .visitor > circle:first-child {
+    fill: var(--color-yellow);
+  }
+  .visitor.sad > circle:first-child {
+    fill: #e8704f;
+  }
+  .visitor.sad .smile,
+  .visitor:not(.sad) .frown {
+    display: none;
+  }
+  .bump .sparks {
+    animation: blink 0.6s steps(1);
+  }
+  .joined .flash {
+    animation: blink 0.6s steps(1);
+  }
+  .asked .ring {
+    animation: glow 0.5s;
+  }
+  @keyframes blink {
+    0%, 40%, 80% { visibility: visible; }
+    20%, 60%, 100% { visibility: hidden; }
+  }
+  @keyframes glow {
+    40% { stroke: #ffcf52; }
+  }
+</style>

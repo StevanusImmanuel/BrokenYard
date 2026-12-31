@@ -31,7 +31,7 @@ const t = en.dashboard.order;
       <p class="text-[17px]">{t.again}</p>
       <div class="mt-1.5 flex items-stretch rounded-box bg-ink text-sheet">
         <code data-command class="min-w-0 flex-1 px-4 py-[9px] font-mono text-[15.5px] leading-[26px] wrap-anywhere"><span class="whitespace-nowrap">./yard start</span> <span class="whitespace-nowrap">--session <span data-fill="{session}"></span></span></code>
-        <button type="button" data-copy data-copied={t.copied} aria-label={t.copyLabel} class="min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]">{t.copy}</button>
+        <button type="button" data-copy="[data-command]" data-copied={t.copied} aria-label={t.copyLabel} class="min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]">{t.copy}</button>
       </div>
     </div>
     <div data-when="solved gave_up" class="mt-3"><p class="text-[16px] text-muted">{t.lesson}</p><p class="text-[19px] leading-[1.45] font-semibold"><span class="marker" data-fill="{lesson}"></span></p></div>
