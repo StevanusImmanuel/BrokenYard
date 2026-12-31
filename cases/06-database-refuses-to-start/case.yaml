@@ -1,0 +1,8 @@
+id: "06"
+slug: database-refuses-to-start
+title: The database refuses to start
+level: beginner
+topics: [environment variables]
+hints: 3
+salt: corner-shop-06
+published: false

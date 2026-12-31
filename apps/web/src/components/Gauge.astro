@@ -1,0 +1,33 @@
+---
+interface Props {
+  steps: number;
+}
+const { steps } = Astro.props;
+const at = (part: number, r: number) => {
+  const a = Math.PI * (1 - part);
+  return `${(110 + r * Math.cos(a)).toFixed(1)} ${(112 - r * Math.sin(a)).toFixed(1)}`;
+};
+const gap = 0.012;
+---
+
+<svg aria-hidden="true" data-gauge viewBox="0 0 220 126" class="block h-auto w-full" fill="none" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6 120v-8a104 104 0 0 1 208 0v8z" fill="#DCE5E1" />
+  {Array.from({ length: steps }, (_, i) => <path data-part class={`part turn-${Math.min(i + 1, 9)}`} d={`M${at(i / steps + gap, 80)}A80 80 0 0 1 ${at((i + 1) / steps - gap, 80)}`} stroke-width="20" stroke-linecap="butt" />)}
+  <g class="needle"><path d="M106 112l4-72 4 72z" fill="#A03A1C" stroke-width="2.4" /></g>
+  <circle cx="110" cy="112" r="10" fill="#1E2B2E" />
+</svg>
+
+<style>
+  .part {
+    stroke: #a9b6b1;
+    transition: stroke 0.15s calc(var(--order, 0) * 130ms + 250ms);
+  }
+  .part[data-on] {
+    stroke: var(--color-yellow);
+  }
+  .needle {
+    transform: rotate(calc(-84deg + 168deg * var(--done, 0)));
+    transform-origin: 110px 112px;
+    transition: transform 1.3s cubic-bezier(0.3, 1.7, 0.5, 1) 0.25s;
+  }
+</style>

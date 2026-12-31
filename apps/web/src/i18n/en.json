@@ -515,62 +515,38 @@
         }
       ]
     },
-    "going": {
-      "heading": "On your bench",
-      "started": "You started {when}. {opened} of {hints} hints opened.",
-      "again": "Shut your laptop since then? Start it again with:",
-      "copy": "Copy",
-      "copied": "Copied",
-      "copyLabel": "Copy the start command",
-      "open": "Keep going"
-    },
-    "next": {
-      "heading": "Next on the pile",
-      "open": "Open case {id}"
-    },
-    "done": {
-      "heading": "Your bench is clear",
-      "body": "That's every case that's open right now.",
-      "later": "Case {id} is being built. It'll show up here when it's ready."
-    },
     "notebook": {
       "heading": "Your notebook",
       "body": "What each case taught you, in one line.",
-      "read": "Read the case",
-      "readLabel": "Read case {id}, {title}",
       "peeked": "You looked at the answer.",
       "empty": "Fix case {id} to fill this in"
     },
     "wall": {
       "heading": "Your wall",
       "yours": "It's yours",
+      "count": "{have} of {need}",
       "badges": {
         "first-bolt": {
           "name": "First Bolt",
+          "art": "bolt",
           "how": "Solve your first case"
+        },
+        "hands-dirty": {
+          "name": "Hands Dirty",
+          "art": "glove",
+          "how": "Solve 5 cases"
+        },
+        "basics-done": {
+          "name": "Basics Done",
+          "art": "toolbox",
+          "how": "Finish cases 01 to 07"
+        },
+        "no-peeking": {
+          "name": "No Peeking",
+          "art": "mask",
+          "how": "Solve 5 without hints"
         }
       }
-    },
-    "stuck": {
-      "heading": "If you get stuck",
-      "body": "Every case has three hints. Use them. You still get First Bolt.",
-      "hints": [
-        [
-          "Hint 1",
-          "Where to look"
-        ],
-        [
-          "Hint 2",
-          "What it means"
-        ],
-        [
-          "Hint 3",
-          "Nearly the answer"
-        ]
-      ]
-    },
-    "building": {
-      "heading": "Being built"
     },
     "trouble": {
       "heading": "We couldn't load your bench",
@@ -578,6 +554,61 @@
       "retry": "Try again",
       "retrying": "Trying…"
     },
-    "noScript": "This page needs JavaScript to show your progress."
+    "noScript": "This page needs JavaScript to show your progress.",
+    "rail": {
+      "label": "The cases, hanging on the rail",
+      "case": "Case",
+      "status": {
+        "soon": "Soon",
+        "new": "Open",
+        "in_progress": "On it",
+        "solved": "Fixed",
+        "gave_up": "Seen"
+      }
+    },
+    "order": {
+      "heading": "Work order {id}",
+      "topic": "Topic",
+      "level": "Level",
+      "hints": "Hints",
+      "hintsOpen": "{opened} of {hints} opened",
+      "started": "Started",
+      "finished": "Finished",
+      "stamp": {
+        "solved": "Fixed",
+        "soon": "Being built"
+      },
+      "soon": "You can't open this one yet. It'll light up on the rail when it's ready.",
+      "again": "Shut your laptop since then? Start it again with:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy the start command",
+      "lesson": "What it taught you",
+      "peeked": "You looked at the answer. Fix it yourself and it still counts.",
+      "action": {
+        "new": "Open case {id}",
+        "in_progress": "Keep going",
+        "solved": "Read it again",
+        "gave_up": "Try it yourself"
+      }
+    },
+    "progress": {
+      "heading": "How the yard's doing",
+      "of": "{solved} of {total}",
+      "unit": "beginner cases fixed",
+      "open": "Open now",
+      "soon": "Being built",
+      "hints": "Hints opened"
+    },
+    "log": {
+      "heading": "Yard log",
+      "empty": "Nothing yet. Your first line shows up when you start a case.",
+      "what": {
+        "started": "You started case {id}",
+        "solved": "You fixed case {id}",
+        "gave_up": "You looked at the answer to case {id}",
+        "earned": "You earned {badge}"
+      }
+    }
   }
 }

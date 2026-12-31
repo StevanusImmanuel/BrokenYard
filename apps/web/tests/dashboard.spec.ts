@@ -11,37 +11,102 @@ test("a first visit shows the three steps, starting at case 01", async ({ page }
   await page.goto("/app");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome, Rani");
   await expect(page.getByRole("heading", { name: "Your first fix" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open case 01" })).toHaveAttribute("href", "/app/cases/shop-down-after-update");
+  for (const link of await page.getByRole("link", { name: "Open case 01" }).all()) await expect(link).toHaveAttribute("href", "/app/cases/shop-down-after-update");
   await expect(page.getByText("The shop went down after an update.", { exact: true })).toBeVisible();
   await expect(page.getByText("Fix case 01 to fill this in")).toBeVisible();
-  await expect(page.getByText("Solve your first case")).toBeVisible();
+  await expect(page.getByText("0 of 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nothing yet. Your first line shows up when you start a case.")).toBeVisible();
 });
 
 test("a case in progress shows how to start it again", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await answer(page, samples.going!);
   await page.goto("/app");
-  await expect(page.getByText("You started yesterday. 1 of 3 hints opened.")).toBeVisible();
+  await expect(page.getByText("1 of 3 opened")).toBeVisible();
+  await expect(page.getByText("You started case 01")).toBeVisible();
   await page.getByRole("button", { name: "Copy the start command" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("./yard start --session AB12CD34");
   await expect(page.getByRole("link", { name: "Keep going" })).toHaveAttribute("href", "/app/cases/shop-down-after-update");
 });
 
-test("a solved case leaves a lesson, a badge and what's next", async ({ page }) => {
+test("a solved case leaves a lesson, a badge and a line in the log", async ({ page }) => {
   await answer(page, samples.done!);
   await page.goto("/app");
-  await expect(page.getByRole("heading", { name: "Your bench is clear" })).toBeVisible();
-  await expect(page.getByText("Inside a container, localhost means that container.")).toBeVisible();
+  await expect(page.locator("[data-notes]")).toContainText("Inside a container, localhost means that container.");
   await expect(page.getByText("It's yours")).toBeVisible();
-  await expect(page.getByText("02 Every deploy wipes the data")).toBeVisible();
+  await expect(page.getByText("1 of 7", { exact: true }).first()).toBeVisible();
+  await expect(page.locator("[data-log] li")).toHaveText([/You earned First Bolt/, /You fixed case 01/, /You started case 01/]);
+  await expect(page.locator("[data-part][data-on]")).toHaveCount(1);
 });
 
-test("a case you gave up on says so", async ({ page }) => {
+test("a case you gave up on says so, and doesn't count as fixed", async ({ page }) => {
   const [solved] = samples.done!.progress;
   await answer(page, { ...samples.done!, badges: [], progress: [{ ...solved!, status: "gave_up" }] });
   await page.goto("/app");
-  await expect(page.getByText("The shop went down after an update. You looked at the answer.")).toBeVisible();
-  await expect(page.getByText("Solve your first case")).toBeVisible();
+  await expect(page.locator("[data-notes]")).toContainText("The shop went down after an update. You looked at the answer.");
+  await expect(page.getByRole("link", { name: "Try it yourself" })).toBeVisible();
+  await expect(page.getByText("0 of 7", { exact: true }).first()).toBeVisible();
+});
+
+const onRail = (page: Page, id: string) => page.locator(`[data-pick="${id}"]`);
+const onBench = (page: Page, id: string) => page.locator(`[data-slot] [data-item="${id}"]`);
+
+test("picking a case brings it to the bench and prints its work order", async ({ page }) => {
+  await answer(page, samples.going!);
+  await page.goto("/app");
+  await expect(onBench(page, "01")).toBeVisible();
+  await page.getByRole("button", { name: /^Case 03\s?, The site is up, but it says 502, Soon$/ }).click();
+  await expect(onRail(page, "03")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Work order 03")).toBeVisible();
+  await expect(page.getByText("You can't open this one yet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Keep going" })).toBeHidden();
+  await expect(onBench(page, "03")).toBeVisible();
+  await expect(onBench(page, "01")).toBeHidden();
+  await expect(page.locator("[data-hoist]")).toBeHidden();
+});
+
+test("changing your mind halfway only lands the last case", async ({ page }) => {
+  await answer(page, samples.going!);
+  await page.goto("/app");
+  await expect(onRail(page, "01")).toHaveAttribute("aria-pressed", "true");
+  for (const id of ["07", "02", "05"]) {
+    await onRail(page, id).click();
+    await page.waitForTimeout(120);
+  }
+  await expect(onBench(page, "05")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(onBench(page, "05")).toBeVisible();
+  await expect(page.locator("[data-slot] [data-item]:visible")).toHaveCount(1);
+  await expect(page.locator("[data-pick][aria-pressed=true]")).toHaveCount(1);
+  await expect(page.locator("[data-hoist] .load")).toBeEmpty();
+});
+
+test("the rail works with the arrow keys", async ({ page }) => {
+  await answer(page, samples.going!);
+  await page.goto("/app");
+  await onRail(page, "01").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Work order 02")).toBeVisible();
+});
+
+test("with motion turned down, the case is on the bench right away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await answer(page, samples.going!);
+  await page.goto("/app");
+  await onRail(page, "06").click();
+  await expect(onBench(page, "06")).toBeVisible({ timeout: 200 });
+  await expect(page.locator("[data-hoist]")).toBeHidden();
+});
+
+test("on a phone, the case being fixed is in view on the rail", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [shop] = samples.going!.progress;
+  await answer(page, { ...samples.going!, progress: [shop!, { ...shop!, status: "solved", caseId: "07", finishedAt: shop!.startedAt }] });
+  await page.goto("/app");
+  await expect(onRail(page, "01")).toBeInViewport();
+  await onRail(page, "07").click();
+  await expect(onRail(page, "07")).toBeInViewport({ ratio: 1 });
 });
 
 test("answers never sit in the page's source", async ({ request }) => {
@@ -68,7 +133,7 @@ test("when the API is down, you can try again", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "We couldn't load your bench" })).toBeVisible();
   await answer(page, samples.going!);
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("heading", { name: "On your bench" })).toBeVisible();
+  await expect(page.getByText("Work order 01")).toBeVisible();
   await expect(page.getByRole("heading", { name: "We couldn't load your bench" })).toBeHidden();
 });
 

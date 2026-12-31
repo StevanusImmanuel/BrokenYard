@@ -1,8 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import bolt from "../assets/badges/bolt.svg";
 import Bench from "../components/Bench.astro";
-import CaseIcon from "../components/CaseIcon.astro";
+import CaseRail from "../components/CaseRail.astro";
+import Gauge from "../components/Gauge.astro";
+import WorkOrder from "../components/WorkOrder.astro";
 import Yard from "../components/Yard.astro";
 import en from "../i18n/en.json";
 import Base from "../layouts/Base.astro";
@@ -12,10 +13,13 @@ import { links } from "../lib/links";
 
 const t = en.dashboard;
 // Only what the page needs. Everything here can be read in the page's source.
-const list: BenchCase[] = cases.map(({ id, slug, title, topics, hints, published }) => ({ id, slug, title, topics, hints, published }));
-const building = list.find((one) => !one.published);
-const art = { "first-bolt": bolt };
-const badges = Object.entries(t.wall.badges).map(([id, copy]) => ({ id, ...copy, src: art[id as keyof typeof art] }));
+const list: BenchCase[] = cases.map(({ id, slug, title, level, topics, hints, published, story }) => ({ id, slug, title, level, topics, hints, published, story }));
+const badgeFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/badges/*.svg", { eager: true });
+const badges = Object.entries(t.wall.badges).map(([id, badge]) => {
+  const file = badgeFiles[`../assets/badges/${badge.art}.svg`];
+  if (!file) throw new Error(`No drawing for badge "${badge.art}"`);
+  return { id, ...badge, src: file.default };
+});
 const heading = "text-[30px] leading-[1.12] text-balance";
 const card = "box grain p-[clamp(20px,2.6vw,32px)]";
 ---
@@ -25,20 +29,28 @@ const card = "box grain p-[clamp(20px,2.6vw,32px)]";
     <section class="hero relative overflow-hidden border-b-2 border-ink">
       <div aria-hidden="true">
         <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[var(--dots)]"></div>
-        <div class="for-day sun absolute top-[8%] left-[44%] max-lg:left-[76%] size-[clamp(90px,11vw,150px)] rounded-full"></div>
+        <div class="for-day sun absolute top-[31%] left-[46%] size-[clamp(84px,11vw,160px)] max-lg:top-[268px] max-lg:left-[74%] rounded-full"></div>
         <div class="for-dusk sun-low absolute bottom-[90px] left-[40%] size-[clamp(130px,15vw,210px)] max-lg:left-[70%] rounded-full"></div>
-        <div class="for-night moon absolute top-[9%] left-[43%] size-[clamp(46px,5vw,74px)] rounded-full max-lg:left-[82%]"></div>
+        <div class="for-night moon absolute top-[33%] left-[47%] size-[clamp(50px,6vw,92px)] rounded-full max-lg:top-[284px] max-lg:left-[84%]"></div>
         {(["day", "dusk", "night"] as const).map((time) => <div class={`for-${time} absolute inset-x-0 bottom-[46px]`}><Yard time={time} speeds={[0, 0]} /></div>)}
         <div class="dirt absolute inset-x-0 bottom-0 h-[46px] border-t-2 border-ink bg-ground"></div>
         <div class="for-night absolute inset-x-0 bottom-0 h-[46px] bg-[rgb(15_26_34/0.62)]"></div>
       </div>
-      <div class="wrap relative grid gap-x-12 pt-[clamp(28px,4vw,52px)] pb-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-end">
-        <div class="words self-center pb-[clamp(20px,3vw,48px)]">
-          <h1 data-hello class="text-[clamp(46px,6vw,80px)] leading-[0.98] tracking-[-0.01em] text-balance wrap-anywhere">{t.loading}</h1>
-          <p data-lead role="status" class="mt-4 max-w-[26em] text-[20px] leading-[1.5] text-pretty">{t.loadingLead}</p>
-          <noscript><p class="mt-4 text-[20px]">{t.noScript}</p></noscript>
+      <div class="relative">
+        <CaseRail cases={list} />
+        <div class="mx-auto grid max-w-[1320px] gap-x-[clamp(24px,4vw,64px)] px-[clamp(20px,3.2vw,40px)] pt-[clamp(14px,2vw,26px)] pb-4 lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
+          <div class="words">
+            <h1 data-hello class="text-[clamp(44px,5vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance wrap-anywhere">{t.loading}</h1>
+            <p data-lead role="status" class="mt-2.5 max-w-[26em] text-[20px] leading-[1.45] text-pretty">{t.loadingLead}</p>
+            <noscript><p class="mt-4 text-[20px]">{t.noScript}</p></noscript>
+          </div>
+          <div class="self-end lg:col-start-2 lg:row-span-2 lg:row-start-1"><Bench cases={list} /></div>
+          <div class="order-room mt-4 pb-7 max-lg:pt-2 lg:col-start-1"><WorkOrder /></div>
         </div>
-        <Bench items={list.filter((one) => one.published).map((one) => Number(one.id))} />
+      </div>
+      <div data-hoist aria-hidden="true" hidden class="pointer-events-none absolute inset-0 z-10">
+        <div class="cable absolute top-0 left-0 h-px w-1 bg-ink"></div>
+        <div class="load absolute top-0 left-0"></div>
       </div>
     </section>
 
@@ -50,8 +62,7 @@ const card = "box grain p-[clamp(20px,2.6vw,32px)]";
       </section>
     </div>
 
-    <div data-ready hidden class="wrap grid gap-7 py-[clamp(28px,4vw,48px)] lg:grid-cols-[minmax(0,1fr)_350px]">
-      <div class="flex min-w-0 flex-col gap-7">
+    <div data-ready hidden class="wrap grid gap-7 py-[clamp(28px,4vw,48px)]">
         <section data-show="first" hidden class={`${card} pb-2`}>
           <h2 class={heading}>{t.steps.heading}</h2>
           <ol class="mt-1">
@@ -60,93 +71,76 @@ const card = "box grain p-[clamp(20px,2.6vw,32px)]";
                 <li class="grid grid-cols-[clamp(36px,5vw,60px)_minmax(0,1fr)] border-edge py-5 not-last:border-b">
                   <span aria-hidden="true" class="font-display text-[38px] leading-[38px] font-medium">{i + 1}</span>
                   <div class="flex flex-wrap items-center justify-between gap-x-7 gap-y-3.5">
-                    <div class="min-w-0 flex-[1_1_260px]"><h3 data-text class="text-[20px] leading-[38px] font-semibold">{step.title}</h3><p data-text>{step.body}</p></div>
-                    {step.action && <a href={links.setup} data-text {...(i === 1 && { "data-open": "" })} class:list={["press", i === 1 ? "act" : "plain"]}>{step.action}</a>}
+                    <div class="min-w-0 flex-[1_1_260px]"><h3 data-fill={step.title} class="text-[20px] leading-[38px] font-semibold"></h3><p data-fill={step.body}></p></div>
+                    {step.action && <a href={links.setup} data-fill={step.action} {...(i === 1 && { "data-open": "" })} class="press plain"></a>}
                   </div>
                 </li>
               ))
             }
           </ol>
         </section>
-
-        <section data-show="going" hidden class="box grain overflow-hidden">
-          <div aria-hidden="true" class="hazard h-4 border-b-2 border-ink"></div>
-          <div class="p-[clamp(20px,2.6vw,32px)]">
-            <h2 class={heading}>{t.going.heading}</h2>
-            <p data-text class="mt-3 text-[22px] leading-[1.35] font-semibold text-balance">{"{id} {title}"}</p>
-            <p data-text class="mt-1.5">{t.going.started}</p>
-            <p class="mt-4">{t.going.again}</p>
-            <div class="mt-2 flex items-stretch rounded-box bg-ink text-sheet">
-              <code data-command class="min-w-0 flex-1 px-4 py-[11px] font-mono text-[15.5px] leading-[26px] wrap-anywhere"><span class="whitespace-nowrap">./yard start</span> <span class="whitespace-nowrap">--session <span data-session></span></span></code>
-              <button type="button" data-copy data-copied={t.going.copied} aria-label={t.going.copyLabel} class="min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]">{t.going.copy}</button>
-            </div>
-            <a href={links.cases} data-open class="press act mt-5">{t.going.open}</a>
+        <div class="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,430px)]">
+        <section aria-labelledby="progress" class={card}>
+          <h2 id="progress" class={heading}>{t.progress.heading}</h2>
+          <div class="mt-4 grid items-center gap-x-[clamp(24px,4vw,52px)] gap-y-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div class="mx-auto w-full max-w-[290px]"><Gauge steps={list.length} />
+          <p class="mt-2 text-center leading-[1.3]"><b data-fill={t.progress.of} class="font-display text-[34px] font-semibold"></b><br />{t.progress.unit}</p></div>
+          <dl class="border-b border-line text-[17px]">
+            {
+              (["open", "soon", "hints"] as const).map((name) => (
+                <div class="flex justify-between border-t border-line py-2"><dt>{t.progress[name]}</dt><dd data-fill={`{${name}}`} class="font-semibold"></dd></div>
+              ))
+            }
+          </dl>
           </div>
         </section>
-
-        <section data-show="next" hidden class={card}>
-          <h2 class={heading}>{t.next.heading}</h2>
-          <p data-text class="mt-3 text-[22px] leading-[1.35] font-semibold text-balance">{"{id} {title}"}</p>
-          <a href={links.cases} data-open data-text class="press act mt-5">{t.next.open}</a>
+        <section aria-labelledby="log" class="overflow-hidden rounded-box border-2 border-ink bg-ink text-sheet">
+          <h2 id="log" class="border-b border-edge px-5 py-2.5 font-mono text-[17px] leading-[1.5]">{t.log.heading}</h2>
+          <ol data-log data-reveal="log" class="px-5 py-3.5 font-mono text-[15.5px] leading-[1.9]"></ol>
+          <p aria-hidden="true" class="px-5 pb-4 font-mono text-[15.5px] leading-[1.9]">$ <span class="inline-block h-[1.1em] w-[0.6em] bg-yellow align-text-bottom"></span></p>
+          <template data-log-line>
+            <li class="log-line grid grid-cols-[minmax(6.5em,auto)_1.2em_minmax(0,1fr)] gap-x-2.5"><time data-fill="{when}" class="text-dim"></time><span aria-hidden="true" data-mark></span><span data-fill="{text}" class="wrap-anywhere"></span></li>
+          </template>
         </section>
-
-        <section data-show="done" hidden class={card}>
-          <h2 class={heading}>{t.done.heading}</h2>
-          <p class="mt-3 text-[22px] leading-[1.35] font-semibold text-balance">{t.done.body}</p>
-          {building && <p class="mt-1.5">{t.done.later.replace("{id}", building.id)}</p>}
-        </section>
-
-        <section aria-labelledby="notebook" class="notebook box relative flex-1 pr-[clamp(18px,2.6vw,32px)] pb-6 pl-[clamp(52px,6vw,78px)]">
+        </div>
+        <section aria-labelledby="notebook" class="notebook box relative pr-[clamp(18px,2.6vw,32px)] pb-6 pl-[clamp(52px,6vw,78px)]">
           <h2 id="notebook" class={`${heading} pt-6`}>{t.notebook.heading}</h2>
           <p class="mt-1.5 mb-4 text-muted">{t.notebook.body}</p>
           <ul data-notes></ul>
           <template data-note>
-            <li class="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-line py-4">
-              <span aria-hidden="true" data-text class="w-9 font-display text-[30px] leading-none font-semibold">{"{id}"}</span>
-              <div class="min-w-0 flex-[1_1_260px]"><p data-text class="text-[19px] leading-[1.45] font-semibold">{"{lesson}"}</p><p data-text class="text-[17px] leading-[1.45] text-muted">{"{title}{peeked}"}</p></div>
-              <a data-open href={links.cases} class="text-[17px] leading-[44px]">{t.notebook.read}</a>
+            <li class="flex items-start gap-5 border-t border-line py-4">
+              <span aria-hidden="true" data-fill="{id}" class="w-9 flex-none pt-1 font-display text-[30px] leading-none font-semibold"></span>
+              <div class="min-w-0 flex-1"><p class="text-[19px] leading-[1.45] font-semibold"><span class="written" data-fill="{lesson}"></span></p><p class="text-[17px] leading-[1.45] text-muted"><a data-open data-fill="{title}" href={links.cases}></a><span data-fill="{peeked}"></span></p></div>
             </li>
           </template>
           <template data-blank>
             <li class="flex items-center gap-5 border-t border-line py-4 text-muted">
-              <span aria-hidden="true" data-text class="w-9 font-display text-[30px] leading-none font-semibold">{"{id}"}</span>
+              <span aria-hidden="true" data-fill="{id}" class="w-9 flex-none font-display text-[30px] leading-none font-semibold"></span>
               <span aria-hidden="true" class="h-3.5 max-w-[260px] flex-1 border-b-2 border-dashed border-edge max-sm:hidden"></span>
-              <span data-text>{t.notebook.empty}</span>
+              <span data-fill={t.notebook.empty}></span>
             </li>
           </template>
         </section>
-      </div>
-
-      <div class="flex min-w-0 flex-col gap-7">
         <section aria-labelledby="wall" class="pegboard rounded-box border-2 border-ink px-5 pt-5 pb-6">
           <h2 id="wall" class="box grain inline-block px-4 py-1.5 text-[28px] leading-[1.2]">{t.wall.heading}</h2>
-          <ul class="mt-4 grid gap-5">
+          <ul class="mt-5 grid grid-cols-2 gap-x-[clamp(16px,2.4vw,32px)] gap-y-6 lg:grid-cols-4">
             {
-              badges.map(({ id, name, how, src }) => (
-                <li data-badge={id} data-yours={t.wall.yours} class="group flex flex-col items-center">
-                  <Image src={src} alt="" width={120} height={120} data-sway="1.4" class="swing opacity-40 grayscale group-data-[earned]:opacity-100 group-data-[earned]:grayscale-0" />
-                  <div class="box mt-1.5 px-4 pt-1.5 pb-2 text-center"><h3 class="font-display text-[22px] leading-[1.2] font-semibold">{name}</h3><p data-how class="text-[16px] leading-[1.35]">{how}</p></div>
+              badges.map(({ id, name, how, src }, i) => (
+                <li data-badge={id} data-reveal="hang" class={`group flex flex-col items-center turn-${i + 1}`}>
+                  <Image src={src} alt="" width={116} height={116} data-sway={String(1 + (i % 3) * 0.3)} class="swing opacity-40 grayscale group-data-[earned]:opacity-100 group-data-[earned]:grayscale-0" />
+                  <div class="box mt-1.5 flex w-full flex-1 flex-col px-2 pt-1.5 pb-2.5 text-center">
+                    <h3 class="font-display text-[21px] leading-[1.2] font-semibold">{name}</h3>
+                    <p class="text-[16px] leading-[1.3]">{how}</p>
+                    <div class="mt-auto pt-2">
+                      <svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" class="block h-2.5 w-full rounded-box border border-ink bg-mist"><rect class="bar" width="100" height="10" fill="#F0B92D" /></svg>
+                      <p data-count class="mt-1 text-[16px] leading-[1.3] font-semibold"></p>
+                    </div>
+                  </div>
                 </li>
               ))
             }
           </ul>
         </section>
-
-        <section data-show="first going" hidden class={`${card} flex-1`}>
-          <h2 class="text-[28px] leading-[1.12]">{t.stuck.heading}</h2>
-          <p class="mt-2.5 text-[17px] leading-[1.55]">{t.stuck.body}</p>
-          <ol class="mt-3.5 text-[17px] leading-[1.45]">{t.stuck.hints.map(([name, what]) => <li class="grid grid-cols-[74px_minmax(0,1fr)] border-t border-line py-2"><b class="font-semibold">{name}</b><span>{what}</span></li>)}</ol>
-        </section>
-
-        {
-          building && (
-            <section data-show="next done" hidden class={`${card} flex-1`}>
-              <h2 class="text-[28px] leading-[1.12]">{t.building.heading}</h2>
-              <div class="mt-3 grid grid-cols-[78px_minmax(0,1fr)] items-center gap-4"><div class="opacity-55"><CaseIcon n={Number(building.id)} /></div><p class="leading-[1.4]"><b class="font-semibold">{building.id} {building.title}</b><br /><span class="text-[16px] inline-block text-muted first-letter:uppercase">{building.topics.join(", ")}</span></p></div>
-            </section>
-          )
-        }
-      </div>
     </div>
   </div>
 </Base>
@@ -166,6 +160,7 @@ const card = "box grain p-[clamp(20px,2.6vw,32px)]";
   [data-sky="night"] .hero {
     --dots: #1d2e3b;
     --frame: #7f98a5;
+    --outline: drop-shadow(1.5px 0 #9db0ae) drop-shadow(-1.5px 0 #9db0ae) drop-shadow(0 -1.5px #9db0ae);
     --rim: drop-shadow(2px 0 #dce5e1) drop-shadow(-2px 0 #dce5e1) drop-shadow(0 -2px #dce5e1);
     background: linear-gradient(#0f1a22 0 20%, #16232f 20% 44%, #1b2c3a 44% 66%, #22384a 66%);
   }
@@ -185,6 +180,43 @@ const card = "box grain p-[clamp(20px,2.6vw,32px)]";
       radial-gradient(circle at 34% 38%, #d3d9cf 0 11%, transparent 11.5%),
       radial-gradient(circle at 64% 62%, #d3d9cf 0 15%, transparent 15.5%),
       #f3efd6;
+  }
+  /* Room for the tallest work order, so the page below stays put when you pick another case. */
+  @media (width >= 1024px) {
+    [data-dashboard]:not([data-state="trouble"]) .order-room {
+      min-height: 384px;
+    }
+  }
+  .cable {
+    transform-origin: 0 0;
+  }
+  .load {
+    transform-origin: 0 0;
+  }
+  [data-sky="night"] .cable {
+    background: var(--frame);
+  }
+  .bar {
+    transform: scaleX(var(--done, 0));
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) 0.5s;
+  }
+  /* Lines arrive one by one, like a terminal printing. */
+  :global(.motion) :global([data-reveal="log"]:not(.seen)) {
+    opacity: 1;
+  }
+  :global(.motion) :global(.seen) > .log-line {
+    animation: type 0.01s calc(var(--order, 0) * 160ms) backwards;
+  }
+  /* The lesson writes itself in from the left. */
+  :global(.motion) .written {
+    animation: write 1.1s linear 0.5s backwards;
+  }
+  @keyframes type {
+    from { opacity: 0; }
+  }
+  @keyframes write {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
   }
   .swing {
     transform-origin: 50% -14px;

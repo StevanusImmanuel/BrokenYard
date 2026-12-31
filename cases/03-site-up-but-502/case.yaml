@@ -1,0 +1,8 @@
+id: "03"
+slug: site-up-but-502
+title: The site is up, but it says 502
+level: beginner
+topics: [reverse proxy]
+hints: 3
+salt: corner-shop-03
+published: false

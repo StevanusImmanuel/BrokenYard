@@ -1,25 +1,58 @@
 // Decides what the dashboard shows. No page in here, so it can be tested on its own.
 import type { CaseFile, Me, Progress } from "contract";
 
-export type BenchCase = Pick<CaseFile, "id" | "slug" | "title" | "topics" | "hints" | "published">;
+export type BenchCase = Pick<CaseFile, "id" | "slug" | "title" | "level" | "topics" | "hints" | "published"> & { story: string };
 
-export type Bench =
-  | { state: "first" | "next"; item: BenchCase }
-  | { state: "going"; item: BenchCase; progress: Progress }
-  | { state: "done"; item: undefined };
+export type Standing = "soon" | "new" | "in_progress" | "solved" | "gave_up";
 
-export function whatsOnTheBench(cases: BenchCase[], progress: Me["progress"]): Bench {
-  const open = cases.filter((one) => one.published);
-  const going = progress
-    .filter((p) => p.status === "in_progress")
-    .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-  for (const p of going) {
-    const item = open.find((one) => one.id === p.caseId);
-    if (item) return { state: "going", item, progress: p };
-  }
-  const item = open.find((one) => !progress.some((p) => p.caseId === one.id));
-  if (!item) return { state: "done", item: undefined };
-  return { state: progress.length ? "next" : "first", item };
+export function standing(item: BenchCase, progress: Progress[]): Standing {
+  return progress.find((p) => p.caseId === item.id)?.status ?? (item.published ? "new" : "soon");
+}
+
+export type Mood = "first" | "going" | "next" | "done";
+
+/** The case to put on the bench when you arrive, and what to say about it. */
+export function whatsOnTheBench(cases: BenchCase[], progress: Progress[]): { mood: Mood; item: BenchCase | undefined } {
+  const find = (id: string | undefined) => cases.find((one) => one.id === id && one.published);
+  const newest = (list: Progress[], when: (p: Progress) => string) => list.toSorted((a, b) => when(b).localeCompare(when(a)));
+
+  const going = find(newest(progress.filter((p) => p.status === "in_progress"), (p) => p.startedAt)[0]?.caseId);
+  if (going) return { mood: "going", item: going };
+  const fresh = cases.find((one) => standing(one, progress) === "new");
+  if (fresh) return { mood: progress.length ? "next" : "first", item: fresh };
+  return { mood: "done", item: find(newest(progress, (p) => p.finishedAt ?? p.startedAt)[0]?.caseId) };
+}
+
+export interface LogLine {
+  at: string;
+  what: "started" | "solved" | "gave_up" | "earned";
+  /** A case number, or a badge ID for "earned". */
+  id: string;
+}
+
+/** Everything that happened, newest first. */
+export function yardLog({ progress, badges }: Pick<Me, "progress" | "badges">): LogLine[] {
+  const lines: LogLine[] = progress.flatMap((p) => [
+    { at: p.startedAt, what: "started" as const, id: p.caseId },
+    ...(p.finishedAt && p.status !== "in_progress" ? [{ at: p.finishedAt, what: p.status, id: p.caseId }] : []),
+  ]);
+  for (const badge of badges) lines.push({ at: badge.earnedAt, what: "earned", id: badge.id });
+  // Things at the same moment keep their order: a badge comes after the fix that earned it.
+  return lines
+    .map((line, i) => ({ line, i }))
+    .sort((a, b) => b.line.at.localeCompare(a.line.at) || b.i - a.i)
+    .map(({ line }) => line);
+}
+
+/** How far along you are with each badge on the wall. */
+export function towardsBadges(progress: Progress[]) {
+  const solved = progress.filter((p) => p.status === "solved");
+  return {
+    "first-bolt": [Math.min(solved.length, 1), 1],
+    "hands-dirty": [Math.min(solved.length, 5), 5],
+    "basics-done": [solved.filter((p) => p.caseId <= "07").length, 7],
+    "no-peeking": [Math.min(solved.filter((p) => p.hintsOpened === 0).length, 5), 5],
+  } as const;
 }
 
 /** Midnight to 5 is late, not morning. */

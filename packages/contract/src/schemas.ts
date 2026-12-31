@@ -26,6 +26,8 @@ export const progress = z.object({
   hintsOpened: z.int().min(0),
   sessionCode,
   startedAt: z.iso.datetime(),
+  /** When it was solved or given up. Null while it's in progress. */
+  finishedAt: z.iso.datetime().nullable(),
   /** What the case teaches, in one line. Null until it's solved or given up, because it's the answer. */
   lesson: z.string().nullable(),
 });

@@ -1,0 +1,108 @@
+---
+import en from "../i18n/en.json";
+import { links } from "../lib/links";
+
+const t = en.dashboard.order;
+---
+
+{/* Every part a work order can have. The script shows the ones that fit the case. */}
+<div data-order hidden class="feed">
+  <article aria-live="polite" class="paper relative px-[clamp(18px,2vw,26px)] pt-4 pb-7">
+    <p data-stamp="solved" aria-hidden="true" class="stamp good">{t.stamp.solved}</p>
+    <p data-stamp="soon" aria-hidden="true" class="stamp">{t.stamp.soon}</p>
+    <p data-fill={t.heading} class="border-b-2 border-dashed border-edge pb-2 font-mono text-[15.5px] text-muted"></p>
+    <h2 data-fill="{title}" class="mt-3 text-[30px] leading-[1.08] text-balance"></h2>
+    <dl class="mt-2.5 flex flex-wrap gap-x-7 gap-y-1 text-[16px] leading-[1.4]">
+      <div><dt class="text-muted">{t.topic}</dt><dd data-fill="{topic}" class="font-semibold first-letter:uppercase"></dd></div>
+      <div data-when="new soon"><dt class="text-muted">{t.level}</dt><dd data-fill="{level}" class="font-semibold first-letter:uppercase"></dd></div>
+      <div data-when="in_progress"><dt class="text-muted">{t.started}</dt><dd data-fill="{started}" class="font-semibold first-letter:uppercase"></dd></div>
+      <div data-when="solved gave_up"><dt class="text-muted">{t.finished}</dt><dd data-fill="{finished}" class="font-semibold first-letter:uppercase"></dd></div>
+      <div data-when="in_progress solved gave_up">
+        <dt class="text-muted">{t.hints}</dt>
+        <dd class="flex items-center gap-1.5">
+          <span aria-hidden="true" data-envelopes class="flex gap-1.5"></span>
+          <span data-fill={t.hintsOpen} class="font-semibold"></span>
+        </dd>
+      </div>
+    </dl>
+    <blockquote data-when="new" data-fill="{story}" class="mt-3 text-[17px] leading-[1.5]"></blockquote>
+    <p data-when="soon" class="mt-3 text-[17px] leading-[1.5]">{t.soon}</p>
+    <div data-when="in_progress" class="mt-3">
+      <p class="text-[17px]">{t.again}</p>
+      <div class="mt-1.5 flex items-stretch rounded-box bg-ink text-sheet">
+        <code data-command class="min-w-0 flex-1 px-4 py-[9px] font-mono text-[15.5px] leading-[26px] wrap-anywhere"><span class="whitespace-nowrap">./yard start</span> <span class="whitespace-nowrap">--session <span data-fill="{session}"></span></span></code>
+        <button type="button" data-copy data-copied={t.copied} aria-label={t.copyLabel} class="min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]">{t.copy}</button>
+      </div>
+    </div>
+    <div data-when="solved gave_up" class="mt-3"><p class="text-[16px] text-muted">{t.lesson}</p><p class="text-[19px] leading-[1.45] font-semibold"><span class="marker" data-fill="{lesson}"></span></p></div>
+    <p data-when="gave_up" class="mt-2 text-[17px]">{t.peeked}</p>
+    <a data-when="new in_progress solved gave_up" data-fill="{action}" data-open href={links.cases} class="press mt-4"></a>
+  </article>
+  <template data-envelope>
+    <svg viewBox="0 0 30 24" width="26" height="21" class="overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2" stroke-linejoin="round">
+      <path class="flap" d="M2 8L15-3 28 8z" /><path class="note" d="M7 2h16v12H7z" fill="#FFCF52" /><path d="M2 8h26v14H2z" /><path d="M2 8l13 9L28 8" fill="none" />
+    </svg>
+  </template>
+</div>
+
+<style>
+  .paper {
+    background: url("../assets/grain.png"), var(--color-sheet);
+    border: 2px solid var(--color-ink);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    color: var(--color-ink);
+  }
+  /* Torn off along the bottom. */
+  .paper::after {
+    content: "";
+    position: absolute;
+    inset: auto -2px -11px;
+    height: 12px;
+    background:
+      linear-gradient(135deg, var(--color-sheet) 50%, transparent 50%) 0 0 / 14px 12px repeat-x,
+      linear-gradient(-135deg, var(--color-sheet) 50%, transparent 50%) 0 0 / 14px 12px repeat-x;
+    filter: drop-shadow(0 2px var(--color-ink));
+  }
+  .stamp {
+    position: absolute;
+    top: 44px;
+    right: 18px;
+    padding: 2px 14px;
+    border: 4px solid #8a2f15;
+    border-radius: 3px;
+    color: #8a2f15;
+    background: rgb(246 248 246 / 0.86);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+    rotate: 7deg;
+  }
+  .stamp.good {
+    border-color: #1f5b43;
+    color: #1f5b43;
+  }
+  [data-standing] h2 {
+    max-width: calc(100% - 20px);
+  }
+  :is([data-standing="solved"], [data-standing="soon"]) h2 {
+    padding-right: 118px;
+  }
+  :global(svg.shut) :global(:is(.flap, .note)) {
+    display: none;
+  }
+  :global(.motion) .printing .paper {
+    animation: print 0.75s steps(9, end);
+  }
+  :global(.motion) .printing .stamp {
+    animation: stamp 0.28s cubic-bezier(0.5, 0, 0.9, 0.6) 0.95s backwards;
+  }
+  @keyframes print {
+    from { clip-path: inset(100% -8px 0 -8px); transform: translateY(-100%); }
+    to { clip-path: inset(0 -8px -14px -8px); transform: none; }
+  }
+  @keyframes stamp {
+    from { opacity: 0; scale: 2.4; }
+  }
+</style>

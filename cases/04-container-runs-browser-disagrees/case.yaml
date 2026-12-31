@@ -1,0 +1,8 @@
+id: "04"
+slug: container-runs-browser-disagrees
+title: The container runs, the browser disagrees
+level: beginner
+topics: [bind address]
+hints: 3
+salt: corner-shop-04
+published: false

@@ -1,0 +1,96 @@
+---
+import en from "../i18n/en.json";
+import type { BenchCase } from "../lib/bench";
+import CaseIcon from "./CaseIcon.astro";
+
+interface Props {
+  cases: BenchCase[];
+}
+const { cases } = Astro.props;
+---
+
+<div data-rail inert class="overhead relative overflow-x-auto overflow-y-hidden" role="group" aria-label={en.dashboard.rail.label}>
+  <ul class="track relative mx-auto flex w-max min-w-full max-w-[1320px] justify-between px-[clamp(12px,2.4vw,32px)]">
+    {
+      cases.map((one, i) => (
+        <li class={`turn-${i + 1}`}>
+          <button type="button" data-pick={one.id} aria-pressed="false" class="pick block w-[clamp(104px,11vw,148px)] rounded-box pb-2.5 text-center">
+            <svg aria-hidden="true" viewBox="0 0 60 62" class="mx-auto block w-[60px] overflow-visible" fill="none" stroke="#1E2B2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M12 12h36v12H12z" fill="#C7D1CD" /><circle cx="21" cy="12" r="5" fill="#F6F8F6" /><circle cx="39" cy="12" r="5" fill="#F6F8F6" />
+              <path class="light" d="M24 24h12v4c6 6 3 13-6 13s-12-7-6-13z" />
+            </svg>
+            <span class="hung mx-auto -mt-[22px] block w-[74%]">
+              <svg aria-hidden="true" viewBox="0 0 90 30" class="block w-full" fill="none" stroke="var(--frame, #1E2B2E)" stroke-width="2.4" stroke-linecap="round"><path d="M45 0L14 29M45 0l31 29" /></svg>
+              <span data-icon class="icon -mt-px block"><CaseIcon n={Number(one.id)} /></span>
+            </span>
+            <span class="tag mt-1.5 inline-block rounded-box border-2 border-ink bg-sheet px-2 text-[16px] leading-[26px] whitespace-nowrap text-ink"><span class="sr-only">{en.dashboard.rail.case} </span><b class="font-display text-[20px] font-semibold">{one.id}</b><span class="sr-only">, {one.title},</span> <span data-status></span></span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .overhead {
+    scrollbar-width: none;
+  }
+  /* The steel beam everything rolls along. */
+  .track::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 12px;
+    border-bottom: 2px solid var(--color-ink);
+    background: repeating-linear-gradient(90deg, #a03a1c 0 2px, transparent 2px 64px), #e8704f;
+  }
+  .pick {
+    position: relative;
+  }
+  .light {
+    fill: #7f8e8e;
+  }
+  [data-standing="solved"] .light {
+    fill: var(--color-yellow-bright);
+    filter: drop-shadow(0 0 5px #ffcf52);
+  }
+  .hung {
+    transform-origin: 50% 0;
+    transition: rotate 0.5s cubic-bezier(0.3, 2.2, 0.5, 1);
+  }
+  .pick:hover .hung {
+    rotate: -5deg;
+  }
+  .pick:hover .tag {
+    background: var(--color-mist);
+  }
+  .pick[aria-pressed="true"] .tag {
+    background: var(--color-yellow);
+  }
+  /* --outline is a thin light edge at night, so dark drawings don't sink into a dark sky. */
+  .icon {
+    filter: grayscale(var(--dull, 0)) var(--outline, opacity(1));
+  }
+  [data-standing="soon"] {
+    --dull: 0.9;
+  }
+  /* Its hook is empty while the case is on the bench. */
+  .pick[aria-pressed="true"] .icon {
+    visibility: hidden;
+  }
+  :global(.motion) .hung {
+    animation: sway 1.9s cubic-bezier(0.3, 0, 0.6, 1) calc(var(--order, 0) * 70ms) backwards;
+  }
+  :global(.motion) .track {
+    animation: roll-in 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  @keyframes roll-in {
+    from { transform: translateX(38%); }
+  }
+  @keyframes sway {
+    0% { transform: rotate(-15deg); }
+    30% { transform: rotate(10deg); }
+    55% { transform: rotate(-6deg); }
+    78% { transform: rotate(3deg); }
+  }
+</style>

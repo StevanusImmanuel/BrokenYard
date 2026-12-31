@@ -1,0 +1,8 @@
+id: "07"
+slug: fixed-but-old-version-shows
+title: You fixed it, but the old version still shows
+level: beginner
+topics: [building images]
+hints: 3
+salt: corner-shop-07
+published: false
