@@ -19,6 +19,10 @@ test.each(["  k01-418b-ae6b\n", "K01 418B AE6B", "K01418BAE6B", "K01–418B–AE
   expect(normalizeCode(typed)).toBe("K01-418B-AE6B");
 });
 
-test.each(["", "hello", "K01-418B", "K01-418B-AE6B-0", "K01-418B-ZZZZ"])("%j isn't a code", (typed) => {
+test("a mistyped letter still has the shape of a code, so it can be called wrong", () => {
+  expect(normalizeCode("k01-wxyz-12o4")).toBe("K01-WXYZ-12O4");
+});
+
+test.each(["", "hello", "K01-418B", "K01-418B-AE6B-0", "X01-418B-AE6B"])("%j isn't a code", (typed) => {
   expect(normalizeCode(typed)).toBeNull();
 });

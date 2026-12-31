@@ -9,8 +9,11 @@ export async function completionCode(sessionCode: string, caseId: string, salt: 
   return `K${caseId}-${hex.slice(0, 4)}-${hex.slice(4)}`;
 }
 
-/** Forgives lowercase, spaces and missing or fancy dashes. Null if it can't be a code at all. */
+/**
+ * Forgives lowercase, spaces and missing or fancy dashes. Null if it isn't shaped like a code.
+ * Real codes only use 0-9 and A-F, but any letter passes here: a typo is a wrong code, not a wrong shape.
+ */
 export function normalizeCode(typed: string) {
-  const [, id, first, second] = /^K(\d{2})([\dA-F]{4})([\dA-F]{4})$/.exec(typed.toUpperCase().replace(/[^\dA-Z]/g, "")) ?? [];
+  const [, id, first, second] = /^K(\d{2})([\dA-Z]{4})([\dA-Z]{4})$/.exec(typed.toUpperCase().replace(/[^\dA-Z]/g, "")) ?? [];
   return id ? `K${id}-${first}-${second}` : null;
 }
