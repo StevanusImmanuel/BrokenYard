@@ -121,3 +121,32 @@ test("says it needs JavaScript when there isn't any", async ({ browser }) => {
   await expect(page.locator("noscript p", { hasText: "Signing in needs JavaScript." })).toBeVisible();
   await context.close();
 });
+
+test("the torch lights the ground, and never covers the moon or the card", async ({ page }) => {
+  await page.goto("/sign-in");
+  // What's stacked at a spot, front to back. Decorations ignore the pointer, so switch that off to see them.
+  await page.addStyleTag({ content: ".gatehouse * { pointer-events: auto !important; }" }).catch(() => {});
+  const stack = (x: number, y: number) =>
+    page.evaluate(
+      ([left, top]) =>
+        document.elementsFromPoint(left!, top!).flatMap((el) => {
+          const layer = el.closest("[data-layer]")?.getAttribute("data-layer");
+          return layer ? [layer] : [];
+        }),
+      [x, y],
+    );
+  const middle = async (selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+
+  const moon = await stack(...(await middle("[data-layer=moon]")));
+  expect(moon.indexOf("moon")).toBeLessThan(moon.indexOf("torch"));
+
+  const ground = await stack(20, page.viewportSize()!.height - 20);
+  expect(ground).toContain("torch");
+  expect(ground.indexOf("torch")).toBeLessThan(ground.indexOf("ground"));
+
+  const card = await stack(...(await middle("[data-layer=card]")));
+  expect(card[0]).toBe("card");
+});
