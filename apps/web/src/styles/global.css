@@ -228,3 +228,11 @@
 .press.plain:hover {
   background: var(--color-mist);
 }
+
+/* The way back, at the top of a page. */
+.press.back {
+  height: 46px;
+  padding-inline: 16px 20px;
+  font-size: 17px;
+  line-height: 42px;
+}

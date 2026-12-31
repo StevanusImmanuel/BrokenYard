@@ -3,6 +3,8 @@ open:
   title: Open the shop
   before: It's at
   after: ". The products page is the broken one."
+# Which file to change, for someone who has never done this.
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
 # What a visitor runs into, before and after the fix.
 visit:
   broken: The front page loads, but the products page gets an error. The shop asked its database and nobody answered.

@@ -26,49 +26,78 @@ async function open(page: Page, account: Me, refuse: Partial<Record<string, Erro
   await expect(page.locator("[data-loading]")).toBeHidden();
   return asked;
 }
-const form = (page: Page) => ({ code: page.getByLabel("Code", { exact: true }), send: page.getByRole("button", { name: "Check code" }) });
+const step = (page: Page, n: number) => page.locator(`[data-step="${n}"]`);
+const openStep = (page: Page, n: number) => page.locator(`[data-open-step="${n}"]`).click();
+const form = (page: Page) => ({ code: page.getByLabel("Your code", { exact: true }), send: page.getByRole("button", { name: "Check code" }) });
 
 test("start, open a hint, fix it and get the badge, all with the keyboard", async ({ page }) => {
   const asked = await open(page, samples.first!);
-  await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Stuck?" })).toBeHidden();
+  await expect(step(page, 1)).toHaveAttribute("data-status", "now");
+  for (const n of [2, 3, 4]) await expect(step(page, n).locator("[data-open-step]")).toHaveAttribute("aria-disabled", "true");
   await page.getByRole("button", { name: "Start this case" }).press("Enter");
-  await expect(page.locator("[data-command]")).toHaveText("./yard start --session XY98ZW76");
-  await expect(page.locator("#work")).toBeFocused();
+  await expect(page.locator("#start-command")).toHaveText("./yard start --session XY98ZW76");
+  await expect(step(page, 2).locator("[data-open-step]")).toBeFocused();
+  await expect(page.getByText("This message just came in")).toBeHidden();
+  await page.getByRole("button", { name: "It's running" }).press("Enter");
+  await expect(step(page, 2)).toHaveAttribute("data-status", "done");
   await page.getByRole("button", { name: /^Hint 1/ }).press("Enter");
   await expect(page.getByText("Read the shop's logs.")).toBeVisible();
+  await page.getByRole("button", { name: "I think I fixed it" }).press("Enter");
   await form(page).code.focus();
   await page.keyboard.type("k01 418b ae6b");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "That's fixed. Here's what was going on." })).toBeFocused();
   await expect(page.getByText("First Bolt is yours")).toBeVisible();
   await expect(page.locator("[data-diff] .new")).toHaveText("+  DB_HOST: db");
-  await expect(page.locator("[data-seen]")).toHaveText("Every page loads, products included.");
   await expect(page.locator("[data-scene]")).toHaveAttribute("data-screen", "ok");
   await expect(form(page).code).toBeHidden();
+  await expect(page.locator("[data-debrief] [data-scene]")).toBeVisible();
   expect(asked).toEqual(["me", "cases/01/session", "cases/01/hints/1", "cases/01/submit", "cases/01/debrief"]);
 });
 
-test("a wrong code says so and stays in the box", async ({ page }) => {
+test("half a code, a wrong code and another case's code each get their own answer", async ({ page }) => {
   const asked = await open(page, samples.going!);
+  await openStep(page, 4);
   const { code, send } = form(page);
-  await code.fill("hello");
+  const says = page.locator("#code-says");
+  for (const typed of ["hello", "K01-418B", ""]) {
+    await code.fill(typed);
+    await send.click();
+    await expect(says).toContainText("That isn't a full code yet.");
+  }
+  await code.fill("K02-418B-AE6B");
   await send.click();
-  await expect(page.getByText("That doesn't look like a code. It should look like K01-XXXX-XXXX.")).toBeVisible();
+  await expect(says).toHaveText("That code is for case 02. The one for this case starts with K01.");
   expect(asked).toEqual(["me"]);
-  await code.fill("K01-0000-0000");
-  await send.click();
-  await expect(page.getByText("That code doesn't match this case.")).toBeVisible();
-  await expect(code).toHaveValue("K01-0000-0000");
+  // The right shape, so it's wrong and not incomplete. Letters past F never show up in real codes.
+  for (const typed of ["K01-0000-0000", "K01-WXYZ-1234", "k01 abcd efgh"]) {
+    await code.fill(typed);
+    await expect(says).toBeEmpty();
+    await send.click();
+    await expect(says).toContainText("That's not the right code.");
+  }
+  await expect(code).toHaveValue("K01-ABCD-EFGH");
   await expect(code).toBeFocused();
-  await code.press("End");
-  await code.press("Backspace");
-  await expect(page.getByText("That code doesn't match this case.")).toBeHidden();
+});
+
+test("steps open and close, and your place is kept for next time", async ({ page }) => {
+  await open(page, samples.first!);
+  await page.getByRole("button", { name: "Start this case" }).click();
+  await page.getByRole("button", { name: "It's running" }).click();
+  await openStep(page, 1);
+  await expect(page.getByText("This message just came in")).toBeVisible();
+  await openStep(page, 1);
+  await expect(page.getByText("This message just came in")).toBeHidden();
+  await page.unroute("/api/**");
+  await open(page, { ...samples.going!, progress: [{ ...samples.going!.progress[0]!, hintsOpened: 0 }] });
+  await expect(step(page, 3)).toHaveAttribute("data-status", "now");
+  await expect(page.getByRole("button", { name: "I think I fixed it" })).toBeVisible();
 });
 
 for (const [code, text] of [["TOO_MANY_ATTEMPTS", "Too many wrong codes. Try again in 10 minutes."], ["UNAVAILABLE", "Your code is still here, so try again in a minute."], ["SIGN_IN_REQUIRED", "Your session ended."]] as const) {
   test(`sending a code while the API says ${code} explains what to do`, async ({ page }) => {
     await open(page, samples.going!, { "cases/01/submit": code });
+    await openStep(page, 4);
     await form(page).code.fill(right);
     await form(page).send.click();
     await expect(page.getByText(text)).toBeVisible();
@@ -80,6 +109,7 @@ for (const [code, text] of [["TOO_MANY_ATTEMPTS", "Too many wrong codes. Try aga
 test("hints open in order", async ({ page }) => {
   await open(page, samples.first!);
   await page.getByRole("button", { name: "Start this case" }).click();
+  await page.getByRole("button", { name: "It's running" }).click();
   const third = page.getByRole("button", { name: /^Hint 3/ });
   await expect(third).toHaveAttribute("aria-disabled", "true");
   await third.click({ force: true });
@@ -90,12 +120,12 @@ test("hints open in order", async ({ page }) => {
 
 test("the answer takes a second yes, and the case can still be solved", async ({ page }) => {
   const asked = await open(page, samples.going!);
-  await page.getByRole("button", { name: "Show me the answer" }).click();
+  await page.getByRole("button", { name: "Still stuck? Show me the answer" }).click();
   await expect(page.getByRole("button", { name: "Keep trying" })).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Show me the answer" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Still stuck? Show me the answer" })).toBeFocused();
   expect(asked).toEqual(["me"]);
-  await page.getByRole("button", { name: "Show me the answer" }).click();
+  await page.getByRole("button", { name: "Still stuck? Show me the answer" }).click();
   await page.getByRole("button", { name: "Show the answer" }).click();
   await expect(page.getByRole("heading", { name: "Here's what was going on" })).toBeFocused();
   await form(page).code.fill(right);
@@ -119,6 +149,15 @@ test("coming back to a solved case shows it fixed, without the party", async ({ 
   await expect(page.locator("[data-what] code")).toHaveText("localhost");
 });
 
+test("no Docker yet leads to setup, and back to the same case", async ({ page }) => {
+  await open(page, samples.first!);
+  await page.getByRole("link", { name: "I don't have Docker yet" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Get your laptop ready" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to case 01" })).toHaveCount(2);
+  await page.getByRole("link", { name: "Back to case 01" }).first().click();
+  await expect(page).toHaveURL(address);
+});
+
 test("the explanation can be loaded again", async ({ page }) => {
   const refuse: Partial<Record<string, ErrorCode>> = { "cases/01/debrief": "UNAVAILABLE" };
   await open(page, samples.done!, refuse);
@@ -135,16 +174,19 @@ test("neither the answer nor the salt is in the page's source", async ({ request
 
 test("on a phone it sends you to your laptop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, samples.going!);
-  await expect(page.getByRole("heading", { name: "You'll need your laptop for this one" })).toBeVisible();
+  await open(page, samples.first!);
+  await page.getByRole("button", { name: "Start this case" }).click();
+  await expect(page.getByRole("heading", { name: "This part needs your laptop" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Download ZIP" })).toBeHidden();
 });
 
-for (const [name, width] of [["first", 1280], ["done", 1280], ["done", 360]] as const) {
+for (const [name, width] of [["first", 1280], ["going", 1280], ["going", 360], ["done", 1280], ["done", 360]] as const) {
   test(`the ${name} state has no accessibility problems and spills nothing at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, samples[name]!);
+    // Look inside every step, not only the open one.
+    await page.evaluate(() => document.querySelectorAll<HTMLElement>("[data-body]").forEach((body) => (body.hidden = false)));
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);

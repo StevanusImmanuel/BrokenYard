@@ -1,0 +1,123 @@
+---
+import en from "../i18n/en.json";
+
+/** One step of a case. Its heading opens and closes it. */
+interface Props {
+  n: number;
+  title: string;
+  short: string;
+}
+const { n, title, short } = Astro.props;
+const t = en.casePage.path;
+---
+
+<li data-step={n} data-status={n === 1 ? "now" : "later"} class="step relative">
+  <div class="number" aria-hidden="true"><span>{n}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l5 5 9-12" /></svg></div>
+  <section class="box grain min-w-0" aria-labelledby={`step-${n}`}>
+    <h2 id={`step-${n}`}>
+      <button type="button" data-open-step={n} aria-expanded="false" aria-controls={`step-${n}-body`} class="flex w-full items-center gap-4 rounded-box px-[clamp(18px,2.6vw,32px)] py-4 text-left">
+        <span class="min-w-0 flex-1"><span class="block text-[clamp(26px,3vw,32px)] leading-[1.1]"><span class="sr-only">{n}. </span>{title}</span><span class="mt-1 block font-sans text-[17px] leading-[1.4] font-normal text-muted">{short}</span></span>
+        <span class="flags flex-none font-sans text-[16px] leading-[1.4] font-semibold"><span class="is-now">{t.now}</span><span class="is-done">{t.done}</span><span class="is-later">{t.later}</span></span>
+        <svg aria-hidden="true" viewBox="0 0 20 14" class="chevron w-5 flex-none" fill="none" stroke="#1E2B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 9 8-9" /></svg>
+      </button>
+    </h2>
+    <div id={`step-${n}-body`} data-body hidden class="body border-t-2 border-ink px-[clamp(18px,2.6vw,32px)] pt-6 pb-8"><slot /></div>
+  </section>
+</li>
+
+<style>
+  .step {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    padding-bottom: 20px;
+    scroll-margin-top: 90px;
+  }
+  /* The cord that runs from step to step. */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    bottom: -20px;
+    left: 18px;
+    width: 6px;
+    background: var(--color-line);
+    border-inline: 1px solid var(--color-ink);
+  }
+  .step[data-status="done"]::before {
+    background: var(--color-yellow);
+  }
+  .number {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-top: 16px;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-sheet);
+    font: 600 26px/1 var(--font-display);
+  }
+  .number svg {
+    display: none;
+    width: 24px;
+  }
+  [data-status="now"] > .number {
+    background: var(--color-yellow);
+    box-shadow: 0 0 0 5px rgb(240 185 45 / 0.35);
+  }
+  [data-status="done"] > .number {
+    background: #1f5b43;
+    color: #fff;
+  }
+  [data-status="done"] > .number span {
+    display: none;
+  }
+  [data-status="done"] > .number svg {
+    display: block;
+  }
+  h2 button:hover {
+    background: var(--color-mist);
+  }
+  h2 button[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: none;
+  }
+  .flags span {
+    display: none;
+    padding: 1px 9px;
+    border: 2px solid var(--color-edge);
+    border-radius: 3px;
+  }
+  [data-status="now"] .is-now {
+    display: block;
+    border-color: var(--color-ink);
+    background: var(--color-yellow);
+  }
+  [data-status="done"] .is-done,
+  [aria-disabled="true"] .is-later {
+    display: block;
+  }
+  .chevron {
+    transition: rotate 0.2s;
+  }
+  [aria-expanded="true"] .chevron {
+    rotate: 180deg;
+  }
+  [aria-disabled="true"] .chevron {
+    display: none;
+  }
+  :global(.motion) .body {
+    animation: unroll 0.35s ease-out;
+  }
+  @keyframes unroll {
+    from { opacity: 0; transform: translateY(-14px); }
+  }
+  @media (width < 640px) {
+    .step { grid-template-columns: minmax(0, 1fr); }
+    .number { position: absolute; z-index: 1; top: -12px; left: -8px; margin: 0; width: 36px; height: 36px; font-size: 22px; }
+    .step::before { display: none; }
+    .flags { display: none; }
+    h2 button { padding-left: 34px; }
+  }
+</style>

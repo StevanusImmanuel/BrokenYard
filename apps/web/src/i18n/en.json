@@ -614,44 +614,23 @@
   "casePage": {
     "back": "Back to your bench",
     "loading": "Checking how far you got…",
-    "quoteFrom": "From the people who run the shop",
     "start": "Start this case",
     "starting": "Setting it up…",
     "startFailed": "We couldn't start it. Try again in a minute.",
-    "resume": "Pick up where you left off",
     "fixed": "Fixed",
     "scene": {
       "label": "What's running",
       "send": "Send a visitor",
       "sending": "On the way…"
     },
-    "before": {
-      "heading": "Before you start",
-      "docker": "Have Docker running on your laptop.",
-      "setup": "Not set up yet?",
-      "setupLink": "Here's how",
-      "port": "Close anything that uses port 8080.",
-      "time": "Nothing here is timed. You can stop and come back."
-    },
     "laptop": {
-      "heading": "You'll need your laptop for this one",
+      "heading": "This part needs your laptop",
       "body": "The case runs in Docker, so it won't work on a phone. Open this page on your laptop to get the files.",
       "copy": "Copy the link",
       "copied": "Copied"
     },
-    "steps": {
-      "heading": "Get it running",
-      "files": "Get the files",
-      "filesBody": "Unzip them, then open a terminal in that folder.",
-      "download": "Download ZIP",
-      "run": "Start it",
-      "copy": "Copy",
-      "copied": "Copied",
-      "copyStart": "Copy the start command"
-    },
     "hints": {
-      "heading": "Stuck?",
-      "body": "Open them one at a time. Nobody's counting, except the No Peeking badge.",
+      "body": "They open one at a time. Using them is fine, you just won't get the No Peeking badge for this case.",
       "name": "Hint {n}",
       "kinds": [
         "Where to look",
@@ -661,25 +640,24 @@
       "after": "Open hint {n} first"
     },
     "check": {
-      "heading": "Think you've got it?",
-      "body": "Run `./yard check` in the same folder. If everything passes, it gives you a code.",
-      "label": "Code",
+      "label": "Your code",
       "send": "Check code",
       "sending": "Checking…",
       "last": "Your code is on the last line",
       "passing": "{n} of {n} passing. Here's your code:"
     },
     "errors": {
-      "shape": "That doesn't look like a code. It should look like {example}.",
-      "CODE_MISMATCH": "That code doesn't match this case. Copy it again from ./yard check.",
+      "shape": "That isn't a full code yet. It starts with K{id}, then two groups of four, like {example}.",
+      "CODE_MISMATCH": "That's not the right code. Copy it again from the last line of ./yard check. Everyone gets a different one.",
       "TOO_MANY_ATTEMPTS": "Too many wrong codes. Try again in 10 minutes. The hints still work while you wait.",
       "other": "We couldn't check that. Your code is still here, so try again in a minute.",
       "ended": "Your session ended.",
       "endedBody": "Sign in again to keep going. The shop on your laptop isn't affected.",
-      "signIn": "Sign in again"
+      "signIn": "Sign in again",
+      "otherCase": "That code is for case {other}. The one for this case starts with K{id}."
     },
     "giveUp": {
-      "ask": "Show me the answer",
+      "ask": "Still stuck? Show me the answer",
       "body": "You'll see the whole fix. You can still solve the case afterwards, but it won't count towards the No Peeking badge.",
       "keep": "Keep trying",
       "reveal": "Show the answer",
@@ -700,29 +678,186 @@
     "badge": {
       "yours": "{name} is yours"
     },
-    "side": {
-      "checks": "Your fix has to pass",
-      "tools": "Tools for looking around",
-      "messy": "If things get messy",
-      "messyList": [
-        [
-          "./yard reset",
-          "Put the case back how it was"
-        ],
-        [
-          "./yard clean",
-          "Remove everything from this case"
-        ],
-        [
-          "./yard doctor",
-          "Check that Docker's ready"
-        ]
-      ],
-      "words": "Words you'll run into"
-    },
     "upNext": {
       "heading": "Next in the yard",
       "soon": "Being built"
+    },
+    "job": "Your job is to get it working again. You'll run it on your own laptop, find what's broken and fix it.",
+    "path": {
+      "label": "The four steps",
+      "now": "You're here",
+      "done": "Done",
+      "later": "After you start"
+    },
+    "one": {
+      "title": "See what's wrong",
+      "short": "Read the message and watch it break",
+      "letter": "This message just came in",
+      "watch": "Watch it break",
+      "watchBody": "This is what they're running. Send a visitor and see how far they get.",
+      "ready": "Ready to try it yourself?",
+      "checks": [
+        "Docker is running on your laptop.",
+        "Nothing else is using port 8080."
+      ],
+      "setup": "I don't have Docker yet",
+      "free": "Nothing is timed. You can stop and come back whenever you like."
+    },
+    "two": {
+      "title": "Get it running",
+      "short": "Download the broken shop and start it on your laptop",
+      "files": "Get the files",
+      "filesBody": "Unzip them, then open a terminal in that folder.",
+      "download": "Download ZIP",
+      "run": "Start it",
+      "runBody": "Paste this into the terminal.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyStart": "Copy the start command",
+      "next": "It's running",
+      "trouble": "It won't start"
+    },
+    "three": {
+      "title": "Find it and fix it",
+      "short": "Look around, change what's wrong, and try again",
+      "body": "These commands help you look around. Run them in the same folder.",
+      "words": "New words on this page",
+      "hints": "Stuck? Open a hint",
+      "next": "I think I fixed it"
+    },
+    "four": {
+      "title": "Prove it",
+      "short": "Run the check and paste your code",
+      "run": "Run the check",
+      "runBody": "Use the same terminal, in the same folder.",
+      "copyCheck": "Copy the check command",
+      "passes": "It looks for these things",
+      "paste": "Paste your code",
+      "pasteBody": "If everything passes, the last line is your code."
+    },
+    "messy": [
+      [
+        "./yard doctor",
+        "Check that Docker is ready"
+      ],
+      [
+        "./yard reset",
+        "Put the case back how it was"
+      ],
+      [
+        "./yard clean",
+        "Remove everything from this case"
+      ]
+    ]
+  },
+  "setup": {
+    "title": "Set up Docker for BrokenYard",
+    "description": "Get your laptop ready to run the cases. You only do this once.",
+    "heading": "Get your laptop ready",
+    "lead": "The cases run in Docker, on your own laptop. You only do this once.",
+    "backTo": "Back to case {id}",
+    "backHome": "Back to your bench",
+    "system": "What's on your laptop?",
+    "systems": {
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    },
+    "install": {
+      "windows": {
+        "title": "Install Docker Desktop",
+        "steps": [
+          [
+            "Download ",
+            "Docker Desktop for Windows",
+            "https://docs.docker.com/desktop/setup/install/windows-install/",
+            " and run the installer. If it offers WSL 2, leave that on."
+          ],
+          [
+            "Restart if it asks you to."
+          ],
+          [
+            "Open Docker Desktop, accept the terms, and leave it running."
+          ]
+        ],
+        "need": "It needs at least 8 GB of RAM."
+      },
+      "macos": {
+        "title": "Install Docker Desktop",
+        "steps": [
+          [
+            "Download ",
+            "Docker Desktop for Mac",
+            "https://docs.docker.com/desktop/setup/install/mac-install/",
+            ". Pick Apple silicon or Intel. About This Mac tells you which one you have."
+          ],
+          [
+            "Drag it into Applications and open it."
+          ],
+          [
+            "Accept the terms and leave it running."
+          ]
+        ],
+        "need": "It needs at least 4 GB of RAM and a fairly recent macOS."
+      },
+      "linux": {
+        "title": "Install Docker Engine",
+        "steps": [
+          [
+            "Find your distro in ",
+            "Docker's install guide",
+            "https://docs.docker.com/engine/install/",
+            " and follow it. Install the Compose plugin too."
+          ],
+          [
+            "If Docker isn't running, start it with `sudo systemctl start docker`."
+          ],
+          [
+            "To skip typing sudo, ",
+            "add yourself to the docker group",
+            "https://docs.docker.com/engine/install/linux-postinstall/",
+            ", then log out and back in. That group has the same power as root, so only do this on your own machine."
+          ]
+        ],
+        "need": ""
+      }
+    },
+    "terminal": {
+      "title": "Open a terminal",
+      "windows": "Use Git Bash or a WSL terminal. The cases come with a Bash script, and PowerShell can't run it. Git Bash comes with [Git for Windows](https://gitforwindows.org/).",
+      "macos": "Open the Terminal app. It came with your Mac.",
+      "linux": "Any terminal works."
+    },
+    "test": {
+      "title": "Check that it works",
+      "body": "Paste this into your terminal. It downloads a tiny test container and runs it.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy the test command",
+      "see": "If you see this, you're ready:",
+      "output": "Hello from Docker!"
+    },
+    "ready": "That's it. You're ready.",
+    "trouble": {
+      "title": "If it didn't work",
+      "list": [
+        [
+          "\"docker: command not found\"",
+          "Docker isn't installed yet, or your terminal was already open when you installed it. Close the terminal and open a new one."
+        ],
+        [
+          "\"Cannot connect to the Docker daemon\"",
+          "Docker is installed but not running. Open Docker Desktop and wait until it says it's running. On Linux, run `sudo systemctl start docker`."
+        ],
+        [
+          "\"permission denied\" on Linux",
+          "Your user isn't in the docker group. Put `sudo` in front, or add yourself to the group in step 1."
+        ]
+      ]
+    },
+    "script": {
+      "title": "What the cases do on your laptop",
+      "body": "Each case comes with a script called `yard`. It's plain text, so you can read it before you run it. It only touches containers whose names start with `brokenyard`."
     }
   }
 }

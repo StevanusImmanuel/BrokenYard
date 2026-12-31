@@ -1,10 +1,13 @@
 ---
 import { Image } from "astro:assets";
 import bolt from "../../../assets/badges/bolt.svg";
+import BackLink from "../../../components/BackLink.astro";
 import CaseIcon from "../../../components/CaseIcon.astro";
 import Chip from "../../../components/Chip.astro";
+import CopyLine from "../../../components/CopyLine.astro";
 import NumberTag from "../../../components/NumberTag.astro";
 import Rich from "../../../components/Rich.astro";
+import Step from "../../../components/Step.astro";
 import SystemScene from "../../../components/SystemScene.astro";
 import Yard from "../../../components/Yard.astro";
 import en from "../../../i18n/en.json";
@@ -20,11 +23,10 @@ const guide = item.guide!;
 const t = en.casePage;
 const upNext = cases.filter((one) => one.id > item.id).slice(0, 2);
 const badgeArt = { "first-bolt": bolt };
-const example = `K${item.id}-XXXX-XXXX`;
-const heading = "text-[30px] leading-[1.12] text-balance";
+// Made up, so it can't be anyone's real code.
+const example = `K${item.id}-4C7E-90AB`;
+const sub = "text-[21px] leading-[1.35] font-semibold";
 const card = "box grain p-[clamp(20px,2.6vw,32px)]";
-const shell = "flex items-stretch rounded-box bg-ink text-sheet";
-const copyButton = "min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]";
 const dev = import.meta.env.DEV;
 ---
 
@@ -33,114 +35,140 @@ const dev = import.meta.env.DEV;
     <section class="hero relative overflow-hidden border-b-2 border-ink" aria-labelledby="title">
       <div aria-hidden="true">
         <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[#a9ccdf]"></div>
-        <div class="sun-low absolute right-[24%] bottom-[190px] size-[clamp(130px,17vw,250px)] rounded-full"></div>
-        <div class="floor absolute inset-x-0"><Yard time="dusk" speeds={[0, 0]} /></div>
-        <div class="morning absolute inset-0">
-          <div class="sun absolute right-[3%] bottom-[330px] size-[clamp(90px,11vw,160px)] rounded-full max-lg:hidden"></div>
-          <div class="floor absolute inset-x-0"><Yard time="day" speeds={[0, 0]} /></div>
-        </div>
-        <div class="dirt ground absolute inset-x-0 bottom-0 border-t-2 border-ink bg-ground"></div>
+        <div class="absolute inset-x-0 -bottom-[70px]"><Yard time="dusk" speeds={[0, 0]} /></div>
       </div>
-
-      <div class="relative mx-auto max-w-[1320px] px-[clamp(20px,3.2vw,40px)] pt-[clamp(14px,2vw,24px)]">
-        <a href={links.dashboard} class="text-[17px] leading-[44px]">{t.back}</a>
-        <div class="grid gap-x-[clamp(28px,5vw,80px)] gap-y-6 relative z-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
-          <div>
-            <div class="flex flex-wrap items-center gap-3"><NumberTag n={item.id} act /><Chip><span class="capitalize">{item.level}</span></Chip><Chip><span class="inline-block first-letter:uppercase">{item.topics.join(", ")}</span></Chip></div>
-            <div class="relative w-fit">
-              <h1 id="title" class="mt-3.5 text-[clamp(42px,5.4vw,76px)] leading-[0.98] tracking-[-0.01em] text-balance">{item.title}</h1>
-              <p data-show="solved" hidden class="stamp">{t.fixed}</p>
-            </div>
-            <p data-loading class="mt-5 text-[18px]">{t.loading}</p>
-            <noscript><p class="mt-4">{en.dashboard.noScript}</p></noscript>
-            <div data-show="new" hidden class="mt-5"><button type="button" data-start data-going={t.starting} class="press act">{t.start}</button></div>
-            <div data-show="in_progress gave_up" hidden class="mt-5"><button type="button" data-resume class="press act">{t.resume}</button></div>
-            <p role="status" data-start-failed data-text={t.startFailed} class="mt-3 font-semibold empty:hidden"></p>
-          </div>
-          <figure class="letter relative px-6 pt-6 pb-5" data-sway="0.35">
-            <blockquote class="text-[19px] leading-[1.55]">{item.story}</blockquote>
-            <figcaption class="mt-2.5 text-[16px] text-muted">{t.quoteFrom}</figcaption>
-          </figure>
-        </div>
-        <div class="stage relative mt-[clamp(8px,2vw,24px)]">
-          <SystemScene parts={guide.parts}>
-            {
-              Object.entries(badgeArt).map(([id, src]) => (
-                <div data-prize={id} hidden class="prize pointer-events-none absolute">
-                  <div class="prize-in">
-                    <div class="rope"></div>
-                    <Image src={src} alt="" width={150} height={150} class="mx-auto block h-auto w-full" />
-                    <p class="box -mt-1 px-2 py-1 text-center font-display text-[clamp(16px,2vw,21px)] leading-[1.15] font-semibold">{t.badge.yours.replace("{name}", en.dashboard.wall.badges[id as "first-bolt"].name)}</p>
-                  </div>
-                </div>
-              ))
-            }
-          </SystemScene>
-        </div>
-      </div>
-      <div class="relative border-t-2 border-ink bg-paper">
-        <div class="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-3 px-[clamp(20px,3.2vw,40px)] py-4 sm:min-h-[96px]">
-          <button type="button" data-send data-going={t.scene.sending} class="press plain">{t.scene.send}</button>
-          <p role="status" data-seen data-broken={guide.visit.broken} data-ok={guide.visit.fixed} class="min-w-0 flex-[1_1_300px]"></p>
-        </div>
+      <div class="column relative pt-5 pb-[clamp(24px,3.4vw,40px)]">
+        <BackLink href={links.dashboard}>{t.back}</BackLink>
+        <div class="mt-5 flex flex-wrap items-center gap-3"><NumberTag n={item.id} act /><Chip><span class="capitalize">{item.level}</span></Chip><Chip><span class="inline-block first-letter:uppercase">{item.topics.join(", ")}</span></Chip></div>
+        <h1 id="title" class="mt-3 text-[clamp(42px,6vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance">{item.title}</h1>
+        <p class="job mt-4 max-w-[34em] text-[20px] leading-[1.5]"><span>{t.job}</span></p>
       </div>
     </section>
 
-    <div class="wrap grid gap-7 py-[clamp(28px,4vw,48px)] lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div class="flex min-w-0 flex-col gap-7">
-        <section data-debrief hidden class={card} aria-labelledby="debrief">
-          <h2 id="debrief" tabindex="-1" data-solved={t.debrief.solved} data-gave-up={t.debrief.gave_up} class="text-[clamp(32px,3.6vw,42px)] leading-[1.05] text-balance"></h2>
-          <div data-explained>
-            <p data-what class="mt-4 text-[19px]"></p>
-            <h3 class="mt-6 font-semibold">{t.debrief.change}</h3>
-            <pre data-diff tabindex="0" aria-label={t.debrief.change} class="mt-2 overflow-x-auto rounded-box bg-ink py-3 font-mono text-[16px] leading-[1.75] text-sheet"></pre>
-            <h3 class="mt-6 font-semibold">{t.debrief.next}</h3>
-            <p data-next class="mt-1"></p>
+    <div class="column py-[clamp(28px,4vw,44px)]">
+      <p data-loading role="status">{t.loading}</p>
+      <noscript><p class="mt-4">{en.dashboard.noScript}</p></noscript>
+
+      <section data-debrief hidden class={`${card} mb-8 scroll-mt-[90px]`} aria-labelledby="debrief">
+        <div data-solved-scene class="not-empty:mb-6"></div>
+        <h2 id="debrief" tabindex="-1" data-solved={t.debrief.solved} data-gave-up={t.debrief.gave_up} class="text-[clamp(32px,4vw,44px)] leading-[1.05] text-balance"></h2>
+        <div data-explained>
+          <p data-what class="mt-4 text-[19px]"></p>
+          <h3 class={`${sub} mt-6`}>{t.debrief.change}</h3>
+          <pre data-diff tabindex="0" aria-label={t.debrief.change} class="mt-2 overflow-x-auto rounded-box bg-ink py-3 font-mono text-[16px] leading-[1.75] text-sheet"></pre>
+          <h3 class={`${sub} mt-6`}>{t.debrief.next}</h3>
+          <p data-next class="mt-1"></p>
+        </div>
+        <div data-unexplained hidden class="mt-4"><p>{t.debrief.failed}</p><button type="button" data-explain class="press plain mt-3">{t.debrief.retry}</button></div>
+        <div data-show="solved" hidden>
+          <h3 class={`${sub} mt-6`}>{t.debrief.cleanUp}</h3>
+          <p class="mt-1"><Rich text={t.debrief.cleanUpBody} /></p>
+          <a href={links.dashboard} class="press act mt-6">{t.debrief.bench}</a>
+        </div>
+        <p data-show="gave_up" hidden class="mt-6 font-semibold"><span class="marker">{t.debrief.still}</span></p>
+      </section>
+
+      {
+        upNext.length > 0 && (
+          <section data-show="solved" hidden class={card} aria-labelledby="up-next">
+            <h2 id="up-next" class="text-[30px] leading-[1.12]">{t.upNext.heading}</h2>
+            <ul class="mt-3 grid gap-x-8 sm:grid-cols-2">
+              {upNext.map((one) => (
+                <li class="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-4 border-t border-line py-4">
+                  <div class:list={[!one.published && "grayscale-90"]}><CaseIcon n={Number(one.id)} /></div>
+                  <p class="leading-[1.4]">{one.published ? <a href={links.case(one.slug)} class="font-semibold">{one.id} {one.title}</a> : <><b class="font-semibold">{one.id} {one.title}</b><br /><span class="text-[16px] text-muted">{t.upNext.soon}</span></>}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <ol data-show="new in_progress gave_up" hidden aria-label={t.path.label}>
+        <Step n={1} title={t.one.title} short={t.one.short}>
+          <h3 class={sub}>{t.one.letter}</h3>
+          <blockquote class="letter mt-4 max-w-[620px] px-6 py-5 text-[20px] leading-[1.55]">{item.story}</blockquote>
+
+          <h3 class={`${sub} mt-9`}>{t.one.watch}</h3>
+          <p class="mt-1">{t.one.watchBody}</p>
+          <div data-first-scene class="mt-4">
+            <div data-panel class="panel relative overflow-hidden rounded-box border-2 border-ink">
+              <div aria-hidden="true">
+                <div class="sun-low absolute right-[26%] bottom-[120px] size-[clamp(110px,24cqw,220px)] rounded-full"></div>
+                <div class="floor absolute inset-x-0"><Yard time="dusk" speeds={[0, 0]} /></div>
+                <div class="morning absolute inset-0">
+                  <div class="sun absolute top-[10%] right-[5%] size-[clamp(70px,15cqw,130px)] rounded-full"></div>
+                  <div class="floor absolute inset-x-0"><Yard time="day" speeds={[0, 0]} /></div>
+                </div>
+                <div class="dirt ground absolute inset-x-0 bottom-0 border-t-2 border-ink bg-ground"></div>
+              </div>
+              <p data-show="solved" hidden class="stamp z-10">{t.fixed}</p>
+              <div class="stage relative px-2">
+                <SystemScene parts={guide.parts}>
+                  {
+                    Object.entries(badgeArt).map(([id, src]) => (
+                      <div data-prize={id} hidden class="prize pointer-events-none absolute">
+                        <div class="prize-in">
+                          <div class="rope"></div>
+                          <Image src={src} alt="" width={150} height={150} class="mx-auto block h-auto w-full" />
+                          <p class="box -mt-1 px-2 py-1 text-center font-display text-[clamp(17px,2vw,21px)] leading-[1.15] font-semibold">{t.badge.yours.replace("{name}", en.dashboard.wall.badges[id as "first-bolt"].name)}</p>
+                        </div>
+                      </div>
+                    ))
+                  }
+                </SystemScene>
+              </div>
+            </div>
+            <div class="mt-4 mb-2 flex flex-wrap items-center gap-x-5 gap-y-3 sm:min-h-[82px]">
+              <button type="button" data-send data-going={t.scene.sending} class="press plain">{t.scene.send}</button>
+              <p role="status" data-seen data-broken={guide.visit.broken} data-ok={guide.visit.fixed} class="min-w-0 flex-[1_1_300px]"></p>
+            </div>
           </div>
-          <div data-unexplained hidden class="mt-4"><p>{t.debrief.failed}</p><button type="button" data-explain class="press plain mt-3">{t.debrief.retry}</button></div>
-          <div data-show="solved" hidden>
-            <h3 class="mt-6 font-semibold">{t.debrief.cleanUp}</h3>
-            <p class="mt-1"><Rich text={t.debrief.cleanUpBody} /></p>
-            <a href={links.dashboard} class="press act mt-6">{t.debrief.bench}</a>
+
+          <div data-show="new" hidden class="mt-6 border-t border-edge pt-6">
+            <h3 class={sub}>{t.one.ready}</h3>
+            <ul class="ticks mt-3">{t.one.checks.map((line) => <li>{line}</li>)}</ul>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button type="button" data-start data-going={t.starting} class="press act">{t.start}</button>
+              <a href={links.setupFrom(item.slug)} class="press plain">{t.one.setup}</a>
+            </div>
+            <p role="status" data-start-failed data-text={t.startFailed} class="mt-3 font-semibold empty:hidden"></p>
+            <p class="mt-4 text-[17px] text-muted">{t.one.free}</p>
           </div>
-          <p data-show="gave_up" hidden class="mt-6 font-semibold"><span class="marker">{t.debrief.still}</span></p>
-        </section>
+        </Step>
 
-        <section data-show="new" hidden class={card}>
-          <h2 class={heading}>{t.before.heading}</h2>
-          <ul class="ticks mt-3">
-            <li>{t.before.docker} {t.before.setup} <a href={links.setup}>{t.before.setupLink}</a>.</li>
-            <li>{t.before.port}</li>
-            <li>{t.before.time}</li>
-          </ul>
-        </section>
-
-        <section data-show="in_progress gave_up" hidden class={`${card} sm:hidden`}>
-          <h2 class={heading}>{t.laptop.heading}</h2>
-          <p class="mt-3">{t.laptop.body}</p>
-          <button type="button" data-copy="address" data-copied={t.laptop.copied} class="press act mt-5">{t.laptop.copy}</button>
-        </section>
-
-        <section id="work" data-show="in_progress gave_up" hidden tabindex="-1" class="box grain overflow-hidden max-sm:hidden" aria-labelledby="steps">
-          <div aria-hidden="true" class="hazard h-4 border-b-2 border-ink"></div>
-          <div class="px-[clamp(20px,2.6vw,32px)] pt-6 pb-2">
-            <h2 id="steps" class={heading}>{t.steps.heading}</h2>
-            <ol class="steps mt-1">
-              <li><span aria-hidden="true">1</span><div class="flex flex-wrap items-center justify-between gap-x-7 gap-y-3"><div class="flex-[1_1_260px]"><h3>{t.steps.files}</h3><p>{t.steps.filesBody}</p></div><a data-zip download class="press act">{t.steps.download}</a></div></li>
-              <li><span aria-hidden="true">2</span><div><h3>{t.steps.run}</h3><div class={`${shell} mt-1`}><code data-command class="min-w-0 flex-1 px-4 py-[11px] font-mono text-[16px] leading-[26px] wrap-anywhere">./yard start --session <span data-session></span></code><button type="button" data-copy="[data-command]" data-copied={t.steps.copied} aria-label={t.steps.copyStart} class={copyButton}>{t.steps.copy}</button></div></div></li>
-              <li><span aria-hidden="true">3</span><div><h3>{guide.open.title}</h3><p>{guide.open.before} <a href="http://localhost:8080" target="_blank" rel="noreferrer">http://localhost:8080</a><Rich text={guide.open.after} /></p></div></li>
+        <Step n={2} title={t.two.title} short={t.two.short}>
+          <div class="sm:hidden">
+            <h3 class={sub}>{t.laptop.heading}</h3>
+            <p class="mt-2">{t.laptop.body}</p>
+            <button type="button" data-copy="address" data-copied={t.laptop.copied} class="press act mt-4">{t.laptop.copy}</button>
+          </div>
+          <div class="max-sm:hidden">
+            <ol class="parts">
+              <li><h3 class={sub}>{t.two.files}</h3><p>{t.two.filesBody}</p><a data-zip download class="press plain mt-3">{t.two.download}</a></li>
+              <li><h3 class={sub}>{t.two.run}</h3><p class="mb-2.5">{t.two.runBody}</p><CopyLine id="start-command" label={t.two.copyStart} copy={t.two.copy} copied={t.two.copied}><span class="whitespace-nowrap">./yard start</span> <span class="whitespace-nowrap">--session <span data-session></span></span></CopyLine></li>
+              <li><h3 class={sub}>{guide.open.title}</h3><p>{guide.open.before} <a href="http://localhost:8080" target="_blank" rel="noreferrer">http://localhost:8080</a><Rich text={guide.open.after} /></p></li>
             </ol>
           </div>
-        </section>
+          <div class="mt-7 flex flex-wrap gap-3"><button type="button" data-go="3" class="press act">{t.two.next}</button><a href={links.setupFrom(item.slug)} class="press plain max-sm:hidden">{t.two.trouble}</a></div>
+        </Step>
 
-        <section data-show="in_progress gave_up" hidden class={card} aria-labelledby="hints">
-          <h2 id="hints" class={heading}>{t.hints.heading}</h2>
-          <p class="mt-1.5 text-muted">{t.hints.body}</p>
-          <ol class="mt-4">
+        <Step n={3} title={t.three.title} short={t.three.short}>
+          <p><Rich text={guide.where} /></p>
+          <p class="mt-4 font-semibold">{t.three.body}</p>
+          <dl class="tools mt-2.5">{[...guide.tools, ...t.messy].map(([name, what]) => <div><dt>{what}</dt><dd><code>{name}</code></dd></div>)}</dl>
+          <details class="mt-5 border-y border-line">
+            <summary class="py-3 font-semibold">{t.three.words}</summary>
+            <dl class="pb-4">{guide.words.map(([name, what]) => <div class="py-1.5"><dt class="inline font-semibold">{name}.</dt> <dd class="inline">{what}</dd></div>)}</dl>
+          </details>
+
+          <h3 class={`${sub} mt-9`}>{t.three.hints}</h3>
+          <p class="mt-1 text-muted">{t.hints.body}</p>
+          <ol class="mt-3">
             {
               item.hintList.map((hint, i) => (
                 <li data-hint={i + 1} class="hint border-t border-line">
-                  <h3>
+                  <h4>
                     <button type="button" aria-expanded="false" aria-controls={`hint-${i + 1}`} class="flex w-full items-center gap-5 py-3.5 text-left">
                       <svg aria-hidden="true" viewBox="0 -22 60 66" class="w-[52px] flex-none overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="2.6" stroke-linejoin="round">
                         <path class="flap-up" d="M2 12L30-12 58 12z" fill="#DCE5E1" /><g class="note"><path d="M9-8h42v34H9z" fill="#FFCF52" /><path d="M16 0h28M16 8h20" fill="none" /></g>
@@ -148,37 +176,13 @@ const dev = import.meta.env.DEV;
                       </svg>
                       <span><span class="block text-[20px] leading-[1.3] font-semibold">{t.hints.name.replace("{n}", String(i + 1))}</span><span class="block text-[17px] leading-[1.4] text-muted">{t.hints.kinds[i]}</span><span data-wait class="block text-[16px] leading-[1.4] text-muted" hidden>{t.hints.after.replace("{n}", String(i))}</span></span>
                     </button>
-                  </h3>
+                  </h4>
                   <p id={`hint-${i + 1}`} hidden class="pb-5 pl-[72px] text-[19px] leading-[1.5]"><Rich text={hint} /></p>
                 </li>
               ))
             }
           </ol>
-        </section>
-
-        <section data-show="in_progress gave_up" hidden class={card} aria-labelledby="check">
-          <h2 id="check" class={heading}>{t.check.heading}</h2>
-          <div class="mt-3 grid gap-x-9 gap-y-6 md:grid-cols-2">
-            <div>
-              <p><Rich text={t.check.body} /></p>
-              <form data-form novalidate class="mt-4">
-                <label for="code" class="block font-semibold">{t.check.label}</label>
-                <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder={example} aria-describedby="code-says" class="mt-1 block h-[54px] w-full rounded-box border-2 border-ink bg-paper px-4 font-mono text-[20px] uppercase placeholder:text-muted" />
-                <p id="code-says" role="status" data-shape={t.errors.shape.replace("{example}", example)} class="mt-2 text-[17px] leading-[1.45] font-semibold text-[#8a2f15] empty:hidden"></p>
-                <button type="submit" data-going={t.check.sending} class="press act mt-3">{t.check.send}</button>
-              </form>
-              <div data-ended hidden role="alert" class="mt-4 rounded-box border-2 border-ink bg-sand px-5 py-4"><p class="font-semibold">{t.errors.ended}</p><p>{t.errors.endedBody}</p><a href={links.signIn} class="press act mt-3">{t.errors.signIn}</a></div>
-            </div>
-            <figure aria-hidden="true" class="self-start max-sm:hidden">
-              <figcaption class="mb-1.5 text-[16px] text-muted">{t.check.last}</figcaption>
-              <div class="rounded-box bg-ink px-4 py-3 font-mono text-[14.5px] leading-[1.75] text-sheet">
-                <p>$ ./yard check</p>
-                {guide.checks.map((line) => <p><span class="text-yellow">✔</span> {line}</p>)}
-                <p class="mt-2">{t.check.passing.replaceAll("{n}", String(guide.checks.length))}</p>
-                <p><span class="bg-yellow px-1.5 text-ink">{example}</span></p>
-              </div>
-            </figure>
-          </div>
+          <div class="mt-5"><button type="button" data-go="4" class="press act">{t.three.next}</button></div>
           <div data-show="in_progress" hidden class="mt-6 border-t border-line pt-3">
             <button type="button" data-ask class="leading-[44px] underline">{t.giveUp.ask}</button>
             <div data-sure hidden class="rounded-box border-2 border-ink bg-sand px-5 py-4">
@@ -187,41 +191,44 @@ const dev = import.meta.env.DEV;
               <p role="status" data-reveal-failed data-text={t.giveUp.failed} class="mt-2 font-semibold empty:hidden"></p>
             </div>
           </div>
-        </section>
+        </Step>
 
-        {
-          upNext.length > 0 && (
-            <section data-show="solved" hidden class={card} aria-labelledby="up-next">
-              <h2 id="up-next" class={heading}>{t.upNext.heading}</h2>
-              <ul class="mt-3 grid gap-x-8 sm:grid-cols-2">
-                {upNext.map((one) => (
-                  <li class="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-4 border-t border-line py-4">
-                    <div class:list={[!one.published && "grayscale-90"]}><CaseIcon n={Number(one.id)} /></div>
-                    <p class="leading-[1.4]">{one.published ? <a href={links.case(one.slug)} class="font-semibold">{one.id} {one.title}</a> : <><b class="font-semibold">{one.id} {one.title}</b><br /><span class="text-[16px] text-muted">{t.upNext.soon}</span></>}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-      </div>
-
-      <aside class="flex min-w-0 flex-col gap-7">
-        <section class={card} aria-labelledby="checks">
-          <h2 id="checks" class="text-[28px] leading-[1.12]">{t.side.checks}</h2>
-          <ul class="passes mt-2 leading-[1.45]">{guide.checks.map((line, i) => <li class={`turn-${i + 1}`}><svg aria-hidden="true" viewBox="0 0 24 24" class="mt-0.5 size-6" fill="none" stroke="#1E2B2E" stroke-width="2.4"><rect x="2" y="2" width="20" height="20" rx="2" /><path class="tick" d="M6 12l4 5 9-11" stroke-width="3.4" pathLength="1" /></svg><span><Rich text={line} /></span></li>)}</ul>
-        </section>
-        <section data-show="in_progress gave_up" hidden class={card} aria-labelledby="tools">
-          <h2 id="tools" class="text-[28px] leading-[1.12]">{t.side.tools}</h2>
-          <dl class="glossary mt-3">{guide.tools.map(([name, what]) => <div><dt><code>{name}</code></dt><dd>{what}</dd></div>)}</dl>
-          <h3 class="mt-5 font-semibold">{t.side.messy}</h3>
-          <dl class="glossary mt-1.5">{t.side.messyList.map(([name, what]) => <div><dt><code>{name}</code></dt><dd>{what}</dd></div>)}</dl>
-        </section>
-        <section data-show="in_progress gave_up" hidden class={card} aria-labelledby="words">
-          <h2 id="words" class="text-[28px] leading-[1.12]">{t.side.words}</h2>
-          <dl class="glossary mt-3">{guide.words.map(([name, what]) => <div><dt class="font-semibold">{name}</dt><dd>{what}</dd></div>)}</dl>
-        </section>
-      </aside>
+        <Step n={4} title={t.four.title} short={t.four.short}>
+          <ol class="parts">
+            <li>
+              <h3 class={sub}>{t.four.run}</h3>
+              <p class="mb-2.5">{t.four.runBody}</p>
+              <CopyLine id="check-command" label={t.four.copyCheck} copy={t.two.copy} copied={t.two.copied}>./yard check</CopyLine>
+              <p class="mt-4">{t.four.passes}</p>
+              <ul class="ticks mt-2">{guide.checks.map((line) => <li><Rich text={line} /></li>)}</ul>
+            </li>
+            <li>
+              <h3 class={sub}>{t.four.paste}</h3>
+              <p>{t.four.pasteBody}</p>
+              <div class="mt-3 grid gap-x-8 gap-y-5 md:grid-cols-2">
+                <div>
+                  <form data-form novalidate>
+                    <label for="code" class="block font-semibold">{t.check.label}</label>
+                    <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder={example} aria-describedby="code-says" class="mt-1 block h-[54px] w-full rounded-box border-2 border-ink bg-paper px-4 font-mono text-[20px] uppercase placeholder:text-muted aria-[invalid=true]:border-[#8a2f15]" />
+                    <p id="code-says" role="status" data-shape={t.errors.shape.replace("{id}", item.id).replace("{example}", example)} data-other={t.errors.otherCase.replace("{id}", item.id)} class="mt-2 text-[17px] leading-[1.45] font-semibold text-[#8a2f15] empty:hidden"></p>
+                    <button type="submit" data-going={t.check.sending} class="press act mt-3">{t.check.send}</button>
+                  </form>
+                  <div data-ended hidden role="alert" class="mt-4 rounded-box border-2 border-ink bg-sand px-5 py-4"><p class="font-semibold">{t.errors.ended}</p><p>{t.errors.endedBody}</p><a href={links.signIn} class="press act mt-3">{t.errors.signIn}</a></div>
+                </div>
+                <figure aria-hidden="true" class="max-sm:hidden">
+                  <figcaption class="mb-1.5 text-[16px] text-muted">{t.check.last}</figcaption>
+                  <div class="rounded-box bg-ink px-4 py-3 font-mono text-[14.5px] leading-[1.75] text-sheet">
+                    <p>$ ./yard check</p>
+                    {guide.checks.map((line) => <p><span class="text-yellow">✔</span> {line}</p>)}
+                    <p class="mt-2">{t.check.passing.replaceAll("{n}", String(guide.checks.length))}</p>
+                    <p><span class="bg-yellow px-1.5 text-ink">{example}</span></p>
+                  </div>
+                </figure>
+              </div>
+            </li>
+          </ol>
+        </Step>
+      </ol>
     </div>
     {dev && <p data-dev-note class="fixed bottom-3 left-3 z-50 rounded-box border-2 border-ink bg-yellow px-3 py-1.5 text-[16px]"></p>}
   </div>
@@ -232,45 +239,43 @@ const dev = import.meta.env.DEV;
 </script>
 
 <style>
+  .column {
+    max-width: 980px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 3.2vw, 40px);
+  }
   .hero {
-    --floor: 100px;
+    background: linear-gradient(#a9ccdf 0 22%, #bcd9e7 22% 44%, #cbe3ee 44% 72%, #f6e9b8 72%);
+  }
+  /* The yard is busy behind this, so the words get a little paper of their own. */
+  .job span {
+    padding: 3px 0.4em;
+    background: var(--color-sheet);
+    box-decoration-break: clone;
+    line-height: 1.75;
+  }
+  .panel {
+    --below: calc(66px + 3.6cqw);
+    container-type: inline-size;
     background: linear-gradient(#a9ccdf 0 22%, #bcd9e7 22% 44%, #cbe3ee 44% 60%, #f6e9b8 60%);
   }
-  .floor {
-    bottom: 200px;
-  }
   .ground {
-    height: 200px;
+    height: calc(66px + 3.7cqw);
   }
-  .morning {
-    background: var(--color-sky);
-    opacity: 0;
-    transition: opacity 1.4s 0.5s;
+  .floor {
+    bottom: calc(66px + 3.7cqw);
   }
-  [data-fixed] .morning {
-    opacity: 1;
+  .stage {
+    padding-top: clamp(26px, 6cqw, 64px);
   }
-  .letter {
-    border: 2px solid var(--color-ink);
-    background: url("../../../assets/grain.png"), var(--color-sheet);
-    transform: rotate(1.2deg);
-    transform-origin: 50% 0;
-  }
-  /* A strip of tape holds the letter up. */
-  .letter::before {
-    content: "";
-    position: absolute;
-    top: -13px;
-    left: calc(50% - 48px);
-    width: 96px;
-    height: 26px;
-    background: rgb(240 185 45 / 0.85);
-    rotate: -3deg;
+  /* Free sky above the shop for the badge to come down in. */
+  .stage:has(.prize:not([hidden])) {
+    padding-top: 190px;
   }
   .stamp {
     position: absolute;
-    right: -14px;
-    bottom: -26px;
+    top: 22px;
+    left: 24px;
     padding: 0 16px;
     border: 5px solid #1f5b43;
     border-radius: 3px;
@@ -279,24 +284,72 @@ const dev = import.meta.env.DEV;
     font: 600 34px/1.3 var(--font-display);
     rotate: -6deg;
   }
-  @media (width >= 1024px) {
-    .stamp {
-      right: auto;
-      bottom: -72px;
-      left: 6px;
-    }
-  }
   .prize {
     bottom: calc(66px + (100% - 66px) * 0.67);
     left: 50.5%;
-    width: clamp(92px, 12vw, 150px);
+    width: clamp(110px, 16cqw, 140px);
     translate: -50%;
   }
-  /* Small screens have no free sky above the shop, so make some. */
-  @media (width < 1024px) {
-    .stage:has(.prize:not([hidden])) {
-      padding-top: 150px;
-    }
+  .letter {
+    position: relative;
+    border: 2px solid var(--color-ink);
+    background: url("../../../assets/grain.png"), #fdf6df;
+    rotate: -0.6deg;
+  }
+  /* A strip of tape holds it down. */
+  .letter::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 38px;
+    width: 92px;
+    height: 25px;
+    background: rgb(240 185 45 / 0.85);
+    rotate: -4deg;
+  }
+  .parts > li + li {
+    margin-top: 26px;
+    border-top: 1px solid var(--color-line);
+    padding-top: 22px;
+  }
+  .tools {
+    display: grid;
+    gap: 0 32px;
+  }
+  .tools > div {
+    display: grid;
+    align-content: start;
+    padding-block: 9px;
+    border-top: 1px solid var(--color-line);
+  }
+  .tools dt {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .tools dd {
+    margin-top: 3px;
+  }
+  .tools code {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 3px;
+    background: var(--color-ink);
+    color: var(--color-sheet);
+    overflow-wrap: anywhere;
+  }
+  @media (width >= 720px) {
+    .tools { grid-template-columns: 1fr 1fr; }
+  }
+  summary {
+    cursor: pointer;
+  }
+  .morning {
+    background: var(--color-sky);
+    opacity: 0;
+    transition: opacity 1.4s 0.5s;
+  }
+  [data-fixed] .morning {
+    opacity: 1;
   }
   .prize-in {
     transform-origin: 50% -400px;
@@ -327,22 +380,6 @@ const dev = import.meta.env.DEV;
     border: 2px solid var(--color-ink);
     background: var(--color-yellow);
   }
-  .steps li {
-    display: grid;
-    grid-template-columns: clamp(36px, 5vw, 60px) minmax(0, 1fr);
-    padding-block: 20px;
-  }
-  .steps li + li {
-    border-top: 1px solid var(--color-edge);
-  }
-  .steps li > span {
-    font: 500 38px/38px var(--font-display);
-  }
-  .steps h3 {
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 38px;
-  }
   .hint button:hover {
     background: var(--color-mist);
   }
@@ -362,36 +399,6 @@ const dev = import.meta.env.DEV;
   }
   .hint.open :is(.flap-down, .seal) {
     visibility: hidden;
-  }
-  .passes li {
-    display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    padding-block: 9px;
-  }
-  .passes li + li {
-    border-top: 1px solid var(--color-line);
-  }
-  .tick {
-    stroke: #1f5b43;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    visibility: hidden;
-    transition: stroke-dashoffset 0.35s calc(var(--order, 0) * 260ms + 900ms);
-  }
-  [data-fixed] .tick {
-    stroke-dashoffset: 0;
-    visibility: visible;
-  }
-  .glossary {
-    font-size: 17px;
-    line-height: 1.45;
-  }
-  .glossary > div {
-    padding-block: 8px;
-    border-top: 1px solid var(--color-line);
-  }
-  .glossary dd {
-    color: var(--color-muted);
   }
   [data-case] :global(code) {
     font-family: var(--font-mono);

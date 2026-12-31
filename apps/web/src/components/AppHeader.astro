@@ -3,7 +3,7 @@ import en from "../i18n/en.json";
 import { links } from "../lib/links";
 
 interface Props {
-  current?: "dashboard" | undefined;
+  current?: "dashboard" | "setup" | undefined;
 }
 const { current } = Astro.props;
 const t = en.app;

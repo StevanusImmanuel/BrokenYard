@@ -1,0 +1,15 @@
+---
+/** A command in a dark box, with a button to copy it. */
+interface Props {
+  id: string;
+  label: string;
+  copy: string;
+  copied: string;
+}
+const { id, label, copy, copied } = Astro.props;
+---
+
+<div class="flex items-stretch rounded-box bg-ink text-sheet">
+  <code id={id} class="min-w-0 flex-1 px-4 py-[11px] font-mono text-[16px] leading-[26px] wrap-anywhere"><slot /></code>
+  <button type="button" data-copy={`#${id}`} data-copied={copied} aria-label={label} class="min-w-[88px] border-l border-edge px-3.5 text-[16px] font-semibold hover:bg-[#34474b]">{copy}</button>
+</div>

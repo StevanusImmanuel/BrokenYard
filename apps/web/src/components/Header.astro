@@ -5,7 +5,7 @@ import AppHeader from "./AppHeader.astro";
 import Mark from "./Mark.astro";
 
 interface Props {
-  current?: "sign-in" | "dashboard" | undefined;
+  current?: "sign-in" | "dashboard" | "setup" | undefined;
   /** The menu for signed-in pages. */
   app?: boolean;
 }
@@ -23,7 +23,7 @@ const t = en.common;
     </a>
     {
       app ? (
-        <AppHeader current={current === "dashboard" ? current : undefined} />
+        <AppHeader current={current === "sign-in" ? undefined : current} />
       ) : (
         <nav aria-label={t.mainNav} class="flex gap-[clamp(16px,2.6vw,32px)] text-[17px] leading-[44px]">
           <a href={links.about} data-about-link class="aria-[current=location]:decoration-[3px]">{t.about}</a>

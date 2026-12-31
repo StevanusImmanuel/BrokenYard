@@ -6,6 +6,7 @@ const line = z.string().min(1);
 /** cases/<case>/content/<language>/guide.yaml */
 export const guide = z.strictObject({
   open: z.strictObject({ title: line, before: line, after: line }),
+  where: line,
   visit: z.strictObject({ broken: line, fixed: line }),
   parts: z.array(z.strictObject({ kind: z.enum(["browser", "shop", "database"]), name: line, detail: line })).min(2),
   checks: z.array(line).min(1),

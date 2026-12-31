@@ -3,6 +3,7 @@ import type { Me, Progress } from "contract";
 import { normalizeCode } from "contract/completion-code";
 import en from "../i18n/en.json";
 import { ApiError, getDebrief, getMe, giveUp, openHint, startCase, submitCode } from "../lib/api";
+import { fill } from "../lib/bench";
 import { copyButtons, replay, rich } from "../lib/dom";
 import { showAccount } from "./account";
 import { systemScene } from "./system-scene";
@@ -34,6 +35,8 @@ function show(next: State) {
   page.toggleAttribute("data-fixed", isFixed());
   one("[data-loading]").hidden = true;
   for (const el of all("[data-show]")) el.hidden = !el.dataset.show?.split(" ").includes(next);
+  // Once it's fixed, the drawing moves up next to the explanation.
+  one(isFixed() ? "[data-solved-scene]" : "[data-first-scene]").prepend(one("[data-panel]"));
   setMood(isFixed() ? "happy" : "sniffing");
 }
 
@@ -55,11 +58,55 @@ function working(button: HTMLElement, job: () => Promise<void>) {
   };
 }
 
-function goTo(selector: string) {
-  const target = one(selector);
+function goTo(target: HTMLElement, focus = target) {
   target.scrollIntoView({ behavior: calm.matches ? "instant" : "smooth", block: "start" });
-  target.focus({ preventScroll: true });
+  focus.focus({ preventScroll: true });
 }
+
+// The four steps. One is open at a time, unless you open more yourself.
+const steps = all("[data-step]");
+const headOf = (step: HTMLElement) => step.querySelector<HTMLButtonElement>("[data-open-step]")!;
+const PLACE = `case-${id}-step`;
+
+function openStep(step: HTMLElement, open: boolean) {
+  headOf(step).setAttribute("aria-expanded", String(open));
+  step.querySelector<HTMLElement>("[data-body]")!.hidden = !open;
+}
+
+/** Makes this the step you're on: the ones before it are done, and only this one is open. */
+function setStep(n: number) {
+  steps.forEach((step, i) => {
+    step.dataset.status = i + 1 < n ? "done" : i + 1 === n ? "now" : "later";
+    openStep(step, i + 1 === n);
+    headOf(step).setAttribute("aria-disabled", String(state === "new" && i > 0));
+  });
+  try {
+    if (state !== "new") localStorage.setItem(PLACE, String(n));
+  } catch {
+    // Remembering the place is a nicety. Without storage you start from step 2 again.
+  }
+}
+function goToStep(n: number) {
+  setStep(n);
+  const step = steps[n - 1]!;
+  goTo(step, headOf(step));
+}
+function placeLeft(hintsOpened: number) {
+  let left = 2;
+  try {
+    left = Number(localStorage.getItem(PLACE)) || 2;
+  } catch {
+    // Same as above.
+  }
+  return Math.min(4, Math.max(left, hintsOpened ? 3 : 2));
+}
+for (const step of steps) {
+  const head = headOf(step);
+  head.addEventListener("click", () => {
+    if (head.getAttribute("aria-disabled") !== "true") openStep(step, head.getAttribute("aria-expanded") !== "true");
+  });
+}
+for (const button of all("[data-go]")) button.addEventListener("click", () => goToStep(Number(button.dataset.go)));
 
 function useSession(code: string) {
   one("[data-session]").textContent = code;
@@ -144,13 +191,12 @@ start.addEventListener(
       useSession(sessionCode);
       openUpTo(0);
       show("in_progress");
-      goTo(matchMedia("(width < 640px)").matches ? "#hints" : "#work");
+      goToStep(2);
     } catch (e) {
       failed.textContent = isSignedOut(e) ? t.errors.ended : (failed.dataset.text ?? "");
     }
   }),
 );
-one("[data-resume]").addEventListener("click", () => goTo(matchMedia("(width < 640px)").matches ? "#hints" : "#work"));
 
 /** The good part: the cable goes in, the sun comes up, and the badge comes down on a rope. */
 async function celebrate(newBadges: string[]) {
@@ -159,10 +205,10 @@ async function celebrate(newBadges: string[]) {
   page.classList.add("celebrate");
   // Cron makes room for whatever's coming down.
   if (newBadges.length) one("[data-scene] .cron").setAttribute("data-away", "");
-  one(".hero").scrollIntoView({ behavior: calm.matches ? "instant" : "smooth", block: "end" });
+  explanation.scrollIntoView({ behavior: calm.matches ? "instant" : "smooth", block: "start" });
   one("#debrief").focus({ preventScroll: true });
   await scene.plugIn();
-  await visit();
+  await scene.visit(true);
 }
 
 function refuse(text: string) {
@@ -180,6 +226,8 @@ const submit = one("[data-form] [type=submit]");
 const checkCode = working(submit, async () => {
   const code = normalizeCode(field.value);
   if (!code) return refuse(says.dataset.shape ?? "");
+  const other = code.slice(1, 3);
+  if (other !== id) return refuse(fill(says.dataset.other ?? "", { other }));
   field.value = code;
   try {
     const { newBadges } = await submitCode(id, code);
@@ -219,7 +267,8 @@ reveal.addEventListener(
       await giveUp(id);
       show("gave_up");
       await explain();
-      goTo("#debrief");
+      setStep(4);
+      goTo(explanation, one("#debrief"));
     } catch (e) {
       if (isSignedOut(e)) sayEnded();
       else failed.textContent = failed.dataset.text ?? "";
@@ -232,9 +281,10 @@ function open(me: Me) {
   const mine = me.progress.find((p) => p.caseId === id);
   show(mine?.status ?? "new");
   scene.set(isFixed());
-  if (!mine) return;
+  if (!mine) return setStep(1);
   useSession(mine.sessionCode);
   openUpTo(mine.hintsOpened);
+  setStep(mine.status === "gave_up" ? 4 : placeLeft(mine.hintsOpened));
   if (mine.status !== "in_progress") void explain();
 }
 
@@ -250,5 +300,5 @@ if (import.meta.env.DEV) {
   const again = document.createElement("a");
   again.href = "?sample=first";
   again.textContent = "Start over";
-  one("[data-dev-note]").append(`Dev only. The right code is ${await answerCode(id)}. There's no ZIP yet. `, again);
+  one("[data-dev-note]").append(`Dev only. The right code is ${await answerCode(id)}. Not made yet: the ZIP. `, again);
 }

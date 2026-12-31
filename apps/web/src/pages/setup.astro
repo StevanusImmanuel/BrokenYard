@@ -1,0 +1,195 @@
+---
+import BackLink from "../components/BackLink.astro";
+import CopyLine from "../components/CopyLine.astro";
+import Rich from "../components/Rich.astro";
+import Yard from "../components/Yard.astro";
+import en from "../i18n/en.json";
+import Base from "../layouts/Base.astro";
+import { cases } from "../lib/cases";
+import { links } from "../lib/links";
+
+const t = en.setup;
+const systems = ["windows", "macos", "linux"] as const;
+const card = "box grain p-[clamp(20px,2.6vw,32px)]";
+const heading = "text-[clamp(28px,3vw,34px)] leading-[1.1]";
+const back = cases.filter((one) => one.published).map(({ id, slug }) => ({ slug, label: t.backTo.replace("{id}", id), href: links.case(slug) }));
+/** Splits "text [link](address) text" into parts. */
+const linked = (text: string) => text.split(/(\[[^\]]+\]\([^)]+\))/).map((part) => /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)?.slice(1) ?? part);
+---
+
+<Base title={t.title} description={t.description} current="setup" app>
+  <div data-setup data-back={JSON.stringify(back)}>
+    <section class="hero relative overflow-hidden border-b-2 border-ink">
+      <div aria-hidden="true"><div class="halftone absolute inset-y-0 right-0 w-3/4 text-[#a9ccdf]"></div><div class="absolute inset-x-0 -bottom-[70px]"><Yard time="day" speeds={[0, 0]} /></div></div>
+      <div class="column relative pt-5 pb-[clamp(24px,3.4vw,40px)]">
+        <BackLink href={links.dashboard} data-return="">{t.backHome}</BackLink>
+        <h1 class="mt-5 text-[clamp(42px,6vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance">{t.heading}</h1>
+        <p class="lead mt-4 max-w-[34em] text-[20px]"><span>{t.lead}</span></p>
+      </div>
+    </section>
+
+    <div class="column py-[clamp(28px,4vw,44px)]">
+      <fieldset class="mb-7">
+        <legend class="text-[21px] font-semibold">{t.system}</legend>
+        <div class="mt-2 flex flex-wrap gap-3">
+          {systems.map((id, i) => <label class="pick"><input type="radio" name="system" value={id} checked={i === 0} class="sr-only" /><span>{t.systems[id]}</span></label>)}
+        </div>
+      </fieldset>
+
+      <ol class="path">
+        <li>
+          <span aria-hidden="true" class="number">1</span>
+          <section class={card}>
+            {
+              systems.map((id) => (
+                <div data-for={id} class={`only-${id}`}>
+                  <h2 class={heading}>{t.install[id].title}</h2>
+                  <ul class="ticks mt-3">{t.install[id].steps.map(([before = "", name, href, after = ""]) => <li><Rich text={before} />{name && <a href={href} target="_blank" rel="noreferrer">{name}</a>}{after}</li>)}</ul>
+                  {t.install[id].need && <p class="mt-4 text-muted">{t.install[id].need}</p>}
+                </div>
+              ))
+            }
+          </section>
+        </li>
+        <li>
+          <span aria-hidden="true" class="number">2</span>
+          <section class={card}>
+            <h2 class={heading}>{t.terminal.title}</h2>
+            {systems.map((id) => <p class={`mt-3 only-${id}`}>{linked(t.terminal[id]).map((part) => (typeof part === "string" ? part : <a href={part[1]} target="_blank" rel="noreferrer">{part[0]}</a>))}</p>)}
+          </section>
+        </li>
+        <li>
+          <span aria-hidden="true" class="number">3</span>
+          <section class={card}>
+            <h2 class={heading}>{t.test.title}</h2>
+            <p class="mt-3 mb-2.5">{t.test.body}</p>
+            <CopyLine id="test-command" label={t.test.copyLabel} copy={t.test.copy} copied={t.test.copied}>docker run --rm hello-world</CopyLine>
+            <p class="mt-4">{t.test.see}</p>
+            <p class="mt-2 w-fit rounded-box bg-ink px-4 py-2 font-mono text-[16px] text-yellow">{t.test.output}</p>
+          </section>
+        </li>
+      </ol>
+
+      <section class="mt-2 flex flex-wrap items-center justify-between gap-4 rounded-box border-2 border-ink bg-sand px-[clamp(20px,2.6vw,32px)] py-6">
+        <p class="font-display text-[30px] leading-[1.1] font-semibold">{t.ready}</p>
+        <a href={links.dashboard} data-return="" class="press act"><span data-label>{t.backHome}</span></a>
+      </section>
+
+      <section class={`${card} mt-7`}>
+        <h2 class={heading}>{t.trouble.title}</h2>
+        <dl class="mt-3">{t.trouble.list.map(([problem = "", fix = ""]) => <div class="border-t border-line py-3.5"><dt class="font-mono text-[16px] font-semibold">{problem}</dt><dd class="mt-1"><Rich text={fix} /></dd></div>)}</dl>
+      </section>
+      <section class={`${card} mt-7`}>
+        <h2 class={heading}>{t.script.title}</h2>
+        <p class="mt-3"><Rich text={t.script.body} /></p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import "../scripts/setup";
+</script>
+
+<style>
+  .column {
+    max-width: 980px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 3.2vw, 40px);
+  }
+  .hero {
+    background: var(--color-sky);
+  }
+  .lead span {
+    padding: 3px 0.4em;
+    background: var(--color-sheet);
+    box-decoration-break: clone;
+    line-height: 1.75;
+  }
+  .pick span {
+    display: block;
+    min-width: 118px;
+    padding: 0 22px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-sheet);
+    font-weight: 600;
+    line-height: 48px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .pick:hover span {
+    background: var(--color-mist);
+  }
+  .pick :checked + span {
+    background: var(--color-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .pick :focus-visible + span {
+    outline: 3px solid var(--color-ink);
+    box-shadow: 0 0 0 6px var(--color-yellow);
+  }
+  /* Works without JavaScript: the picked system decides what shows. */
+  [data-setup]:not(:has([value="windows"]:checked)) .only-windows,
+  [data-setup]:not(:has([value="macos"]:checked)) .only-macos,
+  [data-setup]:not(:has([value="linux"]:checked)) .only-linux {
+    display: none;
+  }
+  .path > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    padding-bottom: 20px;
+  }
+  .path > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    bottom: -20px;
+    left: 18px;
+    width: 6px;
+    background: var(--color-yellow);
+    border-inline: 1px solid var(--color-ink);
+  }
+  .number {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-top: 16px;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-yellow);
+    font: 600 26px/1 var(--font-display);
+  }
+  .ticks {
+    display: grid;
+    gap: 9px;
+  }
+  .ticks li {
+    position: relative;
+    padding-left: 26px;
+  }
+  .ticks li::before {
+    content: "";
+    position: absolute;
+    top: 0.52em;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-yellow);
+  }
+  [data-setup] :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+  @media (width < 640px) {
+    .path > li { grid-template-columns: minmax(0, 1fr); }
+    .path > li::before { display: none; }
+    .number { position: absolute; z-index: 1; top: -12px; left: -8px; margin: 0; width: 36px; height: 36px; font-size: 22px; }
+  }
+</style>

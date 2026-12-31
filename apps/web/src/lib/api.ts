@@ -34,6 +34,9 @@ export async function getMe(): Promise<Me> {
   }
 }
 
+/** The same, for pages that are also open to visitors. Nothing if you're not signed in. */
+export const getMeIfSignedIn = () => ask<Me>("GET", "/api/me").catch(() => undefined);
+
 export const signOut = () => ask("POST", "/api/auth/sign-out");
 export const startCase = (id: string) => ask<StartReply>("POST", `/api/cases/${id}/session`);
 export const submitCode = (id: string, code: string) => ask<SubmitReply>("POST", `/api/cases/${id}/submit`, { code });
