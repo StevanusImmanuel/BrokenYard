@@ -859,5 +859,46 @@
       "title": "What the cases do on your laptop",
       "body": "Each case comes with a script called `yard`. It's plain text, so you can read it before you run it. It only touches containers whose names start with `brokenyard`."
     }
+  },
+  "cases": {
+    "title": "All the BrokenYard cases",
+    "description": "Every broken setup in the yard, from the first one to the hardest.",
+    "heading": "Pick a case",
+    "lead": "Go from top to bottom. Each case teaches one thing, and the next one builds on it.",
+    "loading": "Checking how far you got…",
+    "next": {
+      "first": "Start here",
+      "going": "You're working on this one",
+      "next": "Next up",
+      "done": "You've fixed every case that's open",
+      "doneBody": "Case {id} is being built. It'll show up here when it's ready.",
+      "open": "Open case {id}",
+      "keep": "Keep going"
+    },
+    "levels": {
+      "Beginner": "One thing is broken, and the clue is close by.",
+      "Intermediate": "It works, until something else happens.",
+      "Advanced": "The kind that wakes people up at night."
+    },
+    "fixed": "{n} of {total} fixed",
+    "later": "{n} cases, later on",
+    "look": "Look inside",
+    "shut": "Close the doors",
+    "status": {
+      "new": "Not started",
+      "in_progress": "In progress",
+      "solved": "Fixed",
+      "gave_up": "Answer seen",
+      "soon": "Being built",
+      "later": "Later"
+    },
+    "action": {
+      "new": "Open",
+      "in_progress": "Keep going",
+      "solved": "Read it again",
+      "gave_up": "Try it yourself"
+    },
+    "actionLabel": "{action}, case {id}, {title}",
+    "trouble": "We couldn't load your progress, but you can still open the cases."
   }
 }

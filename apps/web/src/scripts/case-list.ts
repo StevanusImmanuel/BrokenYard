@@ -1,0 +1,65 @@
+// The case list: puts your progress on it, and opens the containers.
+import en from "../i18n/en.json";
+import { getMe } from "../lib/api";
+import { fill, standing, whatsOnTheBench, type BenchCase } from "../lib/bench";
+import { links } from "../lib/links";
+import { showAccount } from "./account";
+
+const t = en.cases;
+const page = document.querySelector<HTMLElement>("[data-list]")!;
+const all = <T extends HTMLElement>(selector: string) => [...page.querySelectorAll<T>(selector)];
+const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
+const cases = JSON.parse(page.dataset.cases ?? "[]") as BenchCase[];
+
+for (const button of all("[data-doors-button]")) {
+  const box = button.closest<HTMLElement>("[data-container]")!;
+  const toggle = () => {
+    const open = box.dataset.doors === "shut";
+    box.dataset.doors = open ? "open" : "shut";
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = (open ? button.dataset.shut : button.dataset.open) ?? "";
+  };
+  button.addEventListener("click", toggle);
+  // The doors look like something you'd open, so they do.
+  for (const door of box.querySelectorAll(".door, .padlock")) door.addEventListener("click", toggle);
+}
+
+try {
+  const me = await getMe();
+  showAccount(me);
+  let fixed = 0;
+  for (const item of cases) {
+    const is = standing(item, me.progress);
+    if (is === "solved") fixed += 1;
+    const row = one(`[data-case-row="${item.id}"]`);
+    row.dataset.standing = is;
+    row.querySelector("[data-status]")!.textContent = t.status[is];
+    const link = row.querySelector("[data-action]");
+    if (!link || is === "soon") continue;
+    link.textContent = t.action[is];
+    link.setAttribute("aria-label", fill(t.actionLabel, { action: t.action[is], id: item.id, title: item.title }));
+  }
+  one("[data-container=beginner] [data-count]").textContent = fill(t.fixed, { n: fixed, total: cases.length });
+
+  const { mood, item } = whatsOnTheBench(cases, me.progress);
+  const dog = one("[data-grep]");
+  dog.dataset.rest = { first: "waiting", next: "sniffing", going: "puzzled", done: "happy" }[mood];
+  dog.dataset.mood = dog.dataset.rest;
+  if (mood === "done" || !item) {
+    one("[data-next]").hidden = true;
+    one("[data-all-done]").hidden = false;
+    const coming = cases.find((c) => !c.published);
+    one("[data-done-body]").textContent = coming ? fill(t.next.doneBody, { id: coming.id }) : "";
+    one("[aria-labelledby=next]").removeAttribute("aria-labelledby");
+  } else {
+    one("[data-next-label] span").textContent = t.next[mood];
+    one("[data-next-title]").textContent = `${item.id} ${item.title}`;
+    const link = one<HTMLAnchorElement>("[data-next-link]");
+    link.textContent = mood === "going" ? t.next.keep : fill(t.next.open, { id: item.id });
+    link.href = links.case(item.slug);
+    for (const icon of all("[data-item]")) icon.hidden = icon.dataset.item !== item.id;
+    one("[data-next]").classList.add("arrived");
+  }
+} catch {
+  one("[data-trouble]").hidden = false;
+}
