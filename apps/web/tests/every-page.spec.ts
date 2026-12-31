@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 import { samples } from "../src/lib/samples";
 
 test.beforeEach(async ({ page }) => {
-  await page.route("/api/me", (route) => route.fulfill({ json: samples.going }));
+  await page.route("/api/me", (route) => route.fulfill({ json: route.request().headers().referer?.includes("moderation") ? samples.admin : samples.going }));
+  await page.route(/\/api\/moderation/, (route) => route.fulfill({ json: { posts: [], next: null, waiting: 0, hidden: 0, suspended: 0, unanswered: 0 } }));
   await page.route(/\/api\/discussions/, (route) => route.fulfill({ json: { questions: [], next: null } }));
 });
 
@@ -18,7 +19,7 @@ test("things that swing in don't make a phone slide sideways", async ({ page }) 
 });
 
 // Rules that hold for every page.
-for (const path of ["/", "/setup", "/app", "/app/cases", "/app/wall", "/app/settings", "/app/community", "/app/community/ask", "/app/community/question", "/app/cases/shop-down-after-update", "/about", "/sign-in", "/sign-in/ended", "/sign-in/cancelled", "/errors/403", "/errors/429", "/errors/500", "/errors/502", "/errors/503", "/errors/504"]) {
+for (const path of ["/", "/setup", "/app", "/app/cases", "/app/wall", "/app/settings", "/app/community", "/app/community/ask", "/app/community/question", "/app/moderation", "/app/cases/shop-down-after-update", "/about", "/sign-in", "/sign-in/ended", "/sign-in/cancelled", "/errors/403", "/errors/429", "/errors/500", "/errors/502", "/errors/503", "/errors/504"]) {
   for (const width of [320, 360, 768, 1024, 1280, 1920]) {
     test(`${path} spills nothing over the side at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

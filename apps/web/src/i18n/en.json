@@ -481,7 +481,9 @@
     "signOutFailed": "That didn't work. Try again in a minute.",
     "wall": "Your wall",
     "settings": "Settings",
-    "community": "Community"
+    "community": "Community",
+    "moderation": "Community watch",
+    "waiting": "{n} waiting"
   },
   "dashboard": {
     "title": "Your BrokenYard dashboard",
@@ -1123,12 +1125,95 @@
         "sending": "Sending…",
         "cancel": "Never mind",
         "thanks": "Thanks. We'll take a look."
-      }
+      },
+      "hidden": "An admin hid this because it broke the rules.",
+      "hiddenAdmin": "Hidden. Only admins can see it.",
+      "hide": "Hide",
+      "putBack": "Put it back"
     },
     "errors": {
       "TOO_MANY_POSTS": "That's a lot in one hour. Give it a little while, then post this again.",
       "SIGN_IN_REQUIRED": "Your session ended. Copy what you wrote, sign in again, and post it.",
       "other": "That didn't work. What you wrote is still here, so try again in a minute."
+    },
+    "admin": "Admin"
+  },
+  "moderation": {
+    "title": "Community watch",
+    "description": "Reports and hidden posts. Admins only.",
+    "heading": "Community watch",
+    "lead": "What people reported, with the most urgent first. Nobody sees who reported what.",
+    "back": "Back to the community",
+    "loading": "Getting the reports…",
+    "numbers": {
+      "waiting": "Waiting for you",
+      "hidden": "Hidden posts",
+      "suspended": "Suspended people",
+      "unanswered": "Questions without an answer"
+    },
+    "tabs": {
+      "waiting": "Waiting",
+      "done": "Done",
+      "people": "Suspended"
+    },
+    "reasons": {
+      "secret": "Shows a password or token",
+      "spoiler": "Gives away the answer",
+      "rude": "Rude or unkind",
+      "spam": "Spam"
+    },
+    "count": "{reason} ({n})",
+    "urgent": "Look at this first",
+    "types": {
+      "discussion": "Question",
+      "reply": "Reply"
+    },
+    "inQuestion": "In: {title}",
+    "by": "{name}, {when}",
+    "reported": "Reported {when}",
+    "wasHidden": "Hidden",
+    "wasKept": "Kept",
+    "isSuspended": "Suspended",
+    "hide": "Hide it",
+    "keep": "It's fine",
+    "suspend": "Suspend {name}",
+    "reopen": "Look again",
+    "working": "Saving…",
+    "did": {
+      "hide": "Hidden. Nobody else can see it now.",
+      "keep": "Kept. It stays up.",
+      "reopen": "Back in the waiting list.",
+      "suspended": "{name} is suspended.",
+      "active": "{name} can sign in again."
+    },
+    "undo": "Undo",
+    "none": {
+      "waiting": [
+        "Nothing to look at",
+        "Nobody has reported anything. Go fix something."
+      ],
+      "done": [
+        "Nothing here yet",
+        "What you decide shows up here, so you can change your mind."
+      ],
+      "people": [
+        "Nobody is suspended",
+        "Let's keep it that way."
+      ]
+    },
+    "since": "Suspended {when}",
+    "lift": "Let them back in",
+    "more": "Show more",
+    "trouble": "We couldn't load this.",
+    "retry": "Try again",
+    "failed": "That didn't work. Try again in a minute.",
+    "notAllowed": "Admins can't be suspended from here.",
+    "sure": {
+      "heading": "Suspend {name}?",
+      "body": "They'll be signed out and can't get back in until you let them. What they wrote stays up, unless you hide it.",
+      "keep": "Never mind",
+      "go": "Suspend",
+      "going": "Suspending…"
     }
   }
 }

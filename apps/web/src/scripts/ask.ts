@@ -61,5 +61,8 @@ addEventListener("beforeunload", (e) => {
 });
 
 const about = new URLSearchParams(location.search).get("case");
-if (about && [...caseBox.options].some((option) => option.value === about)) caseBox.value = about;
+if (about && [...caseBox.options].some((option) => option.value === about)) {
+  caseBox.value = about;
+  caseBox.dispatchEvent(new Event("sync"));
+}
 void getMe().then(showAccount, () => {});

@@ -11,7 +11,10 @@ const menu = find("menu");
 const out = find<HTMLButtonElement>("sign-out");
 const failed = find("sign-out-failed");
 
-export function showAccount({ displayName, username }: Me) {
+export function showAccount({ displayName, username, role, reportsWaiting }: Me) {
+  find("admin").hidden = role !== "admin";
+  find("dot").hidden = reportsWaiting === 0;
+  find("waiting").textContent = reportsWaiting ? fill(find("waiting").dataset.text ?? "", { n: reportsWaiting }) : "";
   const name = displayName.trim() || username;
   find("initials").textContent = initials(name);
   find("name").textContent = name;

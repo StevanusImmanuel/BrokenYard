@@ -83,6 +83,13 @@ const start = new URLSearchParams(location.search);
 field("q").value = start.get("q") ?? "";
 field("case").value = start.get("case") ?? "";
 if (!field("case").value) field("case").value = "";
+field("case").dispatchEvent(new Event("sync"));
 field("waiting").checked = start.has("waiting");
-void getMe().then(showAccount, () => {});
+void getMe().then(
+  (me) => {
+    showAccount(me);
+    one("[data-admin-link]").hidden = me.role !== "admin";
+  },
+  () => {},
+);
 await load();

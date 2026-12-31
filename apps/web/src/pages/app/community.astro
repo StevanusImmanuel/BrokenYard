@@ -1,25 +1,26 @@
 ---
 import FireDrum from "../../components/FireDrum.astro";
 import PageHead from "../../components/PageHead.astro";
+import Select from "../../components/Select.astro";
 import en from "../../i18n/en.json";
 import Base from "../../layouts/Base.astro";
 import { cases } from "../../lib/cases";
 import { links } from "../../lib/links";
 
 const t = en.community;
-const open = cases.filter((one) => one.published);
+const options = [{ value: "", label: t.allCases }, ...cases.filter((one) => one.published).map((one) => ({ value: one.id, label: `${one.id} ${one.title}`, icon: Number(one.id) }))];
 ---
 
 <Base title={t.title} description={t.description} current="community" app hidden>
   <div data-community>
     <PageHead title={t.heading} lead={t.lead} time="dusk">
-      <a slot="action" href={links.ask} class="press act mt-5">{t.ask}</a>
+      <p slot="action" class="mt-5 flex flex-wrap gap-3"><a href={links.ask} class="press act">{t.ask}</a><a href={links.moderation} data-admin-link hidden class="press plain">{en.app.moderation}</a></p>
       <FireDrum />
     </PageHead>
     <div class="page-column py-[clamp(28px,4vw,44px)]">
-      <form data-filter action={links.community} role="search" class="box grain grid items-end gap-x-5 gap-y-4 p-[clamp(18px,2.4vw,26px)] md:grid-cols-[minmax(0,1fr)_240px_auto]">
+      <form data-filter action={links.community} role="search" class="box grain grid items-end gap-x-5 gap-y-4 p-[clamp(18px,2.4vw,26px)] md:grid-cols-[minmax(0,1fr)_300px_auto]">
         <div><label for="q" class="font-semibold">{t.search}</label><input id="q" name="q" type="search" maxlength="80" class="field mt-1" /></div>
-        <div><label for="case" class="font-semibold">{t.case}</label><select id="case" name="case" class="field mt-1"><option value="">{t.allCases}</option>{open.map((one) => <option value={one.id}>{one.id} {one.title}</option>)}</select></div>
+        <div><label id="case-label" for="case" class="font-semibold">{t.case}</label><div class="mt-1"><Select id="case" name="case" labelledby="case-label" options={options} /></div></div>
         <button type="submit" class="press plain">{t.searchButton}</button>
         <label class="tick flex w-fit cursor-pointer items-center gap-3 md:col-span-3"><input type="checkbox" name="waiting" value="1" />{t.waiting}</label>
       </form>
@@ -50,11 +51,6 @@ const open = cases.filter((one) => one.published);
 </script>
 
 <style>
-  .tick input {
-    width: 22px;
-    height: 22px;
-    accent-color: var(--color-ink);
-  }
   .row:hover {
     background-color: #fdf6df;
   }

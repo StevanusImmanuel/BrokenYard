@@ -1,12 +1,13 @@
 ---
 import PageHead from "../../../components/PageHead.astro";
+import Select from "../../../components/Select.astro";
 import en from "../../../i18n/en.json";
 import Base from "../../../layouts/Base.astro";
 import { cases } from "../../../lib/cases";
 import { links } from "../../../lib/links";
 
 const t = en.community.form;
-const open = cases.filter((one) => one.published);
+const options = cases.filter((one) => one.published).map((one) => ({ value: one.id, label: `${one.id} ${one.title}`, icon: Number(one.id) }));
 const block = "border-t border-line pt-6";
 ---
 
@@ -14,8 +15,8 @@ const block = "border-t border-line pt-6";
   <div data-ask-page>
     <PageHead title={t.heading} lead={t.lead} time="dusk" back={{ href: links.community, label: t.back }} />
     <div class="page-column py-[clamp(28px,4vw,44px)]">
-      <form data-form novalidate class="box grain mx-auto grid max-w-[760px] gap-7 p-[clamp(20px,3vw,36px)]">
-        <div><label for="case" class="text-[21px] font-semibold">{t.case}</label><select id="case" class="field mt-2">{open.map((one) => <option value={one.id}>{one.id} {one.title}</option>)}</select></div>
+      <form data-form novalidate class="box grain mx-auto grid max-w-[760px] grid-cols-[minmax(0,1fr)] gap-7 p-[clamp(20px,3vw,36px)]">
+        <div><label id="case-label" for="case" class="text-[21px] font-semibold">{t.case}</label><div class="mt-2"><Select id="case" labelledby="case-label" options={options} /></div></div>
         <fieldset class={block} aria-describedby="step-says">
           <legend class="float-left mb-2 w-full text-[21px] font-semibold">{t.step}</legend>
           <div class="clear-both grid gap-2">{t.steps.map((label, i) => <label class="choice"><input type="radio" name="step" value={label} id={i === 0 ? "step" : undefined} /><span>{label}</span></label>)}</div>
@@ -55,11 +56,5 @@ const block = "border-t border-line pt-6";
   .choice:has(:checked) {
     border-color: var(--color-ink);
     background: #f7df9e;
-  }
-  .choice input {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    accent-color: var(--color-ink);
   }
 </style>

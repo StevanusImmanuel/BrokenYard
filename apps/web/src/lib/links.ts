@@ -11,6 +11,8 @@ export const links = {
   communityFor: (id: string) => `/app/community?case=${id}`,
   ask: "/app/community/ask",
   question: (id: string) => `/app/community/question?id=${encodeURIComponent(id)}`,
+  moderation: "/app/moderation",
+  forbidden: "/errors/403",
   wall: "/app/wall",
   settings: "/app/settings",
   setup: "/setup",

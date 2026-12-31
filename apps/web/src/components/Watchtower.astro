@@ -1,0 +1,40 @@
+---
+import Cron from "./Cron.astro";
+---
+
+{/* Cron's lookout. The light sweeps the yard once when you arrive, and again when you click it. */}
+<button type="button" data-tower aria-hidden="true" tabindex="-1" class="tower relative block w-[230px]">
+  <svg viewBox="0 0 230 230" class="block h-auto w-full overflow-visible" stroke="#1E2B2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <g class="sweep"><path d="M116 78L-70 28V136z" fill="#FFE59A" opacity="0.45" stroke="none" /></g>
+    <path d="M84 118L64 228M156 118l20 110M80 150h80M74 186h92M84 118l84 68M156 118l-84 68" fill="none" stroke-width="7" />
+    <path d="M66 98h108v22H66z" fill="#DDAE74" /><path d="M74 98V60M166 98V60M74 80h92" fill="none" /><path d="M58 60l62-34 62 34z" fill="#E8704F" /><path d="M120 26V8" />
+    <circle cx="116" cy="78" r="13" fill="#FFCF52" /><path d="M104 66l-12-5v34l12-5z" fill="#C7D1CD" />
+  </svg>
+  <span class="lookout absolute"><Cron /></span>
+</button>
+
+<script>
+  import { replay } from "../lib/dom";
+  const tower = document.querySelector<HTMLElement>("[data-tower]")!;
+  replay(tower, "sweeping");
+  tower.addEventListener("click", () => replay(tower, "sweeping"));
+</script>
+
+<style>
+  .lookout {
+    top: -20%;
+    left: 38%;
+    width: 27%;
+  }
+  .sweep {
+    transform-origin: 116px 78px;
+  }
+  :global(.motion) .sweeping .sweep {
+    animation: sweep 3.4s cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  @keyframes sweep {
+    0% { transform: rotate(-26deg); }
+    45% { transform: rotate(18deg); }
+    100% { transform: rotate(0); }
+  }
+</style>

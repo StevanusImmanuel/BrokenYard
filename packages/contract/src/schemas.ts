@@ -38,6 +38,10 @@ export const me = z.object({
   username: z.string(),
   displayName: z.string(),
   bio: z.string().nullable(),
+  /** The API works this out from the GitHub ID on every request. It's never something a person can send. */
+  role: z.enum(["member", "admin"]),
+  /** Reported posts nobody has looked at yet. Always 0 for members. */
+  reportsWaiting: z.int().min(0),
   /** How many of your answers someone picked as the one that worked. */
   bestAnswers: z.int().min(0),
   progress: z.array(progress),

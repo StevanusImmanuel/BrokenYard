@@ -1,4 +1,4 @@
-import type { Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, ProfileEdit, QuestionPage, StartReply, SubmitReply } from "contract";
+import type { Decision, Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, Overview, ProfileEdit, QuestionPage, ReportPage, StartReply, SubmitReply, SuspendedPeople } from "contract";
 import type { Debrief } from "contract/case-content";
 import { links } from "./links";
 
@@ -71,3 +71,12 @@ export const acceptReply = (id: string, replyId: string | null) => ask("PUT", `$
 export const editPost = (type: Post, id: string, body: string) => ask("PATCH", postPath(type, id), { body });
 export const deletePost = (type: Post, id: string) => ask("DELETE", postPath(type, id));
 export const sendReport = (report: NewReport) => ask("POST", "/api/reports", report);
+
+// For admins. The API checks that itself on every one of these.
+export const getOverview = () => ask<Overview>("GET", "/api/moderation/overview");
+export const getReports = (status: "waiting" | "done", cursor?: string) =>
+  ask<ReportPage>("GET", `/api/moderation/reports?${new URLSearchParams({ status, ...(cursor && { cursor }) })}`);
+export const decide = (decision: Decision) => ask("PATCH", "/api/moderation/posts", decision);
+export const getSuspended = () => ask<SuspendedPeople>("GET", "/api/moderation/users");
+export const setSuspended = (username: string, suspended: boolean) =>
+  ask("PATCH", `/api/moderation/users/${encodeURIComponent(username)}`, { status: suspended ? "suspended" : "active" });

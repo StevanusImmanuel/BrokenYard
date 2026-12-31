@@ -38,7 +38,8 @@ test("the list shows what's answered, and filters stay in the address", async ({
   await expect(page.locator("[data-questions] li").nth(2)).toContainText("Deleted user");
   await page.getByLabel("Search the questions").fill("port & 8080");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByLabel("Case").selectOption("01");
+  await page.getByRole("combobox", { name: "Case" }).click();
+  await page.getByRole("option", { name: "The shop went down" }).click();
   await page.getByLabel("Only questions without an answer").check();
   await expect(page).toHaveURL("/app/community?q=port+%26+8080&case=01&waiting=1");
   await expect.poll(() => asked.at(-1)!.call).toBe("GET discussions?case=01&q=port+%26+8080&waiting=1");
@@ -56,7 +57,8 @@ test("an empty list and a broken one say different things", async ({ page }) => 
   delete refuse["GET discussions"];
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Nobody has asked anything yet" })).toBeVisible();
-  await page.getByLabel("Case").selectOption("01");
+  await page.getByRole("combobox", { name: "Case" }).click();
+  await page.getByRole("option", { name: "The shop went down" }).click();
   await expect(page.getByRole("heading", { name: "No questions match that" })).toBeVisible();
   await expect(page.locator("[data-ask-link]")).toHaveAttribute("href", "/app/community/ask?case=01");
 });
@@ -110,7 +112,7 @@ test("the answer that worked comes first, and spoilers stay covered until you lo
 
 test("nothing people write becomes HTML or a link", async ({ page }) => {
   const nasty = "<img src=x onerror=alert(1)> **<b>bold</b>** `<script>` [x](javascript:alert(1)) https://evil.example\n\n```\n<iframe src=//evil.example>\n```\n- <svg onload=alert(1)>";
-  const question = { ...copy(waiting), title: nasty.slice(0, 100), body: nasty, author: { username: "x", displayName: "<i>x</i>" } };
+  const question = { ...copy(waiting), title: nasty.slice(0, 100), body: nasty, author: { username: "x", displayName: "<i>x</i>", isAdmin: false } };
   let alerted = false;
   page.on("dialog", (dialog) => ((alerted = true), dialog.dismiss()));
   await api(page, [question]);
@@ -204,3 +206,38 @@ for (const width of [1280, 320]) {
     }
   });
 }
+
+test("the dropdown works from the keyboard, and fills in the form underneath", async ({ page }) => {
+  const asked = await api(page, sampleQuestions);
+  await page.goto("/app/community");
+  const box = page.getByRole("combobox", { name: "Case" });
+  const list = page.getByRole("listbox", { name: "Case" });
+  await expect(page.locator("select#case")).toBeHidden();
+  await box.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(list).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  // The screen reader follows the highlight, but nothing is picked yet.
+  const on = await list.locator(".on").getAttribute("id");
+  await expect(box).toHaveAttribute("aria-activedescendant", on!);
+  await expect(page.locator("select#case")).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(box).toHaveText("All cases");
+  const before = asked.length;
+  await page.keyboard.type("shop");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("select#case")).toHaveValue("01");
+  await expect(box).toBeFocused();
+  await expect(page).toHaveURL("/app/community?case=01");
+  expect(asked.length).toBe(before + 1);
+  await box.click();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(list).toBeHidden();
+});
+
+test("the ask page starts with the case you came from", async ({ page }) => {
+  await api(page, []);
+  await page.goto("/app/community/ask?case=01");
+  await expect(page.getByRole("combobox", { name: "case" })).toContainText("01");
+});

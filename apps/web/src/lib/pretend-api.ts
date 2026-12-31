@@ -1,9 +1,9 @@
 // Stands in for the API on the dev server, so pages can be tried from start to finish before it exists.
-// Your progress lasts until you close the tab. Add ?sample=first, going or done to an address to start from there.
+// Your progress lasts until you close the tab. Add ?sample=first, going, done or admin to an address to start from there.
 import { caseFile, completionCode, earnedBadges, errorStatus, profileEdit, type ErrorCode, type Me } from "contract";
 import { readDebrief } from "contract/case-content";
 import { parse } from "yaml";
-import { answerCommunity } from "./pretend-community";
+import { answerCommunity, waitingReports } from "./pretend-community";
 import { samples } from "./samples";
 
 const files = import.meta.glob<string>("../../../../cases/*/case.yaml", { query: "?raw", import: "default", eager: true });
@@ -37,11 +37,11 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
       write(me);
     }
     if (request.method === "DELETE") sessionStorage.clear();
-    return Response.json(me);
+    return Response.json(me.role === "admin" ? { ...me, reportsWaiting: waitingReports() } : me);
   }
   if (path === "/api/auth/sign-out") return Response.json({});
 
-  if (/^\/api\/(discussions|replies|reports)/.test(path)) return answerCommunity(path, request, me);
+  if (/^\/api\/(discussions|replies|reports|moderation)/.test(path)) return answerCommunity(path, request, me);
 
   const [, id, action = ""] = /^\/api\/cases\/(\d{2})\/(.+)$/.exec(path) ?? [];
   const item = cases.find((one) => one.id === id && one.published);

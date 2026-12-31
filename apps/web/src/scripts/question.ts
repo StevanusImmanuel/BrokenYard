@@ -1,7 +1,7 @@
 // One question and its replies.
 import type { Discussion, NewReport, Reply } from "contract";
 import en from "../i18n/en.json";
-import { acceptReply, ApiError, deletePost, editPost, getMe, getQuestion, sendReply, sendReport } from "../lib/api";
+import { acceptReply, ApiError, decide, deletePost, editPost, getMe, getQuestion, sendReply, sendReport } from "../lib/api";
 import { fill, initials, timeAgo } from "../lib/bench";
 import { whileWorking } from "../lib/dom";
 import { links } from "../lib/links";
@@ -16,9 +16,10 @@ const id = new URLSearchParams(location.search).get("id") ?? "";
 /** Covers stay off once you've looked, also after the page is drawn again. */
 const seen = new Set<string>();
 let question: Discussion;
+let isAdmin = false;
 
 type Type = "discussion" | "reply";
-type Post = Pick<Reply, "id" | "author" | "body" | "hasSpoiler" | "createdAt" | "editedAt" | "isMine">;
+type Post = Pick<Reply, "id" | "author" | "body" | "isHidden" | "hasSpoiler" | "createdAt" | "editedAt" | "isMine">;
 
 function explain(problem: unknown) {
   const code = problem instanceof ApiError ? problem.code : undefined;
@@ -76,9 +77,13 @@ function draw(post: Post, type: Type) {
   get("when").textContent = timeAgo(new Date(post.createdAt), new Date()) + (post.editedAt ? `, ${t.edited}` : "");
   get("body").append(...markdown(post.body));
 
-  const covered = post.hasSpoiler && !post.isMine && !seen.has(post.id);
+  get("admin-tag").hidden = !post.author?.isAdmin;
+  get("hidden").hidden = !post.isHidden;
+  get("hidden").textContent = isAdmin ? t.hiddenAdmin : t.hidden;
+
+  const covered = post.hasSpoiler && !post.isMine && !post.isHidden && !seen.has(post.id);
   get("cover").hidden = !covered;
-  get("body").hidden = covered;
+  get("body").hidden = covered || (post.isHidden && !isAdmin);
   get("show").addEventListener("click", () => {
     seen.add(post.id);
     get("cover").hidden = true;
@@ -91,7 +96,9 @@ function draw(post: Post, type: Type) {
   get("pick").hidden = type !== "reply" || !question.isMine || post.isMine || question.acceptedReplyId !== null;
   get("unpick").hidden = !best || !question.isMine;
   get("edit").hidden = get("remove").hidden = !post.isMine;
-  get("report").hidden = post.isMine;
+  get("report").hidden = post.isMine || post.isHidden || isAdmin;
+  get("hide").hidden = !isAdmin;
+  get("hide").textContent = post.isHidden ? t.putBack : t.hide;
 
   const change = (button: HTMLElement, job: () => Promise<unknown>) =>
     void whileWorking(button, async () => {
@@ -104,6 +111,7 @@ function draw(post: Post, type: Type) {
     });
   get("pick").addEventListener("click", () => change(get("pick"), () => acceptReply(question.id, post.id)));
   get("unpick").addEventListener("click", () => change(get("unpick"), () => acceptReply(question.id, null)));
+  get("hide").addEventListener("click", () => change(get("hide"), () => decide({ targetType: type, targetId: post.id, decision: post.isHidden ? "keep" : "hide" })));
   get("report").addEventListener("click", () => {
     target = { type, id: post.id, thanks: get("thanks") };
     one("[data-report-says]").textContent = "";
@@ -216,6 +224,13 @@ addEventListener("beforeunload", (e) => {
   if (box.value.trim()) e.preventDefault();
 });
 
-void getMe().then(showAccount, () => {});
+// Who you are decides which buttons show, so that comes first. The question still loads without it.
+try {
+  const me = await getMe();
+  isAdmin = me.role === "admin";
+  showAccount(me);
+} catch {
+  // The question itself says what went wrong.
+}
 if (id) await start();
 else show("missing");

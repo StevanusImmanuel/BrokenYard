@@ -1,0 +1,100 @@
+---
+import CaseIcon from "./CaseIcon.astro";
+
+/**
+ * A dropdown that looks like the rest of the yard. Underneath is a normal select, which holds the value,
+ * goes along with the form, and takes over when there's no JavaScript.
+ */
+interface Props {
+  id: string;
+  name?: string;
+  /** The ID of the label's element. */
+  labelledby: string;
+  options: { value: string; label: string; icon?: number }[];
+}
+const { id, name, labelledby, options } = Astro.props;
+---
+
+<div data-select class="select relative">
+  <select id={id} name={name} class="field">{options.map((one) => <option value={one.value}>{one.label}</option>)}</select>
+  <button type="button" id={`${id}-box`} role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls={`${id}-list`} aria-labelledby={labelledby} hidden class="field box-button flex items-center gap-3 text-left">
+    <span data-picked class="min-w-0 flex-1 truncate">{options[0]?.label}</span>
+    <svg aria-hidden="true" viewBox="0 0 20 14" class="chevron w-[18px] flex-none" fill="none" stroke="#1E2B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 9 8-9" /></svg>
+  </button>
+  <ul id={`${id}-list`} role="listbox" aria-labelledby={labelledby} hidden class="list absolute inset-x-0 z-30">
+    {
+      options.map((one, i) => (
+        <li role="option" id={`${id}-${i}`} data-value={one.value} aria-selected={i === 0 ? "true" : "false"}>
+          {one.icon !== undefined && <span aria-hidden="true" class="w-[52px] flex-none"><CaseIcon n={one.icon} /></span>}
+          <span class="min-w-0 flex-1">{one.label}</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="check w-5 flex-none" fill="none" stroke="#1E2B2E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l6 6L20 5" /></svg>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import "../scripts/select";
+</script>
+
+<style>
+  .box-button:not([hidden]) {
+    display: flex;
+    cursor: pointer;
+  }
+  .box-button:hover {
+    background: var(--color-mist);
+  }
+  .chevron {
+    transition: rotate 0.2s;
+  }
+  [aria-expanded="true"] .chevron {
+    rotate: 180deg;
+  }
+  .list {
+    top: calc(100% + 6px);
+    max-height: min(340px, 60vh);
+    overflow-y: auto;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: url("../assets/grain.png"), var(--color-sheet);
+    box-shadow: 0 10px 0 -4px rgb(30 43 46 / 0.18);
+  }
+  .list.up {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  .list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 8px 16px;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .list li + li {
+    border-top: 1px solid var(--color-line);
+  }
+  .list li.on {
+    background: #f7df9e;
+  }
+  .list li[aria-selected="true"] {
+    font-weight: 600;
+  }
+  .list li:not([aria-selected="true"]) .check {
+    visibility: hidden;
+  }
+  /* Rolls down like the workshop door. */
+  :global(.motion) .list {
+    transform-origin: 50% 0;
+    animation: roll-down 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  :global(.motion) .list.up {
+    transform-origin: 50% 100%;
+  }
+  @keyframes roll-down {
+    from { transform: scaleY(0.4); opacity: 0; }
+  }
+</style>
