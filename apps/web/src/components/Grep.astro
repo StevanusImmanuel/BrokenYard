@@ -8,15 +8,17 @@ interface Props {
   tracker?: boolean;
   /** Asleep until you pet him or the yard gets power. */
   asleep?: boolean;
+  /** The mood he goes back to. */
+  rest?: "waiting" | "puzzled";
 }
-const { still = false, tracker = false, asleep = false } = Astro.props;
+const { still = false, tracker = false, asleep = false, rest = "waiting" } = Astro.props;
 const Tag = still ? "span" : "button";
 const attrs = still
   ? { "aria-hidden": "true" as const }
   : { type: "button" as const, "aria-label": asleep ? en.common.wakeGrep : en.common.petGrep, "data-grep": tracker ? "tracker" : asleep ? "sleeper" : "" };
 ---
 
-<Tag class="grep block w-full rounded-box leading-[0]" data-mood={asleep ? "asleep" : "waiting"} {...attrs}>
+<Tag class="grep block w-full rounded-box leading-[0]" data-mood={asleep ? "asleep" : rest} data-rest={rest} {...attrs}>
 <svg aria-hidden="true" viewBox="0 0 200 240" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 <g class="tail">
 <path d="M134 214C166 220 186 206 176 178" fill="none" stroke-width="7"/>
@@ -77,7 +79,7 @@ const attrs = still
   function settle(dog: HTMLElement) {
     const role = dog.dataset.grep;
     const sleeping = role === "sleeper" && document.documentElement.dataset.power !== "on";
-    dog.dataset.mood = sleeping ? "asleep" : role === "tracker" && picked() ? "sniffing" : "waiting";
+    dog.dataset.mood = sleeping ? "asleep" : role === "tracker" && picked() ? "sniffing" : (dog.dataset.rest ?? "waiting");
   }
 
   for (const dog of dogs) {
@@ -163,6 +165,14 @@ const attrs = still
   [data-mood="sniffing"] .brow-r { transform: translateY(5px) rotate(-12deg); }
   [data-mood="sniffing"] .face { transform: translate(-5px, 5px); }
   [data-mood="sniffing"] .nose { animation: sniff 0.3s ease-in-out 6; }
+
+  [data-mood="puzzled"] .head { transform: translate(4px, 1px) rotate(15deg); }
+  [data-mood="puzzled"] .ear { transform: rotate(16deg); }
+  [data-mood="puzzled"] .flop { transform: rotate(-14deg); }
+  [data-mood="puzzled"] .brow-l { transform: translateY(-6px); }
+  [data-mood="puzzled"] .brow-r { transform: translateY(5px) rotate(-8deg); }
+  [data-mood="puzzled"] .rest { display: none; }
+  [data-mood="puzzled"] .small { display: inline; }
 
   [data-mood="asleep"] .head { transform: translate(-3px, 25px) rotate(-7deg); }
   [data-mood="asleep"] .ear { transform: rotate(34deg); }

@@ -10,12 +10,14 @@ interface Props {
   current?: "sign-in";
   /** The part of the front page to open at. */
   start?: "about" | undefined;
+  /** The gate fills the screen by itself, so it has no footer, and it drives the cord. */
+  gate?: boolean;
 }
-const { title, description, current, start } = Astro.props;
+const { title, description, current, start, gate = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-power="off" data-start={start}>
+<html lang="en" data-power="off" data-start={start} data-gate={gate ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +31,7 @@ const { title, description, current, start } = Astro.props;
     <main>
       <slot />
     </main>
-    <Footer />
+    {!gate && <Footer />}
     <script>
       import "../scripts/yard";
     </script>

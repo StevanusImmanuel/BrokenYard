@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // Rules that hold for every public page.
-for (const path of ["/", "/about"]) {
+for (const path of ["/", "/about", "/sign-in", "/sign-in/ended", "/sign-in/cancelled"]) {
   for (const width of [320, 360, 768, 1024, 1280, 1920]) {
     test(`${path} spills nothing over the side at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

@@ -359,5 +359,52 @@
       "name": "WORKSHOP",
       "note": "Come in, it's open."
     }
+  },
+  "signIn": {
+    "title": "Sign in to BrokenYard",
+    "description": "Sign in with GitHub to pick a case and save your progress.",
+    "pass": "YARD PASS",
+    "passName": "Your name here",
+    "stamp": "COME IN",
+    "gate": "The yard gate, with a BrokenYard sign over it",
+    "hidden": "MIND THE BUGS",
+    "new": {
+      "heading": "Sign in to start fixing",
+      "intro": "We use your GitHub account to save your progress. New here? The same button sets you up."
+    },
+    "ended": {
+      "heading": "Welcome back",
+      "intro": "Use the same GitHub account and you'll pick up where you left off.",
+      "notice": "Your session ended",
+      "detail": "It happens after a while. Your progress is safe."
+    },
+    "cancelled": {
+      "heading": "Sign in to start fixing",
+      "intro": "We use your GitHub account to save your progress. New here? The same button sets you up.",
+      "notice": "You didn't finish signing in",
+      "detail": "That's fine, nothing was saved. Try again whenever you're ready."
+    },
+    "failed": {
+      "notice": "Sign-in isn't working right now",
+      "detail": "It's us, not you. Give it a minute and try again."
+    },
+    "going": "Taking you to GitHub…",
+    "stuck": "Nothing happening?",
+    "yourself": "Open GitHub yourself",
+    "noScript": "Signing in needs JavaScript. Turn it on and reload this page.",
+    "facts": [
+      [
+        "What we get",
+        "Your name, username, photo and email. Nobody else sees your email."
+      ],
+      [
+        "What we can't see",
+        "Your password, your code or your private repos."
+      ],
+      [
+        "If you change your mind",
+        "You can delete your account and your progress at any time."
+      ]
+    ]
   }
 }

@@ -23,6 +23,7 @@ const story = document.querySelector<HTMLElement>("[data-story]");
 const steps = all("[data-step-text]");
 
 function pullCord() {
+  if (root.hasAttribute("data-gate")) return;
   const room = root.scrollHeight - innerHeight;
   const done = room < 40 ? 1 : clamp(scrollY / room);
   cord?.style.setProperty("--pulled", String(done));
@@ -206,3 +207,6 @@ if (isFront) {
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
 update();
+
+// Keeps this file its own module, so its names stay private.
+export {};
