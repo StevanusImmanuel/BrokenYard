@@ -13,16 +13,17 @@ const redeploys = play === "redeploy";
 /** What the team sells: three boxes, each in its own color. */
 const goods = ["#7FB4DC", "#F0B92D", "#E8704F"];
 const t = en.casePage.scene;
+const proxied = play === "proxy";
 const kinds = parts.map((part) => part.kind).join(" ");
-// The only setup drawn so far. Case 03 needs a proxy.
-if (kinds !== "browser shop database") throw new Error(`SystemScene can't draw "${kinds}" yet`);
-const spots = ["spot-a", "spot-b", "spot-c"];
+const drawn = proxied ? "browser nginx shop database" : "browser shop database";
+if (kinds !== drawn) throw new Error(`The "${play}" scene draws "${drawn}", not "${kinds}"`);
+const spots = proxied ? ["spot-a", "spot-nginx", "spot-shop", "spot-c"] : ["spot-a", "spot-b", "spot-c"];
 const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
 ---
 
 <div data-scene={play} class:list={["scene", play, "relative mx-auto max-w-[1160px]"]}>
   <svg role="img" aria-label={`${t.label}: ${parts.map((part) => part.name).join(", ")}`} viewBox="0 0 1000 300" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <g fill="none" stroke-width="6"><path data-wire="in" d="M236 222C270 268 350 268 402 226" /></g>
+    <g fill="none" stroke-width="6"><path data-wire="in" d={proxied ? "M236 222C258 262 284 262 306 232" : "M236 222C270 268 350 268 402 226"} /></g>
 
     {/* The visitor's laptop, on a crate. */}
     <path d="M54 218h170v44H54z" fill="#DDAE74" /><path d="M54 232h170M92 218v44M186 218v44" fill="none" stroke-width="2.4" />
@@ -34,15 +35,36 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
 
     <g class="see gone" fill="none" stroke="#A9B6B1" stroke-width="3" stroke-dasharray="6 7"><path d="M78 128h34v34H78zM122 128h34v34h-34zM166 128h34v34h-34z" /><path d="M96 180h86" stroke="#A03A1C" stroke-width="5" stroke-dasharray="none" /></g>
 
+    <g class="see bad"><path d="M66 113h146v80H66z" fill="#F6F8F6" stroke="none" /><text x="139" y="158" text-anchor="middle" font-size="46" font-weight="700" font-family="var(--font-display)" fill="#8A2F15" stroke="none">502</text><path d="M92 174h94" stroke="#A9B6B1" stroke-width="5" /></g>
+
+    {/* Nginx: a booth at the entrance. Whoever comes in gets passed on. */}
+    {
+      proxied && (
+        <g>
+          <path d="M306 136h92v126h-92z" fill="#2F6F5A" /><path d="M296 118h112l-10 20h-92z" fill="#F6F8F6" /><path d="M320 152h64v42h-64z" fill="#FFE39A" />
+          <path d="M320 194h64v10h-64z" fill="#DDAE74" /><path d="M332 173h36M358 163l10 10-10 10" fill="none" stroke-width="5" /><path d="M322 220h60M322 236h60" fill="none" stroke-width="2.4" />
+          <path d="M398 178h12v24h-12z" fill="#1E2B2E" />
+        </g>
+      )
+    }
+
     {/* The shop. */}
-    <g transform="translate(400 24)">
+    <g transform={`translate(${proxied ? 520 : 400} 24)`}>
       <path d="M18 106h176v132H18z" /><path class="window" d="M34 144h80v50H34z" /><path d="M34 204h80" fill="none" />
       <path d="M130 146h48v92h-48z" fill="#C3DBE8" /><circle cx="169" cy="194" r="3" fill="#1E2B2E" />
       <path d="M10 82h192l8 40H2z" /><path d="M34 82h24l-4 40H26zM82 82h24v40H78zM130 82h24l2 40h-26zM178 82h24l8 40h-26z" fill="#E8704F" />
-      {!redeploys && <g class="shut"><path d="M52 158h44v22H52z" /><path d="M60 169h28" stroke-width="5" stroke="#A03A1C" /></g>}
+      {play === "visit" && <g class="shut"><path d="M52 158h44v22H52z" /><path d="M60 169h28" stroke-width="5" stroke="#A03A1C" /></g>}
       <path d="M194 156h14v24h-14z" fill="#1E2B2E" />
     </g>
-    {!redeploys && <g class="mail" stroke-width="2.4">
+    {
+      proxied && (
+        <g>
+          <path d="M524 152h14v28h-14z" fill="#8D9C98" /><path d="M518 150l24 32M542 150l-24 32" stroke="#A03A1C" stroke-width="4" /><path class="right-port" d="M524 210h14v28h-14z" />
+          {[["8080", 130], ["3000", 243]].map(([port, y]) => <g transform={`translate(474 ${y})`}><path d="M0 0h54v22H0z" /><text x="27" y="17" text-anchor="middle" font-size="17" font-weight="600" font-family="var(--font-mono)" fill="#1E2B2E" stroke="none">{port}</text></g>)}
+        </g>
+      )
+    }
+    {play === "visit" && <g class="mail" stroke-width="2.4">
       <path transform="translate(352 246) rotate(-14)" d={envelope} /><path transform="translate(378 250) rotate(9)" d={envelope} /><path transform="translate(366 230) rotate(3)" d={envelope} /><path transform="translate(636 250) rotate(12)" d={envelope} />
     </g>}
 
@@ -54,6 +76,8 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
         </g>
       )
     }
+
+    {proxied && <path d="M728 192C740 226 744 226 758 196" fill="none" stroke-width="7" />}
 
     {/* The database. */}
     <g data-drum>
@@ -95,10 +119,25 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
       width: 29%;
       white-space: normal;
     }
+    /* Four names have to share the room of three. */
+    .proxy .names {
+      font-size: 13px;
+    }
+    .proxy .names li {
+      width: 21%;
+    }
+    .proxy .names span {
+      padding-inline: 1px;
+    }
+    .proxy .names .spot-c {
+      left: 85%;
+    }
   }
   .spot-a { left: 14%; }
   .spot-b { left: 50.5%; }
   .spot-c { left: 82%; }
+  .spot-nginx { left: 35.2%; }
+  .spot-shop { left: 62.2%; }
   .crow {
     bottom: 71%;
     left: 53%;
@@ -129,6 +168,7 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   [data-screen="idle"] .idle,
   [data-screen="error"] .error,
   [data-screen="gone"] .gone,
+  [data-screen="bad"] .bad,
   [data-screen="ok"] .ok {
     visibility: visible;
   }
@@ -151,11 +191,17 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     opacity: 0;
   }
   /* Case 02: nothing is down, so the lights are on from the start. */
-  .redeploy :is(.window, .led) {
+  :is(.redeploy, .proxy) :is(.window, .led) {
     fill: var(--color-yellow-bright);
   }
   .redeploy .dog {
     left: 27%;
+  }
+  .scene.proxy .crow {
+    left: 65%;
+  }
+  .right-port {
+    fill: var(--color-yellow-bright);
   }
   .volume,
   .hook {

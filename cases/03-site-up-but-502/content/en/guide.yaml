@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: proxy
+open:
+  title: Open the shop
+  before: It's at
+  after: ". Every page gives you a 502."
+where: "`docker-compose.yml` says what runs. Nginx has its own settings in `nginx/shop.conf`. After changing those, run `docker compose restart web`."
+visit:
+  broken: Nginx let them in and knocked at the shop, but nobody opened. So Nginx told them 502.
+  fixed: Nginx knocks on the right door now, and the shop answers.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: nginx, name: Nginx, detail: Passes people on }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: PostgreSQL }
+checks:
+  - The home page opens through Nginx
+  - Products load through Nginx
+  - It still works after Nginx restarts
+tools:
+  - [docker compose ps, See what's running]
+  - [docker compose logs web, Read what Nginx is saying]
+  - [docker compose logs shop, Read what the shop is saying]
+  - [docker compose restart web, Make Nginx read its settings again]
+words:
+  - [Reverse proxy, "Takes requests from visitors and hands them to the app."]
+  - ["502", "The proxy is up, but it got no good answer from the app."]
+  - [Nginx, "A web server that often sits in front of an app."]
+  - [Port, "The number you knock on to reach an app. Every container has its own set, so 8080 on your laptop isn't 8080 in the shop."]

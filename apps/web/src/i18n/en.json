@@ -625,6 +625,11 @@
         "send": "Redeploy it",
         "sending": "Swapping the database…",
         "body": "The team just added three products. Redeploy the shop and keep an eye on them."
+      },
+      "proxy": {
+        "send": "Send a visitor",
+        "sending": "On the way…",
+        "body": "Visitors come in at Nginx, and Nginx passes them on to the shop. Send someone and see where they get stuck."
       }
     },
     "laptop": {

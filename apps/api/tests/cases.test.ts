@@ -22,7 +22,7 @@ test("starting a case gives a code, and the same one every time", async () => {
 
 test("cases that aren't ready, or don't exist, can't be started", async () => {
   const rani = await signIn("rani");
-  for (const id of ["03", "99", "nope"]) expect(await errorOf(rani(`/api/cases/${id}/session`, { method: "POST" })), id).toBe("NOT_FOUND");
+  for (const id of ["04", "99", "nope"]) expect(await errorOf(rani(`/api/cases/${id}/session`, { method: "POST" })), id).toBe("NOT_FOUND");
   expect(await errorOf(submit(rani, "K01-AAAA-AAAA"))).toBe("NOT_FOUND");
 });
 

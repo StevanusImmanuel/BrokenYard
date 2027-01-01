@@ -57,12 +57,12 @@ test("picking a case brings it to the bench and prints its work order", async ({
   await answer(page, samples.going!);
   await page.goto("/app");
   await expect(onBench(page, "01")).toBeVisible();
-  await page.getByRole("button", { name: /^Case 03\s?, The site is up, but it says 502, Soon$/ }).click();
-  await expect(onRail(page, "03")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Work order 03")).toBeVisible();
+  await page.getByRole("button", { name: /^Case 04\s?, The container runs, the browser disagrees, Soon$/ }).click();
+  await expect(onRail(page, "04")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Work order 04")).toBeVisible();
   await expect(page.getByText("You can't open this one yet.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Keep going" })).toBeHidden();
-  await expect(onBench(page, "03")).toBeVisible();
+  await expect(onBench(page, "04")).toBeVisible();
   await expect(onBench(page, "01")).toBeHidden();
   await expect(page.locator("[data-hoist]")).toBeHidden();
 });

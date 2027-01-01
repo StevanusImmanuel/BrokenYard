@@ -89,7 +89,7 @@ test("extra fields and cases that aren't open are refused", async () => {
   const rani = await signIn("rani");
   const body = { caseId: "01", title: "A fine question", body: "x", hasSpoiler: false };
   expect(await errorOf(rani("/api/discussions", { method: "POST", body: { ...body, authorId: "someone" } }))).toBe("INVALID_INPUT");
-  expect(await errorOf(rani("/api/discussions", { method: "POST", body: { ...body, caseId: "03" } }))).toBe("NOT_FOUND");
+  expect(await errorOf(rani("/api/discussions", { method: "POST", body: { ...body, caseId: "04" } }))).toBe("NOT_FOUND");
   expect(await errorOf(rani("/api/me", { method: "PATCH", body: { displayName: "R", username: "rani", bio: null, role: "admin" } }))).toBe("INVALID_INPUT");
 });
 

@@ -16,8 +16,8 @@ test("a first visit points at case 01, and only cases that are ready can be open
   await expect(next(page)).toContainText("Start here");
   await expect(next(page).getByRole("link")).toHaveAttribute("href", "/app/cases/shop-down-after-update");
   await expect(row(page, "01")).toContainText("Not started");
-  await expect(row(page, "03")).toContainText("Being built");
-  await expect(row(page, "03").getByRole("link")).toHaveCount(0);
+  await expect(row(page, "04")).toContainText("Being built");
+  await expect(row(page, "04").getByRole("link")).toHaveCount(0);
   await expect(page.getByText("0 of 7 fixed")).toBeVisible();
 });
 
@@ -31,11 +31,11 @@ test("a case in progress comes first", async ({ page }) => {
 
 test("with everything open fixed, it says what's coming", async ({ page }) => {
   const [shop] = samples.done!.progress;
-  await open(page, { ...samples.done!, progress: [shop!, { ...shop!, caseId: "02" }] });
+  await open(page, { ...samples.done!, progress: ["01", "02", "03"].map((caseId) => ({ ...shop!, caseId })) });
   await expect(page.getByText("You've fixed every case that's open")).toBeVisible();
-  await expect(page.getByText("Case 03 is being built.")).toBeVisible();
+  await expect(page.getByText("Case 04 is being built.")).toBeVisible();
   await expect(next(page)).toBeHidden();
-  await expect(page.getByText("2 of 7 fixed")).toBeVisible();
+  await expect(page.getByText("3 of 7 fixed")).toBeVisible();
   await expect(row(page, "01")).toContainText("Fixed");
 });
 

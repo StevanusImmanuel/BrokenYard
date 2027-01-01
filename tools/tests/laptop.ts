@@ -31,7 +31,7 @@ export async function download(folder: string) {
     /** Puts changed files over the ones in the case and applies them, like someone fixing it would. */
     apply: (from: string) => {
       cpSync(from, home, { recursive: true });
-      const result = run("docker", { args: ["compose", "up", "--detach", "--build"] });
+      const result = run("docker", { args: ["compose", "up", "--detach", "--build", "--force-recreate"] });
       if (result.status !== 0) throw new Error(result.output);
     },
   };

@@ -21,6 +21,15 @@ export function run(ms: number, step: (t: number) => void) {
   });
 }
 
+/** Moves someone along a cable, there or back. */
+export const walker = (visitor: Element) => (path: SVGPathElement, ms: number, back = false) => {
+  const length = path.getTotalLength();
+  return run(ms, (t) => {
+    const { x, y } = path.getPointAtLength(length * (back ? 1 - t : t));
+    visitor.setAttribute("transform", `translate(${x} ${y - 20})`);
+  });
+};
+
 /** What the case page asks of a drawing, whatever it plays. */
 export interface Scene {
   /** Shows it fixed or broken, without any animation. */

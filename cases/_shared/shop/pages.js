@@ -26,6 +26,9 @@ ${wiring}
 </html>
 `;
 
+/** The same page for visitors who came in through Nginx, with Nginx on the wires. */
+export const throughNginx = (html) => html.replace("<li>The shop</li>", '<li>Nginx</li><li class="wire"><i></i></li><li>The shop</li>');
+
 export const homePage = () =>
   page(
     "Corner Shop",

@@ -4,7 +4,7 @@ Fix broken servers before it's your job to.
 
 BrokenYard gives you small systems that are already broken. Run one on your laptop with Docker, find out why, and fix it.
 
-**It's still being built.** Everything works on a laptop, with two cases to solve, but it isn't online yet.
+**It's still being built.** Everything works on a laptop, with three cases to solve, but it isn't online yet.
 
 ## How it'll work
 

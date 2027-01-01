@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
 import pg from "pg";
-import { homePage, missingPage, noProductsPage, productsPage } from "./pages.js";
+import { homePage, missingPage, noProductsPage, productsPage, throughNginx } from "./pages.js";
 
 const { PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD } = process.env;
 const database = `${DB_HOST}:${DB_PORT}`;
@@ -66,6 +66,7 @@ createServer(async (request, response) => {
     if (!isNoise) console.error(`Can't reach the database at ${database} (${explain(error)})`);
     reply = path === "/health" ? { status: 503, type: "text/plain", body: "no database" } : html(500, noProductsPage());
   }
+  if (reply.type === "text/html" && request.headers["x-forwarded-for"]) reply.body = throughNginx(reply.body);
   if (!isNoise) console.log(`${request.method} ${path} ${reply.status}`);
   response.writeHead(reply.status, { "content-type": `${reply.type}; charset=utf-8`, ...(reply.location && { location: reply.location }) }).end(reply.body);
 }).listen(Number(PORT), () => console.log(`The shop is open on port ${PORT}. Its database should be at ${database}.`));

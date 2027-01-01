@@ -165,6 +165,9 @@ service_of() { docker inspect --format '{{ index .Config.Labels "com.docker.comp
 # Prints a page of the shop, or nothing when it gives an error.
 visit() { curl --silent --fail --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT$1"; }
 
+# The number a page answers with, like 200 or 502.
+status_of() { curl --silent --noproxy '*' --max-time 10 --write-out '\n%{http_code}' "http://127.0.0.1:$PORT$1" | tail -n 1; }
+
 # Whether the shop says anything at all, even an error.
 shop_answers() { curl --silent --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT" >/dev/null; }
 
@@ -190,6 +193,8 @@ wait_for() {
 }
 
 PASSED=0 TOTAL=0 HINT='' WHY=''
+# A case can say something else here, when that isn't enough.
+APPLY="Changed a file? Run docker compose up -d first, so Docker picks it up."
 because() { WHY=$1; }
 
 # step "<when it works>" "<when it doesn't>" <which hint helps> <command>
@@ -232,7 +237,7 @@ check() {
   . .brokenyard/check.sh
 
   say ""
-  [ "$PASSED" -eq "$TOTAL" ] || stop "$PASSED of $TOTAL passing. Stuck? Hint $HINT on the case page helps with this one." "Changed a file? Run docker compose up -d first, so Docker picks it up."
+  [ "$PASSED" -eq "$TOTAL" ] || stop "$PASSED of $TOTAL passing. Stuck? Hint $HINT on the case page helps with this one." "$APPLY"
   say '   __' ' /|o \_____/' ' \|_=_    |' '    |_|--|_|' ''
   say "$PASSED of $TOTAL passing. Here's your code:" "" "${BOLD}$(completion_code "$session")${PLAIN}"
 }

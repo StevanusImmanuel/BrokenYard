@@ -5,4 +5,4 @@ level: beginner
 topics: [reverse proxy]
 hints: 3
 salt: corner-shop-03
-published: false
+published: true

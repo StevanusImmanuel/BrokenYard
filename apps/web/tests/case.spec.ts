@@ -203,7 +203,7 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   const body = await reply.body();
   expect(body.subarray(0, 2).toString()).toBe("PK");
   expect(body.includes("docker-compose.yml")).toBe(true);
-  expect((await request.get("/app/downloads/03-site-up-but-502.zip")).status()).toBe(404);
+  expect((await request.get("/app/downloads/04-container-runs-browser-disagrees.zip")).status()).toBe(404);
 });
 
 const clock = (page: Page) => page.locator("[data-clock]");
@@ -319,4 +319,27 @@ test("case 02 loses the products on every redeploy, until it's fixed", async ({ 
   await expect(page.locator("[data-volume]")).toBeVisible();
   await expect(scene).toHaveAttribute("data-screen", "ok");
   await expect(page.locator("[data-good]").first()).toBeVisible();
+});
+
+test("case 03 shows a 502, then the shop once Nginx knocks on the right port", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 800 });
+  const reply = (account: Me) => page.route("/api/**", (route) => route.fulfill({ json: route.request().url().endsWith("debrief") ? debrief : account }));
+  await reply(samples.first!);
+  await page.goto("/app/cases/site-up-but-502");
+  const scene = page.locator("[data-scene]");
+  await page.getByRole("button", { name: "Send a visitor" }).click();
+  await expect(scene).toHaveAttribute("data-screen", "bad");
+  await expect(page.getByText("So Nginx told them 502.")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  // No name covers another, even on a small phone.
+  const boxes = await Promise.all((await scene.locator(".names li > span").all()).map((name) => name.boundingBox()));
+  for (let i = 1; i < boxes.length; i += 1) expect(boxes[i]!.x).toBeGreaterThanOrEqual(boxes[i - 1]!.x + boxes[i - 1]!.width);
+
+  const [shop] = samples.done!.progress;
+  await page.unroute("/api/**");
+  await reply({ ...samples.done!, progress: [{ ...shop!, caseId: "03" }] });
+  await page.reload();
+  await expect(scene).toHaveAttribute("data-screen", "ok");
 });
