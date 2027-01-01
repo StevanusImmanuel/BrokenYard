@@ -10,7 +10,7 @@ Most people fix their first broken server when it's a real one, with someone wai
 
 It gives you a small shop that's already broken. You run it on your own laptop with Docker, find out why, and fix it. There are **20 cases**, from a shop that can't find its database to a night where three things are wrong at once.
 
-It's free, and nothing you break in here matters.
+**Try it at [brokenyard.pages.dev](https://brokenyard.pages.dev).** It's free, and nothing you break in here matters.
 
 <p align="center"><img src=".github/readme/dashboard.png" width="88%" alt="The dashboard: cases hang from a rail, and the next one lies on the workbench under a lamp"></p>
 
