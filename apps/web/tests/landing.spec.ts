@@ -39,6 +39,8 @@ test("a tag on the scrap pile points at its case", async ({ page }) => {
   await expect(page.locator("#case-02")).toBeInViewport();
   await expect(page.locator("#case-02")).not.toHaveCSS("box-shadow", "none");
   await expect(page.locator("#case-01")).toHaveCSS("box-shadow", "none");
+  // It stops where that case has come to rest.
+  await expect(page.locator("[data-rider]", { has: page.locator("#case-02") })).toHaveCSS("transform", "none");
   await expect(grep).toHaveAttribute("data-mood", "sniffing");
 });
 
@@ -106,23 +108,77 @@ test.describe("the opening screen", () => {
   });
 });
 
-test("the check fails, you plug the cable in, and the code comes out", async ({ page }) => {
+/** Scrolls to where the part around `selector` has held still for this much of its time. */
+const holdAt = (page: Page, selector: string, p: number) =>
+  page.locator(selector).first().evaluate((el, at) => {
+    const pin = el.closest<HTMLElement>("[data-pin]")!;
+    const body = pin.firstElementChild as HTMLElement;
+    scrollTo({ top: pin.getBoundingClientRect().top + scrollY - parseFloat(body.style.top) + at * (pin.offsetHeight - body.offsetHeight), behavior: "instant" });
+  }, p);
+
+test("scrolling runs the check, plugs the cable in, and brings the code out", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator("[data-check]");
-  await scene.scrollIntoViewIfNeeded();
-  await expect(scene.getByText("1 of 3 passing. Stuck? Open hint 2.")).toBeVisible({ timeout: 8000 });
-  await expect(scene.getByText("K01-418B-AE6B")).toBeHidden();
-  await scene.getByRole("button", { name: "Plug the cable back in" }).click();
-  await expect(scene.getByText("K01-418B-AE6B")).toBeVisible({ timeout: 8000 });
+  const stuck = scene.getByText("1 of 3 passing. Stuck? Open hint 2.");
+  const code = scene.getByText("K01-418B-AE6B");
+  await holdAt(page, "[data-check]", 0.3);
+  await expect(stuck).toBeVisible();
+  await expect(code).toBeHidden();
+  const before = await scene.boundingBox();
+  await holdAt(page, "[data-check]", 0.97);
+  await expect(code).toBeVisible();
+  await expect(stuck).toBeHidden();
+  // It held still all that time.
+  expect((await scene.boundingBox())!.y).toBeCloseTo(before!.y, 0);
+
+  // The button takes you back and forth through the same scene.
   await scene.getByRole("button", { name: "Break it again" }).click();
-  await expect(scene.getByText("1 of 3 passing. Stuck? Open hint 2.")).toBeVisible({ timeout: 8000 });
+  await expect(stuck).toBeVisible();
+  await scene.getByRole("button", { name: "Plug the cable back in" }).click();
+  await expect(code).toBeVisible();
+});
+
+test("without motion nothing holds still, and the button still works", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  expect(await page.locator("[data-pin]").evaluateAll((all) => all.filter((el) => el.style.height).length)).toBe(0);
+  const scene = page.locator("[data-check]");
+  await expect(scene.getByText("1 of 3 passing. Stuck? Open hint 2.")).toBeVisible();
+  await scene.getByRole("button", { name: "Plug the cable back in" }).click();
+  await expect(scene.getByText("K01-418B-AE6B")).toBeVisible();
+  await expect(page.locator("#case-03")).toBeVisible();
+});
+
+test("the cases and badges have all arrived by the time the page moves on", async ({ page }) => {
+  await page.goto("/");
+  for (const thing of ["[data-rider]", "[data-medal]"]) {
+    await holdAt(page, thing, 0);
+    await expect(page.locator(thing).last()).not.toHaveCSS("transform", "none");
+    await holdAt(page, thing, 1);
+    for (const one of await page.locator(thing).all()) {
+      await expect(one).toHaveCSS("transform", "none");
+      await expect(one).toHaveCSS("opacity", "1");
+    }
+  }
+});
+
+test("scrolling pushes the belt, and it stops with a crate under the lamp", async ({ page }) => {
+  await page.goto("/");
+  const line = page.locator("[data-conveyor]");
+  await holdAt(page, "[data-conveyor]", 0.05);
+  await expect(line.locator("h4:visible")).toHaveText("The shop went down after an update");
+  await page.mouse.move(20, 400);
+  await page.mouse.wheel(0, 360);
+  await expect(line).not.toHaveClass(/moving/);
+  await expect(line.locator("h4:visible")).not.toHaveText("The shop went down after an update");
+  await expect(line.locator("[data-crate].here")).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
 });
 
 test("the belt moves by itself until you pick a case", async ({ page }) => {
   await page.goto("/");
   const line = page.locator("[data-conveyor]");
   const now = line.locator("h4:visible");
-  await line.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await holdAt(page, "[data-conveyor]", 0);
   await expect(now).toHaveText("The shop went down after an update");
   await expect(now).toHaveText("Every deploy wipes the data", { timeout: 9000 });
 

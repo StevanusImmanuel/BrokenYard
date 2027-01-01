@@ -16,8 +16,8 @@ o'')}____//
  ` + "`_/      )\n (_(_/-(_/";
 ---
 
-<div data-check class="check mt-10 grid items-end gap-x-[clamp(28px,4vw,60px)] gap-y-10 lg:grid-cols-[380px_minmax(0,1fr)]">
-  <div class="place relative mx-auto w-full max-w-[250px] lg:max-w-[380px]">
+<div data-check class="check grid items-end gap-x-[clamp(28px,4vw,60px)] gap-y-5 pt-10 max-lg:pt-7 lg:grid-cols-[380px_minmax(0,1fr)]">
+  <div class="place relative mx-auto w-full max-w-[min(138px,20svh)] lg:max-w-[min(380px,54svh)]">
     <div class="absolute bottom-[91.6%] left-[14%] z-10 w-[22%]"><div class="bird"><Cron /></div></div>
     <svg aria-hidden="true" viewBox="0 0 380 540" class="relative block h-auto w-full overflow-visible" fill="#253539" stroke="#0B1214" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
       <path d="M18 34h300v490H18z" fill="#3B4D51" /><path d="M34 50h268v458H34z" fill="#11191B" /><path d="M30 524h40v14H30zM266 524h40v14h-40z" fill="#3B4D51" />
@@ -52,7 +52,7 @@ o'')}____//
       <p data-check-state class="text-[17px] leading-[1.5] font-semibold text-sheet">{t.before.title}</p>
       <span aria-hidden="true" class="w-[58px] max-sm:hidden"></span>
     </div>
-    <div data-runs class="runs px-[clamp(16px,2.4vw,30px)] py-[clamp(18px,2.4vw,28px)]">
+    <div data-runs class="runs px-[clamp(16px,2.4vw,30px)] py-[clamp(13px,2.4vw,28px)]">
       {
         runs.map(([name, run]) => (
           <div data-run={name}>
@@ -65,7 +65,7 @@ o'')}____//
         ))
       }
     </div>
-    <div data-check-controls hidden class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-[#3b4d51] bg-[#253539] px-4 py-3"><button type="button" data-check-go data-fix={t.fix} data-break={t.break} class="press act font-sans">{t.fix}</button><p data-check-tip data-fix={t.fixTip} data-break={t.breakTip} class="min-w-0 flex-[1_1_220px] font-sans text-[17px] leading-[1.4]">{t.fixTip}</p></div>
+    <div data-check-controls hidden class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-[#3b4d51] bg-[#253539] px-4 py-3"><button type="button" data-check-go data-fix={t.fix} data-break={t.break} class="press act font-sans">{t.fix}</button><p data-check-tip data-fix={t.fixTip} data-break={t.breakTip} class="min-w-0 flex-[1_1_220px] font-sans max-sm:hidden text-[17px] leading-[1.4]">{t.fixTip}</p></div>
   </div>
 </div>
 
@@ -81,6 +81,12 @@ o'')}____//
     background: repeating-linear-gradient(transparent 0 3px, rgb(255 255 255 / 0.018) 3px 4px) #141d1f;
     font: 15.5px/1.85 var(--font-mono);
     box-shadow: 0 0 0 6px #0b1214;
+  }
+  @media (width < 640px) {
+    .screen {
+      font-size: 15px;
+      line-height: 1.6;
+    }
   }
   .knob {
     width: 13px;

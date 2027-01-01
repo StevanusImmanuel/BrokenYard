@@ -12,7 +12,7 @@ const t = en.landing.cases.line;
 const plain = (text: string) => text.replaceAll("`", "");
 ---
 
-<div data-conveyor class="mt-10 scroll-mt-[76px]">
+<div data-conveyor class="pb-1 scroll-mt-[76px]">
   <div aria-hidden="true" class="stage">
     <div class="arch">
       <div class="bird absolute"><Cron /></div>
@@ -127,6 +127,12 @@ const plain = (text: string) => text.replaceAll("`", "");
     border-bottom: 3px solid var(--color-ink);
     background: radial-gradient(circle, var(--color-sheet) 3px, var(--color-ink) 3.5px 5px, #c7d1cd 5.5px 12px, var(--color-ink) 12.5px 14px, transparent 14.5px) 0 0 / 44px 31px #8fa0a0;
   }
+  /* Low screens need room for the paperwork too. */
+  @media (width >= 768px) and (height < 790px) {
+    .stage {
+      zoom: 0.74;
+    }
+  }
   .desk {
     display: grid;
     align-items: end;
@@ -137,7 +143,7 @@ const plain = (text: string) => text.replaceAll("`", "");
   .sheet {
     position: relative;
     margin-top: 30px;
-    padding: 30px clamp(18px, 3vw, 34px) 26px;
+    padding: 28px clamp(18px, 3vw, 34px) 22px;
   }
   .clamp {
     position: absolute;

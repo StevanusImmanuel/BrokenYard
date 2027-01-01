@@ -1,0 +1,18 @@
+---
+/** Holds still for a moment while you scroll, so the scroll can play what's inside. See scripts/pins.ts. */
+interface Props {
+  /** How long it holds, in screens. */
+  hold: number;
+  /** How far before that the scene already starts, in screens. */
+  lead?: number;
+  /** Only on screens at least this wide. */
+  from?: number;
+  /** The quickest it may play, in scenes per second. */
+  speed?: number;
+  /** What to do when it doesn't fit on the screen: hold with its top in view (on a phone), or don't hold. Otherwise its bottom stays in view. */
+  tooTall?: "top" | "skip";
+}
+const { hold, lead = 0, from, speed, tooTall } = Astro.props;
+---
+
+<div data-pin={hold} data-lead={lead} data-from={from} data-speed={speed} data-too-tall={tooTall}><div><slot /></div></div>

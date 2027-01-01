@@ -1,5 +1,7 @@
 // Everything on the front page that moves with the scroll. Nothing here is needed to read the page:
 // without JavaScript, or with motion turned down, it all shows in its final place.
+import { scrollFor } from "./pins";
+
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
@@ -12,7 +14,7 @@ const drifters = all("[data-drift]").map((el) => ({
   fromBottom: el.hasAttribute("data-from-bottom"),
 }));
 const swayers = all("[data-sway]").map((el) => ({ el, amount: Number(el.dataset.sway) }));
-const scrubbed = all("[data-scrub]");
+const scrubbed = all("[data-scrub]").filter((el) => scrollFor(el, 0) === undefined);
 const cron = all("[data-perch]");
 const cord = document.querySelector<HTMLElement>("[data-cord]");
 const aboutLink = document.querySelector<HTMLElement>("[data-about-link]");
@@ -149,7 +151,12 @@ function goTo(id: string, behavior: ScrollBehavior) {
   const target = id === "top" ? document.body : document.getElementById(id);
   if (!target) return;
   if (id === "top") scrollTo({ top: 0, behavior });
-  else target.scrollIntoView({ behavior });
+  else {
+    // Inside a part that holds still, go to where its scene is over and everything has arrived.
+    const top = scrollFor(target, 0.99);
+    if (top === undefined) target.scrollIntoView({ behavior });
+    else scrollTo({ top, behavior });
+  }
   target.tabIndex = -1;
   target.focus({ preventScroll: true });
 }
@@ -200,6 +207,3 @@ if (isFront) {
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
 update();
-
-// Keeps this file its own module, so its names stay private.
-export {};

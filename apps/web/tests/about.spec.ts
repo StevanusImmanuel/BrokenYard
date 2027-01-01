@@ -87,7 +87,7 @@ test("the code slides through the slot as you scroll", async ({ page }) => {
   expect(await progress(page, "code")).toBe(0);
   await page
     .locator("[data-scrub='code']")
-    .evaluate((el) => scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: "instant" }));
+    .evaluate((el) => scrollBy({ top: el.closest("[data-pin]")!.getBoundingClientRect().bottom - innerHeight, behavior: "instant" }));
   await expect.poll(() => progress(page, "code")).toBe(1);
 });
 

@@ -1,11 +1,14 @@
 // The belt on the front page. Moves one crate at a time, and goes wherever you send it.
 import { run, wait } from "./motion";
+import { scrollFor } from "./pins";
 
 const line = document.querySelector<HTMLElement>("[data-conveyor]");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** One crate and the gap after it. */
 const PITCH = 176;
 const REST = 4200;
+/** How far you scroll to push it one crate on. */
+const PUSH = 90;
 
 if (line) {
   const one = <T extends HTMLElement>(selector: string) => line.querySelector<T>(selector)!;
@@ -18,6 +21,8 @@ if (line) {
   let at = 0;
   /** Where it's heading. Picking twice in a row goes two crates on. */
   let goal = 0;
+  /** Waits for the scroll to stop pushing. */
+  let pushed = 0;
   let turn = 0;
   let running = !calm.matches;
   let inView = false;
@@ -38,6 +43,7 @@ if (line) {
   }
 
   async function go(to: number) {
+    clearTimeout(pushed);
     const mine = (turn += 1);
     const from = at;
     goal = wrap(to);
@@ -70,7 +76,7 @@ if (line) {
   async function keepGoing() {
     for (;;) {
       await wait(REST);
-      if (running && inView && !held && !document.hidden) await go(at + 1);
+      if (running && inView && !held && !line!.classList.contains("moving") && !document.hidden) await go(at + 1);
     }
   }
 
@@ -85,10 +91,42 @@ if (line) {
   });
   rows.forEach((row, i) =>
     row.addEventListener("click", () => {
-      line.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+      const top = scrollFor(line, 0.5);
+      sent = Date.now();
+      if (top === undefined) line.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+      else scrollTo({ top, behavior: "smooth" });
       void pick(i);
     }),
   );
+  // While this part of the page holds still, scrolling pushes the belt.
+  // Counted from where it starts to hold, because the page above can still get longer while it loads.
+  const inHold = () => {
+    const start = scrollFor(line, 0) ?? 0;
+    return Math.min((scrollFor(line, 1) ?? 0) - start, Math.max(0, scrollY - start));
+  };
+  let lastY = inHold();
+  let sent = 0;
+  const letGo = () => void go(Math.round(at));
+  if (!calm.matches)
+    addEventListener(
+      "scroll",
+      () => {
+        // Only what you scroll while it holds counts, so jumping past it doesn't send the crates flying.
+        const now = inHold();
+        const moved = now - lastY;
+        lastY = now;
+        // Not when a case on the list sent you here. Then the belt already knows where to go.
+        if (Date.now() - sent < 1400 || !moved) return;
+        turn += 1;
+        at += moved / PUSH;
+        line.classList.add("moving");
+        place(at);
+        clearTimeout(pushed);
+        pushed = window.setTimeout(letGo, 130);
+      },
+      { passive: true },
+    );
+
   // Nobody likes a page that turns while they're reading it.
   const sheet = one(".sheet");
   sheet.addEventListener("pointerenter", () => (held = true));

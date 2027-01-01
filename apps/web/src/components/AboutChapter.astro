@@ -8,6 +8,7 @@ import CodeCrossing from "./CodeCrossing.astro";
 import CrewCard from "./CrewCard.astro";
 import Cron from "./Cron.astro";
 import Grep from "./Grep.astro";
+import Pin from "./Pin.astro";
 import ShopScene from "./ShopScene.astro";
 import TidyShop from "./TidyShop.astro";
 import Workbench from "./Workbench.astro";
@@ -85,10 +86,12 @@ const title = "text-[clamp(40px,4.4vw,60px)] leading-none text-balance";
         </p>
       </div>
     </div>
-    <figure class="mt-10">
+    <Pin hold={0.75} lead={0.3}>
+    <figure class="pt-9">
       <CodeCrossing />
       <figcaption class="mt-4 text-center text-balance">{t.how.caption}</figcaption>
     </figure>
+    </Pin>
   </div>
 </section>
 
