@@ -23,6 +23,7 @@ tools:
   - [docker compose exec shop sh, Step inside the container]
   - [docker compose up -d, Apply a change you made]
 words:
+  - [Service, "One entry under services in docker-compose.yml. Its name is also its address for the others."]
   - [Container, "One app running in its own box, with its own files and its own network."]
   - [Compose, "Starts a group of containers together, from one file."]
   - [Port, "The number you knock on to reach an app. This shop uses 8080."]

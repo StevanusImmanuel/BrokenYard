@@ -11,6 +11,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 PROJECT="brokenyard-$CASE_ID"
 SESSION_FILE=.brokenyard/session
 # Stops Git Bash on Windows from turning paths inside containers into Windows paths.
+# It also means curl there can't write to /dev/null, so this script only ever uses > /dev/null.
 export MSYS_NO_PATHCONV=1 DOCKER_CLI_HINTS=false
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -48,7 +49,7 @@ is_running() { [ -n "$(docker ps --quiet --filter "label=com.docker.compose.proj
 
 # curl ends with 7 when nobody is listening. If it's our own shop that answers, that's fine too.
 port_is_free() {
-  curl --silent --noproxy '*' --max-time 3 --output /dev/null "http://127.0.0.1:$PORT"
+  curl --silent --noproxy '*' --max-time 3 "http://127.0.0.1:$PORT" >/dev/null
   [ $? -eq 7 ] || [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" --filter "publish=$PORT" 2>/dev/null)" ]
 }
 
@@ -81,7 +82,8 @@ start() {
     case $1 in
       --session) session=${2:-}; shift ;;
       --session=*) session=${1#--session=} ;;
-      *) stop "I don't know \"$1\"." "Copy the whole start command from the case page." ;;
+      -*) stop "I don't know \"$1\"." "Just the code works too: ./yard start YOURCODE" ;;
+      *) session=$1 ;;
     esac
     shift
   done
@@ -162,7 +164,7 @@ service_of() { docker inspect --format '{{ index .Config.Labels "com.docker.comp
 visit() { curl --silent --fail --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT$1"; }
 
 # Whether the shop says anything at all, even an error.
-shop_answers() { curl --silent --noproxy '*' --max-time 10 --output /dev/null "http://127.0.0.1:$PORT"; }
+shop_answers() { curl --silent --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT" >/dev/null; }
 
 # Gives something up to 30 seconds to start working.
 wait_for() {

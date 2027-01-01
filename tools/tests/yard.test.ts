@@ -28,8 +28,14 @@ test.each([
   }
 });
 
+test("curl never gets a path it can't use in Git Bash on Windows", () => {
+  const script = readFileSync(join(laptop.home, "yard"), "utf8") + readFileSync(join(laptop.home, ".brokenyard/check.sh"), "utf8");
+  for (const line of script.split("\n").filter((one) => /^[^#]*\bcurl -/.test(one))) expect(line).not.toMatch(/(--output|-o) \S|[^>]\/dev\/null/);
+});
+
 test("needs a session code that looks like one", () => {
   expect(laptop.yard("start")).toMatchObject({ status: 1, output: expect.stringContaining("You need a session code") });
+  expect(laptop.yard(`start --sesion ${SESSION}`)).toMatchObject({ status: 1, output: expect.stringContaining("./yard start YOURCODE") });
   for (const code of ["AB12", "AB12CD345", "AB12CDI0", "AB12CD3;", "$(id)abc", "--session"]) {
     expect(laptop.yard(`start --session ${code}`), code).toMatchObject({ status: 1, output: expect.stringContaining("doesn't look like a session code") });
   }
@@ -58,7 +64,7 @@ test("a whole visit: start, mess up, reset, clean, and other containers stay", (
   const image = /FROM (\S+)/.exec(readFileSync(join(laptop.home, "shop/Dockerfile"), "utf8"))![1]!;
   docker("run", "--detach", "--rm", "--name", "somebody-elses", image, "sleep", "600");
   try {
-    const started = laptop.yard("start --session ab12cd34");
+    const started = laptop.yard("start ab12cd34");
     expect(started.output).toContain("Open http://localhost:8080");
     expect(started.output).toContain("The products page is the broken one.");
     expect(readFileSync(join(laptop.home, ".brokenyard/session"), "utf8").trim()).toBe(SESSION);

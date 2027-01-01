@@ -1,25 +1,53 @@
+import { cat, logo, mouse, product, storefront, street, web } from "./art.js";
+
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const style = `
-  body { margin: 0; background: #f3efe4; color: #24302f; font: 19px/1.6 system-ui, sans-serif; }
-  header { padding: 20px max(20px, 50vw - 340px); background: #1f5b43; }
-  header a { color: #fff; font-size: 26px; font-weight: 700; text-decoration: none; }
-  main { max-width: 680px; margin: auto; padding: 24px 20px 60px; }
-  h1 { font-size: 34px; }
-  ul { padding: 0; list-style: none; }
-  li { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #c9c2ae; }
-  a { color: #1f5b43; }
-`;
+/** What's running, drawn along the bottom of every page. public/shop.js keeps it up to date. */
+const wiring = `<aside class="wiring" data-wiring>
+  <ol><li>Your browser</li><li class="wire"><i></i></li><li>The shop</li><li class="wire" data-wire><i></i></li><li data-database>The database</li></ol>
+  <p role="status" data-status>Checking the database…</p>
+</aside>`;
 
-export const page = (title, body) => `<!doctype html>
+const page = (title, name, body) => `<!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${title}</title>
-<style>${style}</style>
-<header><a href="/">Corner Shop</a></header>
-<main><h1>${title}</h1>${body}</main>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/public/style.css">
+<script type="module" src="/public/shop.js"></script>
+</head>
+<body class="${name}">
+<header><a href="/">${logo}Corner Shop</a><a href="/products">Products</a></header>
+<main>${body}</main>
+${wiring}
+</body>
 </html>
 `;
 
-export const productList = (products) => `<ul>${products.map(({ name, price_cents }) => `<li><span>${escape(name)}</span><b>$${(price_cents / 100).toFixed(2)}</b></li>`).join("")}</ul>`;
+export const homePage = () =>
+  page(
+    "Corner Shop",
+    "home",
+    `${street}<div class="front"><div class="words"><h1>Open until late</h1><p>Noodles at midnight, batteries when the remote dies. We've got you.</p><a class="button" href="/products">Step inside</a></div><div class="building">${storefront}${cat}</div></div>`,
+  );
+
+const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+export const productsPage = (products) =>
+  page(
+    "Products",
+    "inside",
+    `<div class="room"><div class="top"><h1>On the shelves</h1>${cat}</div><ul class="shelves">${products.map(({ name, price_cents, picture }) => `<li>${product(picture)}<span class="tag"><span>${escape(name)}</span><b>${money(price_cents)}</b></span></li>`).join("")}</ul></div>`,
+  );
+
+/** The shop itself is fine when this shows. It just can't get to its products. */
+export const noProductsPage = () =>
+  page(
+    "We can't get to our products",
+    "inside dark",
+    `<div class="room"><div class="top"><h1>Who turned off the lights?</h1>${cat}</div><div class="note"><p><b>Error 500.</b> The shop is running, but its database didn't answer. That's where all the products are.</p><p>The shop writes down what went wrong in its logs. Leave this page open while you fix it: the lights come back on by themselves.</p></div><ul class="shelves" aria-hidden="true">${[web, "", "", "", "", "", mouse, ""].map((found) => `<li>${found}</li>`).join("")}</ul><div class="torch" aria-hidden="true"></div></div>`,
+  );
+
+export const missingPage = () => page("Nothing here", "inside", `<div class="room"><div class="top"><h1>We don't sell that</h1>${cat}</div><p>There's no page at this address. <a href="/">Back to the front door</a></p></div>`);
