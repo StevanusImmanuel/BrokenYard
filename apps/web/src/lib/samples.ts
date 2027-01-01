@@ -5,7 +5,7 @@ const member = { bio: null, role: "member" as const, reportsWaiting: 0, bestAnsw
 const rani = { ...member, username: "ranip", displayName: "Rani Putri" };
 const yesterday = new Date(Date.now() - 86_400_000).toISOString();
 const today = new Date(Date.now() - 1_800_000).toISOString();
-const shop = { caseId: "01", sessionCode: "AB12CD34", startedAt: yesterday, clock: { ms: 0, isRunning: false }, bestMs: null, isAgain: false };
+const shop = { caseId: "01", sessionCode: "AB12CD34", startedAt: yesterday, clock: { ms: 0, isRunning: false }, bestMs: null, isAgain: false, hintsThisTime: 1 };
 const lesson = "Inside a container, localhost means that container.";
 
 export const samples: Record<string, Me> = {

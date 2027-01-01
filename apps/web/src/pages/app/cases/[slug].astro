@@ -53,7 +53,7 @@ const dev = import.meta.env.DEV;
       <section data-debrief hidden class={`${card} mb-8 scroll-mt-[90px]`} aria-labelledby="debrief">
         <div data-solved-scene class="not-empty:mb-6"></div>
         <h2 id="debrief" tabindex="-1" data-solved={t.debrief.solved} data-gave-up={t.debrief.gave_up} class="text-[clamp(32px,4vw,44px)] leading-[1.05] text-balance"></h2>
-        <p data-time hidden class="time-card mt-5"><b data-took class="font-display text-[30px] leading-[1.1] font-semibold"></b><span data-best class="text-[17px]"></span></p>
+        <p data-time hidden class="time-card mt-5"><b data-took class="font-display text-[30px] leading-[1.1] font-semibold"></b><span data-used class="text-[17px]"></span><span data-best class="text-[17px] font-semibold empty:hidden"></span></p>
         <div data-explained>
           <p data-what class="mt-4 text-[19px]"></p>
           <h3 class={`${sub} mt-6`}>{t.debrief.change}</h3>

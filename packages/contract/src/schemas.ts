@@ -34,7 +34,10 @@ export const clockEdit = z.strictObject({ isRunning: z.boolean() });
 export const progress = z.object({
   caseId,
   status: z.enum(["in_progress", "solved", "gave_up"]),
+  /** Before they first solved it. This is what counts for the No Peeking badge. */
   hintsOpened: z.int().min(0),
+  /** In the attempt they're on, or the last one they finished. */
+  hintsThisTime: z.int().min(0),
   sessionCode,
   startedAt: z.iso.datetime(),
   /** When it was solved or given up. Null while it's in progress. */
@@ -83,5 +86,6 @@ export const submitReply = z.object({ status: z.literal("solved"), solvedCount: 
   /** How long this one took. Null if the clock never ran. */
   ms: z.int().min(1).nullable(),
   isBest: z.boolean(),
+  hints: z.int().min(0),
 });
 export type SubmitReply = z.infer<typeof submitReply>;

@@ -47,7 +47,8 @@ const copyOf = (name: string) => one<HTMLTemplateElement & HTMLElement>(`templat
 
 function writeOrder(item: BenchCase, is: Standing) {
   const mine = progress.find((p) => p.caseId === item.id);
-  const opened = mine?.hintsOpened ?? 0;
+  const opened = mine?.hintsThisTime ?? 0;
+  const first = mine?.hintsOpened ?? 0;
   const values: Values = {
     id: item.id,
     title: item.title,
@@ -56,6 +57,7 @@ function writeOrder(item: BenchCase, is: Standing) {
     story: item.story,
     hints: item.hints,
     opened,
+    first,
     started: when(mine?.startedAt),
     finished: when(mine?.finishedAt),
     session: mine?.sessionCode ?? "",
@@ -66,6 +68,8 @@ function writeOrder(item: BenchCase, is: Standing) {
   write(order, values, item);
   for (const el of all("[data-when]", order)) el.hidden = !el.dataset.when?.split(" ").includes(is);
   for (const el of all("[data-stamp]", order)) el.hidden = el.dataset.stamp !== is;
+  // Only when a later go went differently.
+  one("[data-first-hints]", order).hidden = first === opened;
   const button = one("a[data-open]", order);
   button.classList.toggle("act", is !== "solved");
   button.classList.toggle("plain", is === "solved");

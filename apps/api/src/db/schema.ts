@@ -97,6 +97,10 @@ export const progress = sqliteTable(
     bestMs: integer("best_ms"),
     /** Set while they do a solved case once more. */
     againAt: when("again_at"),
+    /** Hints opened in the redo they're on. */
+    againHints: integer("again_hints").notNull().default(0),
+    /** The same for the last redo they finished. */
+    lastHints: integer("last_hints"),
   },
   (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
 );

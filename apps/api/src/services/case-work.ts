@@ -1,11 +1,11 @@
 import { completionCode, normalizeCode, type Clock, type StartReply, type SubmitReply } from "contract";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { openCase } from "../cases";
 import type { Database } from "../db";
 import { progress } from "../db/schema";
 import type { User } from "../env";
 import { Refusal } from "../errors";
-import { giveBadges, readClock } from "./account";
+import { giveBadges, hintsThisTime, readClock } from "./account";
 
 const MAX_WRONG = 10;
 const LOCK_MS = 10 * 60 * 1000;
@@ -51,9 +51,9 @@ export async function submitCode(db: Database, user: User, id: string, typed: st
   const isBest = counts && (row.bestMs === null || ms < row.bestMs);
   await db
     .update(progress)
-    .set({ solvedAt: row.solvedAt ?? now, againAt: null, clockMs: ms ?? 0, clockSince: null, ...(isBest && { bestMs: ms }) })
+    .set({ solvedAt: row.solvedAt ?? now, againAt: null, clockMs: ms ?? 0, clockSince: null, ...(row.againAt && { lastHints: row.againHints }), ...(isBest && { bestMs: ms }) })
     .where(mine(user, id));
-  return { status: "solved", ...(await giveBadges(db, user.id)), ms: counts ? ms : null, isBest };
+  return { status: "solved", ...(await giveBadges(db, user.id)), ms: counts ? ms : null, isBest, hints: hintsThisTime(row) };
 }
 
 type Row = typeof progress.$inferSelect;
@@ -79,7 +79,7 @@ export async function tryAgain(db: Database, user: User, id: string, again: bool
   openCase(id);
   const row = await started(db, user, id);
   if (!row.solvedAt) throw new Refusal("CASE_LOCKED");
-  await db.update(progress).set({ againAt: again ? new Date() : null, clockMs: 0, clockSince: null }).where(mine(user, id));
+  await db.update(progress).set({ againAt: again ? new Date() : null, againHints: 0, clockMs: 0, clockSince: null }).where(mine(user, id));
 }
 
 /** Giving up on a case that's solved changes nothing. */
@@ -94,11 +94,11 @@ export async function giveUp(db: Database, user: User, id: string) {
 export async function openHint(db: Database, user: User, id: string, no: number) {
   if (!(no >= 1 && no <= openCase(id).hints)) throw new Refusal("NOT_FOUND");
   await started(db, user, id);
-  // Reading hints after you've solved it doesn't count against you.
-  await db
-    .update(progress)
-    .set({ hintsOpened: sql`max(${progress.hintsOpened}, ${no})` })
-    .where(and(mine(user, id), isNull(progress.solvedAt)));
+  // Every go has its own count. Reading hints after you've solved it doesn't count against you.
+  await db.batch([
+    db.update(progress).set({ hintsOpened: sql`max(${progress.hintsOpened}, ${no})` }).where(and(mine(user, id), isNull(progress.solvedAt))),
+    db.update(progress).set({ againHints: sql`max(${progress.againHints}, ${no})` }).where(and(mine(user, id), isNotNull(progress.againAt))),
+  ]);
 }
 
 export async function readDebrief(db: Database, user: User, id: string) {

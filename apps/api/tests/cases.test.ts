@@ -30,8 +30,8 @@ test("the right code solves it and gives the badge once", async () => {
   const rani = await signIn("rani");
   const code = await rightCode(rani);
   const typed = ` ${code.toLowerCase().replaceAll("-", " ")} `;
-  expect(submitReply.parse(await (await submit(rani, typed)).json())).toEqual({ status: "solved", solvedCount: 1, newBadges: ["first-bolt"], ms: null, isBest: false });
-  expect(await (await submit(rani, code)).json()).toEqual({ status: "solved", solvedCount: 1, newBadges: [], ms: null, isBest: false });
+  expect(submitReply.parse(await (await submit(rani, typed)).json())).toEqual({ status: "solved", solvedCount: 1, newBadges: ["first-bolt"], ms: null, isBest: false, hints: 0 });
+  expect(await (await submit(rani, code)).json()).toEqual({ status: "solved", solvedCount: 1, newBadges: [], ms: null, isBest: false, hints: 0 });
   const after = await readMe(rani);
   expect(after.progress[0]).toMatchObject({ status: "solved", lesson: expect.any(String), finishedAt: expect.any(String) });
   expect(after.badges).toHaveLength(1);
@@ -164,4 +164,36 @@ test("typing in the answer you were shown isn't a record", async () => {
   expect(await run(rani, true)).toMatchObject({ isRunning: false });
   expect(await solve(rani)).toMatchObject({ ms: null, isBest: false });
   expect((await readMe(rani)).progress[0]!.bestMs).toBeNull();
+});
+
+test("hints are counted for every go, and the first one decides about the badge", async () => {
+  const rani = await signIn("rani");
+  const hint = (no: number) => rani(`/api/cases/01/hints/${no}`, { method: "POST" });
+  const again = (method = "POST") => rani("/api/cases/01/again", { method });
+  const mine = async () => (await readMe(rani)).progress[0]!;
+  await start(rani);
+  await hint(3);
+  expect(await solve(rani)).toMatchObject({ hints: 3 });
+
+  await again();
+  expect(await mine()).toMatchObject({ hintsOpened: 3, hintsThisTime: 0 });
+  expect(await solve(rani)).toMatchObject({ hints: 0 });
+  expect(await mine()).toMatchObject({ hintsOpened: 3, hintsThisTime: 0 });
+
+  // One you drop doesn't change the last one you finished.
+  await again();
+  await hint(2);
+  expect(await mine()).toMatchObject({ hintsThisTime: 2 });
+  await again("DELETE");
+  expect(await mine()).toMatchObject({ hintsOpened: 3, hintsThisTime: 0 });
+});
+
+test("two accounts in the same browser keep their own progress", async () => {
+  const [first, second] = [await signIn("first"), await signIn("second")];
+  await start(first);
+  await first("/api/cases/01/hints/3", { method: "POST" });
+  await solve(first);
+  await start(second);
+  expect(await solve(second)).toMatchObject({ hints: 0, newBadges: ["first-bolt"] });
+  expect((await readMe(second)).progress).toMatchObject([{ hintsOpened: 0 }]);
 });

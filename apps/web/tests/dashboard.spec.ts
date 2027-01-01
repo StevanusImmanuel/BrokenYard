@@ -177,3 +177,17 @@ test("the account menu closes with Escape and signs you out", async ({ page }) =
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("the work order shows the hints of your last go, and the first time only if that was different", async ({ page }) => {
+  const [shop] = samples.done!.progress;
+  await answer(page, { ...samples.done!, progress: [{ ...shop!, hintsOpened: 3, hintsThisTime: 0 }] });
+  await page.goto("/app");
+  await expect(page.getByText("0 of 3 opened")).toBeVisible();
+  await expect(page.getByText("(3 the first time)")).toBeVisible();
+});
+
+test("the header says which account you're using", async ({ page }) => {
+  await answer(page, samples.done!);
+  await page.goto("/app");
+  await expect(page.locator("[data-who]")).toHaveText("ranip");
+});

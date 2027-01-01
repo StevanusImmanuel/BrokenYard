@@ -13,6 +13,8 @@ type Row = typeof progress.$inferSelect;
 /** What the clock says right now. */
 export const readClock = ({ clockMs, clockSince }: Pick<Row, "clockMs" | "clockSince">, now = Date.now()) => ({ ms: clockMs + (clockSince ? Math.max(0, now - clockSince.getTime()) : 0), isRunning: clockSince !== null });
 
+export const hintsThisTime = (row: Row) => (row.againAt ? row.againHints : (row.lastHints ?? row.hintsOpened));
+
 const statusOf = (row: Row) => (row.solvedAt ? "solved" : row.gaveUpAt ? "gave_up" : "in_progress");
 
 export async function readMe(db: Database, { id, username, displayName, bio, isAdmin }: User): Promise<Me> {
@@ -36,6 +38,7 @@ export async function readMe(db: Database, { id, username, displayName, bio, isA
         caseId: row.caseId,
         status,
         hintsOpened: row.hintsOpened,
+        hintsThisTime: hintsThisTime(row),
         sessionCode: row.sessionCode,
         startedAt: row.startedAt.toISOString(),
         finishedAt: (row.solvedAt ?? row.gaveUpAt)?.toISOString() ?? null,

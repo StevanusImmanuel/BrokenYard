@@ -15,6 +15,13 @@
       "when": 1798788133972,
       "tag": "0001_case-clock",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798789508011,
+      "tag": "0002_hints-per-go",
+      "breakpoints": true
     }
   ]
 }

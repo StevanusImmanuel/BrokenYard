@@ -23,7 +23,7 @@ async function open(page: Page, account: Me, refuse: Partial<Record<string, Erro
       return route.fulfill({ json: { ms: isRunning ? 1000 : 62_000, isRunning } });
     }
     if (path !== "cases/01/submit") return route.fulfill({ json: {} });
-    if ((route.request().postDataJSON() as { code: string }).code === right) return route.fulfill({ json: { status: "solved", solvedCount: 1, newBadges: account.badges.length ? [] : ["first-bolt"], ms: 125_000, isBest: true } });
+    if ((route.request().postDataJSON() as { code: string }).code === right) return route.fulfill({ json: { status: "solved", solvedCount: 1, newBadges: account.badges.length ? [] : ["first-bolt"], ms: 125_000, isBest: true, hints: 0 } });
     return route.fulfill({ status: 400, json: { error: { code: "CODE_MISMATCH", message: "", requestId: "r" } } });
   });
   await page.goto(address);
@@ -243,7 +243,7 @@ test("a pause that doesn't get through is taken back", async ({ page }) => {
 
 test("a solved case can be done again, and shows when you were faster", async ({ page }) => {
   const asked = await open(page, samples.done!);
-  await expect(page.getByText("Fixed in 23 min 14 sec")).toBeVisible();
+  await expect(page.locator("[data-time]")).toHaveText(/Fixed in 23 min 14 sec\s*1 hint/);
   await expect(clock(page)).toBeHidden();
   await page.getByRole("button", { name: "Do it again" }).click();
   await expect(step(page, 2)).toHaveAttribute("data-status", "now");
@@ -257,7 +257,7 @@ test("a solved case can be done again, and shows when you were faster", async ({
   await page.getByRole("button", { name: "I think I fixed it" }).click();
   await form(page).code.fill(right);
   await form(page).send.click();
-  await expect(page.locator("[data-time]")).toHaveText(/Fixed in 2 min 5 sec\s*Your fastest yet/);
+  await expect(page.locator("[data-time]")).toHaveText(/Fixed in 2 min 5 sec\s*No hints\s*Your fastest yet/);
   await expect(page.getByText("First Bolt is yours")).toBeHidden();
   await expect(page.getByRole("button", { name: "Do it again" })).toBeVisible();
   expect(asked).toContain("cases/01/again");
@@ -267,7 +267,8 @@ test("coming back in the middle of a second go carries on, and you can drop it",
   const [shop] = samples.done!.progress;
   const asked = await open(page, { ...samples.done!, progress: [{ ...shop!, isAgain: true, clock: { ms: 65_000, isRunning: true } }] });
   await expect(clock(page).locator("[data-digits]")).toHaveText(/^1:0\d$/);
-  await openStep(page, 3);
+  // The hint from this go is still open, so that's the step you were on.
+  await expect(page.locator("[data-hint='1'] > p")).toBeVisible();
   await page.getByRole("button", { name: "Never mind, show me what it was" }).click();
   await expect(page.getByRole("heading", { name: "That's fixed. Here's what was going on." })).toBeVisible();
   await expect(clock(page)).toBeHidden();

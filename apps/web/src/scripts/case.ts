@@ -114,12 +114,15 @@ function useSession(code: string) {
 }
 
 /** The time card above the explanation. Nothing if the clock never ran. */
-function showTime(ms: number | null, best: number | null, isBest = false) {
+function showTime(ms: number | null, best: number | null, hintCount: number, isBest = false) {
+  one("[data-used]").textContent = hintCount > 1 ? fill(t.time.hints, { n: hintCount }) : hintCount ? t.time.oneHint : t.time.noHints;
   one("[data-time]").hidden = ms === null;
   one("[data-took]").textContent = ms === null ? "" : fill(t.time.took, { time: duration(ms) });
   one("[data-best]").textContent = isBest && best !== null ? t.time.newBest : best !== null && best !== ms ? fill(t.time.best, { time: duration(best) }) : "";
 }
 let bestMs: number | null = null;
+/** From the last time they finished it. */
+let usedHints = 0;
 
 // Hints open in order, one at a time.
 const hints = all("[data-hint]");
@@ -239,9 +242,10 @@ const checkCode = working(submit, async () => {
   if (other !== id) return refuse(fill(says.dataset.other ?? "", { other }));
   field.value = code;
   try {
-    const { newBadges, ms, isBest } = await submitCode(id, code);
+    const { newBadges, ms, isBest, hints: used } = await submitCode(id, code);
     // The first time is always your fastest, so that's only worth saying from the second on.
-    showTime(ms, isBest ? ms : bestMs, isBest && bestMs !== null);
+    showTime(ms, isBest ? ms : bestMs, used, isBest && bestMs !== null);
+    usedHints = used;
     if (isBest) bestMs = ms;
     isAgain = false;
     // The heading has to exist before the focus moves to it.
@@ -329,7 +333,9 @@ one("[data-stop-again]").addEventListener("click", async () => {
   isAgain = false;
   show("solved");
   scene.set(true);
-  showTime(bestMs, bestMs);
+  const me = await getMe().catch(() => undefined);
+  usedHints = me?.progress.find((p) => p.caseId === id)?.hintsThisTime ?? usedHints;
+  showTime(bestMs, bestMs, usedHints);
   await explain();
   goTo(explanation, one("#debrief"));
 });
@@ -344,7 +350,8 @@ function open(me: Me) {
   }
   if (mine?.isAgain) {
     startOver();
-    setStep(placeLeft(0));
+    openUpTo(mine.hintsThisTime);
+    setStep(placeLeft(mine.hintsThisTime));
     return;
   }
   show(mine?.status ?? "new");
@@ -352,7 +359,7 @@ function open(me: Me) {
   if (!mine) return setStep(1);
   openUpTo(mine.hintsOpened);
   setStep(mine.status === "gave_up" ? 4 : placeLeft(mine.hintsOpened));
-  if (isFixed()) showTime(mine.clock.ms && bestMs !== null ? mine.clock.ms : bestMs, bestMs);
+  if (isFixed()) showTime(mine.clock.ms && bestMs !== null ? mine.clock.ms : bestMs, bestMs, mine.hintsThisTime);
   if (mine.status !== "in_progress") void explain();
 }
 

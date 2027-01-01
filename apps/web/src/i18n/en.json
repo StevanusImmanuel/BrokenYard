@@ -578,7 +578,8 @@
         "in_progress": "Keep going",
         "solved": "Read it again",
         "gave_up": "Try it yourself"
-      }
+      },
+      "hintsFirst": "({first} the first time)"
     },
     "progress": {
       "heading": "How the yard's doing",
@@ -750,7 +751,7 @@
     "again": {
       "button": "Do it again",
       "going": "Breaking it again…",
-      "body": "Your badges stay, and the clock starts from zero.",
+      "body": "Your badges stay. The clock and the hints start from zero. No Peeking only looks at your first time.",
       "failed": "That didn't work. Try again in a minute.",
       "heading": "Still have the files?",
       "reset": "You don't need to download them again. Run this in the same folder and the shop is broken like before.",
@@ -762,7 +763,9 @@
       "took": "Fixed in {time}",
       "best": "Your best: {time}",
       "newBest": "Your fastest yet",
-      "stamp": "Time card"
+      "noHints": "No hints",
+      "oneHint": "1 hint",
+      "hints": "{n} hints"
     }
   },
   "setup": {

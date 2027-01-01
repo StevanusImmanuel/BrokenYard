@@ -57,7 +57,7 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
 
   if (action === "session") {
     if (!mine) {
-      mine = { caseId: id, status: "in_progress", hintsOpened: 0, sessionCode: "AB12CD34", startedAt: now, finishedAt: null, lesson: null, clock: { ms: 0, isRunning: false }, bestMs: null, isAgain: false };
+      mine = { caseId: id, status: "in_progress", hintsOpened: 0, hintsThisTime: 0, sessionCode: "AB12CD34", startedAt: now, finishedAt: null, lesson: null, clock: { ms: 0, isRunning: false }, bestMs: null, isAgain: false };
       me.progress.push(mine);
       write(me);
     }
@@ -72,12 +72,13 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
     return Response.json(mine.clock);
   }
   if (action === "again") {
-    Object.assign(mine, { isAgain: request.method === "POST", clock: { ms: 0, isRunning: false } });
+    Object.assign(mine, { isAgain: request.method === "POST", hintsThisTime: request.method === "POST" ? 0 : mine.hintsOpened, clock: { ms: 0, isRunning: false } });
     write(me);
     return Response.json({});
   }
   if (action.startsWith("hints/")) {
-    mine.hintsOpened = Math.max(mine.hintsOpened, Number(action.slice(6)));
+    if (mine.status !== "solved") mine.hintsOpened = Math.max(mine.hintsOpened, Number(action.slice(6)));
+    if (mine.status !== "solved" || mine.isAgain) mine.hintsThisTime = Math.max(mine.hintsThisTime, Number(action.slice(6)));
     write(me);
     return Response.json({});
   }
@@ -101,7 +102,7 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
     const newBadges = earnedBadges(solves).filter((badge) => !me.badges.some((b) => b.id === badge));
     me.badges.push(...newBadges.map((badge) => ({ id: badge, earnedAt: now })));
     write(me);
-    return Response.json({ status: "solved", solvedCount: solves.length, newBadges, ms, isBest });
+    return Response.json({ status: "solved", solvedCount: solves.length, newBadges, ms, isBest, hints: mine.hintsThisTime });
   }
   return refuse("NOT_FOUND");
 }
