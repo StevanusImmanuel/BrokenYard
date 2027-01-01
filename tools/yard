@@ -158,7 +158,7 @@ reset() {
   take_down >/dev/null 2>&1
   [ ! -d .brokenyard/before ] || remove_images
   # These only get there when someone installs them by hand, and then they come before the ones in the image.
-  [ ! -d shop/node_modules ] || rm -r shop/node_modules
+  [ ! -d shop/node_modules ] || rm -rf shop/node_modules
   cp -R .brokenyard/original/. . || stop "Couldn't put the files back. Close any editor that has them open, and try again."
   look_around || exit 1
   bring_up

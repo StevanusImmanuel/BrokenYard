@@ -64,7 +64,8 @@ test.each(published)("%s: every docker command on the page also works in Git Bas
 test("the shop's image is pinned, and the script stays out of everything else", () => {
   expect(read("cases/_shared/shop/Dockerfile")).toMatch(/^FROM \S+@sha256:[\da-f]{64}$/m);
   const code = ["tools/yard", "cases/_shared/checks.sh", "cases/_shared/orders.sh", ...published.map((folder) => `cases/${folder}/check.sh`)].map((path) => read(path).replace(/^\s*#.*$/gm, "")).join("\n");
-  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -(?!r shop\/node_modules|r \.brokenyard\/)|\bwget\b|https:/);
+  // And always with -f: in a terminal, rm stops and asks about files that are read-only.
+  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -(?!rf shop\/node_modules|rf \.brokenyard\/)|\bwget\b|https:/);
   expect(code.match(/http:\/\/[^/:$"]+/g)).toEqual(expect.arrayContaining(["http://127.0.0.1"]));
   expect(new Set(code.match(/http:\/\/[\w.]+/g))).toEqual(new Set(["http://127.0.0.1", "http://localhost"]));
 });
