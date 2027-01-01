@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: checkup
+open:
+  title: Try to get in
+  before: The shop should be at
+  after: ". Nothing opens there, because Nginx is still waiting for the shop."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: The inspector wanted to check the shop, but didn't have the right tool. So the shop failed, and Nginx stayed shut.
+  fixed: The inspector could do the check, and the shop passed. Nginx opened right after.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: nginx, name: Nginx, detail: Passes people on }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: PostgreSQL }
+checks:
+  - The shop is healthy, and Nginx is up
+  - Products load through Nginx
+  - The shop turns unhealthy without its database
+tools:
+  - [docker compose ps -a, "See every container, and if it's healthy"]
+  - ['docker inspect --format "{{json .State.Health}}" brokenyard-15-shop-1', Read what the health checks said]
+  - [docker compose exec shop sh, Step inside the container]
+  - [docker compose up -d, Apply a change you made]
+words:
+  - [Health check, "A command Docker runs again and again to see if a container is ready."]
+  - [Healthy, "The last health check went well. Other services can wait for that."]
+  - [depends_on, "Says which service has to start before this one, and what state it has to be in."]
+  - [Reverse proxy, "Takes requests from visitors and hands them to the app."]

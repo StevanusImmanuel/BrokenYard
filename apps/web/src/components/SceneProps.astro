@@ -1,6 +1,7 @@
 ---
 import type { Guide } from "contract/case-content";
 import en from "../i18n/en.json";
+import Worker from "./Worker.astro";
 
 /** What only one case needs in the drawing of the system. Goes inside the SVG of SystemScene. */
 interface Props {
@@ -54,11 +55,52 @@ const t = en.casePage.scene;
       <text x="315" y="85" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.opener.list}</text>
       <path d="M282 92h66v64h-66z" /><path d="M292 106h8M292 122h8M292 138h8" stroke-width="5" stroke="#E8704F" /><path d="M308 106h30M308 122h24M308 138h28" stroke="#A9B6B1" stroke-width="4" />
       <g class="board"><path d="M428 224h92v26h-92z" fill="#F0B92D" transform="rotate(-3 474 237)" /><path d="M440 237h20M468 237h40" stroke-width="5" transform="rotate(-3 474 237)" /></g>
-      <g data-worker class="worker">
-        <circle r="16" /><path d="M-17-5c0-20 34-20 34 0z" fill="#2B62C4" /><path d="M10-5h14" stroke-width="4" /><circle cx="-5" cy="2" r="1.6" fill="#1E2B2E" /><circle cx="5" cy="2" r="1.6" fill="#1E2B2E" />
-        <path class="smile" d="M-5 8c3 3 7 3 10 0" fill="none" /><path class="frown" d="M-5 11c3-4 7-4 10 0" fill="none" />
-        <g class="huh"><path d="M14-54h32v28H30l-8 8v-8h-8z" /><text x="30" y="-33" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--font-display)" fill="#A03A1C" stroke="none">?</text></g>
+      <Worker />
+    </g>
+  )
+}
+{
+  play === "packing" && (
+    <g data-crate>
+      <g class="heavy">
+        <path d="M-62-96l10-22h24l6 22zM-10-96v-34h30v34zM34-96l22-26 14 26z" fill="#E8704F" /><path d="M-4-120h18M-4-110h18" stroke-width="2.4" />
+        <path d="M-78-96H78V0H-78z" fill="#DDAE74" /><path d="M-78-76H78M-78-20H78M-50-76v56M50-76v56" fill="none" /><path d="M-32-62h64v28h-64z" /><path d="M-20-48h40" stroke-width="5" stroke="#A9B6B1" />
       </g>
+      <g class="light"><path d="M-32-50h64V0h-64z" fill="#F0B92D" /><path d="M-32-36h64M0-50v14" fill="none" /></g>
+      <path d="M-84 0H84v9H-84z" fill="#8D9C98" /><circle cx="-54" cy="14" r="9" /><circle cx="54" cy="14" r="9" />
+    </g>
+  )
+}
+{
+  play === "report" && (
+    <g>
+      {/* A glass tank. Its height is how much the shop can use. */}
+      {([["small", 186], ["big", 106]] as const).map(([size, y]) => <text x="326" y={y} text-anchor="middle" font-size="17" font-weight="700" letter-spacing="1" font-family="var(--font-display)" fill="#1E2B2E" stroke="none" class={size}>{t.report.tank}</text>)}
+      <g class="tank"><path data-full d="M296 120h60v142h-60z" fill="#7FB4DC" stroke="none" /></g>
+      <path class="glass small" d="M296 200v62h60v-62" fill="rgb(255 255 255 / 0.25)" /><path class="glass big" d="M296 120v142h60V120" fill="rgb(255 255 255 / 0.25)" />
+      <path class="rim small" d="M288 200h76" stroke-width="6" stroke="#A03A1C" /><path class="rim big" d="M288 120h76" stroke-width="6" stroke="#2F6F5A" />
+      <g class="spill" fill="#7FB4DC"><path d="M282 262c-14-2-12-16-2-16 0-10 12-10 14 0zM370 262c16-2 12-18 0-18-2-10-14-8-14 2z" /></g>
+    </g>
+  )
+}
+{
+  play === "fence" && (
+    <g>
+      {/* Two networks, laid out on the ground. */}
+      <path d="M296 266h436v18H296z" fill="#7FB4DC" /><text x="452" y="280" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="1.5" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.fence.front}</text>
+      <g><path data-back d="M876 266H760v9H760v9H876z" fill="#F0B92D" /><text x="820" y="280" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="1.5" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.fence.back}</text></g>
+      <g class="boards"><path d="M734 264V136l6-10 6 10v128zM748 264V136l5-10 5 10v128z" fill="#DDAE74" /><path d="M730 158h32M730 236h32" stroke-width="5" /></g>
+      <path data-through d="M728 192C738 206 746 206 758 196" fill="none" stroke-width="7" class="through" />
+    </g>
+  )
+}
+{
+  play === "checkup" && (
+    <g>
+      {/* Nginx's hatch, shut until the shop has passed. */}
+      <g class="hatch"><path d="M318 150h68v46h-68z" fill="#8D9C98" /><path d="M318 161h68M318 173h68M318 185h68" stroke-width="2.4" /></g>
+      <g class="verdict"><path d="M690 70v40" stroke-width="5" /><circle cx="690" cy="54" r="24" /><path class="nope" d="M680 44l20 20M700 44l-20 20" stroke="#A03A1C" stroke-width="6" fill="none" /><path class="yep" d="M678 55l9 9 15-19" stroke="#2F6F5A" stroke-width="6" fill="none" /></g>
+      <Worker />
     </g>
   )
 }
@@ -73,23 +115,44 @@ const t = en.casePage.scene;
   }
   .kept,
   .photo,
-  .worker,
-  .huh,
   .board {
     visibility: hidden;
   }
-  .photo:global(.out),
-  .worker:global(.out),
-  .worker:global(.lost) .huh {
+  .photo:global(.out) {
     visibility: visible;
   }
   .kept:global(.in),
   :global([data-fixed]) .board {
     visibility: visible;
   }
-  .worker:global(.lost) .smile,
-  .worker:not(:global(.lost)) .frown {
-    display: none;
+  .light,
+  :global([data-fixed]) .heavy,
+  .big,
+  .spill,
+  :global([data-fixed]) .small,
+  .through,
+  .nope,
+  .yep {
+    visibility: hidden;
+  }
+  :global([data-fixed]) .light,
+  :global([data-fixed]) .big,
+  :global(.report.out) .spill,
+  :global([data-fixed]) .through,
+  :global(.checkup.failed) .nope,
+  :global(.checkup.passed) .yep {
+    visibility: visible;
+  }
+  .tank path {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(var(--level, 0.1));
+  }
+  :global(.checkup.passed) .hatch {
+    visibility: hidden;
+  }
+  :global(.bump) .boards {
+    animation: rattle 0.35s;
   }
   /* Unlocked: the doors swing flat against the sides. */
   .doors path {

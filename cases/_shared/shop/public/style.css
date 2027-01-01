@@ -74,6 +74,8 @@ header nav { display: flex; gap: clamp(12px, 4vw, 22px); }
 .clipboard :is(th, td) { padding: 9px 0; border-bottom: 2px solid #c7d1cd; text-align: left; }
 .clipboard :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 
+.bars { display: block; width: 100%; height: auto; max-height: 320px; fill: #2f6f5a; }
+
 /* Lights off. The torch is a hole in the dark that follows the pointer. */
 .dark main { background: #14272f; }
 .dark h1 { color: #fff4dc; }

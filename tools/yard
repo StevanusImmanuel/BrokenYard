@@ -109,6 +109,8 @@ start() {
 bring_up() {
   say "" "Starting case $CASE_ID. The first time is slow, because Docker has to download a few things." ""
   build=--build now=running
+  # shellcheck source=/dev/null
+  if [ -f .brokenyard/prepare.sh ]; then { . .brokenyard/prepare.sh && prepare; } || stop "" "Couldn't make the files for this case. Is there room on your disk?"; fi
   if [ -d .brokenyard/before ]; then
     build=--no-build
     build_old_image || stop "" "It couldn't be built. Docker's own message is just above."
@@ -138,7 +140,8 @@ remove_images() {
 # The files as they came, in case docker-compose.yml can't be read anymore.
 take_down() {
   docker compose --project-name "$PROJECT" --project-directory . --file .brokenyard/original/docker-compose.yml down --volumes --remove-orphans "$@" || return 1
-  # Volumes that were added to docker-compose.yml later aren't in the original. They have the project's name on them.
+  # Volumes and networks that were added to docker-compose.yml later aren't in the original. They have the project's name on them.
+  for network in $(docker network ls --quiet --filter "label=com.docker.compose.project=$PROJECT"); do docker network rm "$network" >/dev/null || return 1; done
   for volume in $(docker volume ls --quiet --filter "label=com.docker.compose.project=$PROJECT"); do docker volume rm "$volume" >/dev/null || return 1; done
 }
 
@@ -165,6 +168,9 @@ reset() {
 clean() {
   need_docker
   { take_down --rmi local && remove_images; } || stop "" "That didn't work. Docker's own message is just above."
+  # Nobody wants to keep those.
+  # shellcheck source=/dev/null
+  if [ -f .brokenyard/prepare.sh ]; then . .brokenyard/prepare.sh && tidy_up; fi
   good "Containers, volumes and images removed"
   say "" "Case $CASE_ID is off your laptop." "Your files in this folder are still here."
 }

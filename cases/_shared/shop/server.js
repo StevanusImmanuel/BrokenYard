@@ -3,11 +3,12 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
 import pg from "pg";
-import { homePage, missingPage, noProductsPage, officePage, photosPage, productsPage, throughNginx, withVersion } from "./pages.js";
+import { homePage, missingPage, noProductsPage, officePage, photosPage, productsPage, reportPage, throughNginx, withVersion } from "./pages.js";
 import { listPhotos, readPhoto, savePhoto } from "./photos.js";
+import { monthlyReport } from "./report.js";
 import { VERSION } from "./settings.js";
 
-const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE, PHOTOS, NEEDS_DATABASE } = process.env;
+const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE, PHOTOS, REPORT, NEEDS_DATABASE, ASSETS = "public" } = process.env;
 /** The admin panel is this same app, with another front page. */
 const name = OFFICE === "yes" ? "admin panel" : "shop";
 const database = `${DB_HOST}:${DB_PORT}`;
@@ -39,6 +40,7 @@ async function addPhoto(request) {
 }
 
 async function answer(path) {
+  if (REPORT && path === "/report") return html(200, reportPage(await monthlyReport()));
   if (PHOTOS && path === "/photos") return html(200, photosPage(await listPhotos()));
   const photo = PHOTOS && path.startsWith("/photos/") && (await readPhoto(path.slice(8)));
   if (photo) return photo;
@@ -58,7 +60,7 @@ async function answer(path) {
       await pool.query("SELECT 1");
       return { status: 200, type: "text/plain", body: `ok, open since ${openedAt}` };
     case "/public/style.css":
-      return { status: 200, type: "text/css", body: await readFile("public/style.css") };
+      return { status: 200, type: "text/css", body: await readFile(`${ASSETS}/style.css`) };
     case "/public/shop.js":
       return { status: 200, type: "text/javascript", body: await readFile("public/shop.js") };
     default:

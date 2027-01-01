@@ -203,7 +203,7 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   const body = await reply.body();
   expect(body.subarray(0, 2).toString()).toBe("PK");
   expect(body.includes("docker-compose.yml")).toBe(true);
-  expect((await request.get("/app/downloads/12-not-a-case-yet.zip")).status()).toBe(404);
+  expect((await request.get("/app/downloads/16-not-a-case-yet.zip")).status()).toBe(404);
 });
 
 const clock = (page: Page) => page.locator("[data-clock]");
@@ -378,6 +378,10 @@ const scenes = [
   { id: "09", slug: "installed-modules-go-missing", send: "Start the shop", broken: "error", says: "slid in front of the shelf", fixed: "ok" },
   { id: "10", slug: "product-photos-wont-upload", send: "Upload a photo", broken: "error", says: "So the photo came back", fixed: "ok" },
   { id: "11", slug: "script-docker-cant-find", send: "Open the shop", broken: "error", says: "So nobody opens up", fixed: "ok" },
+  { id: "12", slug: "image-got-too-big", send: "Deploy it", broken: "ok", says: "It gets there in the end", fixed: "ok" },
+  { id: "13", slug: "monthly-report-kills-the-shop", send: "Open the report", broken: "error", says: "the lights go out", fixed: "ok" },
+  { id: "14", slug: "shop-and-database-cant-see-each-other", send: "Send a visitor", broken: "error", says: "behind a fence", fixed: "ok" },
+  { id: "15", slug: "healthy-app-unhealthy-container", send: "Start everything", broken: "error", says: "Nginx stayed shut", fixed: "ok" },
 ];
 for (const { id, slug, send, broken, says, fixed } of scenes) {
   test(`case ${id} plays what goes wrong, and fits a small phone`, async ({ page }) => {

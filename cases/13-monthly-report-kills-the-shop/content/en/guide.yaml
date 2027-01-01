@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: report
+open:
+  title: Open the report
+  before: The shop is at
+  after: ". Go to Report, and wait a few seconds."
+where: "The limits are in `docker-compose.yml`, and the report is made in `shop/report.js`. You can fix it in either one. Run `docker compose up -d --build` after that."
+visit:
+  broken: The report fills up all the room the shop has. It spills over, and the lights go out.
+  fixed: There's enough room for the whole report now, with a bit to spare.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The report opens three times in a row
+  - The shop never runs out of memory
+  - There's still a limit, of 512 MB or less
+tools:
+  - [docker compose ps -a, "See every container, stopped ones too"]
+  - [docker compose logs shop, Read the last thing the shop said]
+  - [docker stats, See how much memory everyone uses]
+  - [docker compose up -d --build, Apply a change you made]
+words:
+  - [Memory limit, "The most memory a container can use. Above that, Linux stops it."]
+  - [Exit code, "The number a process leaves behind when it ends. 0 means all went well."]
+  - [OOM, "Out of memory. OOMKilled says whether that's what happened."]
+  - [Container, "One app running in its own box, with its own files and its own network."]

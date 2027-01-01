@@ -1,0 +1,8 @@
+id: "12"
+slug: image-got-too-big
+title: The image that got too big
+level: intermediate
+topics: [multi-stage builds]
+hints: 3
+salt: corner-shop-12
+published: true

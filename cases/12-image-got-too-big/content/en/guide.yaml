@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: packing
+open:
+  title: See how big it is
+  before: The shop is at
+  after: ". It works fine. It's the image behind it that's too big."
+where: "`shop/Dockerfile` says how the image is made. What you put in `shop/.dockerignore` stays out of it. After a change, run `docker compose up -d --build`."
+visit:
+  broken: It gets there in the end. But most of what's in the crate never leaves it again.
+  fixed: Only what the shop runs on is in the crate now, so it's there in no time.
+parts:
+  - { kind: folder, name: Your laptop, detail: The shop folder }
+  - { kind: image, name: The image, detail: Everything in one crate }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+checks:
+  - The image is under 250 MB
+  - No leftovers in the image
+  - The shop still works, styles included
+tools:
+  - [docker history brokenyard-12-shop, See what every step adds]
+  - [ls -lah shop, "See what's in the folder, hidden files too"]
+  - [docker compose exec shop ls -la, Look inside the container]
+  - [docker compose up -d --build, Make the image again]
+words:
+  - [Layer, "What one step in the Dockerfile adds to the image."]
+  - [Stage, "A Dockerfile can have more than one FROM. Each one starts clean, and only the last ends up in the image."]
+  - [.dockerignore, "A list of files that Docker leaves out when it builds."]
+  - [Image, "The packaged app that a container starts from."]

@@ -46,3 +46,12 @@ shop_stays_up() {
   sleep 3
   { [ "$(docker inspect --format '{{ .State.StartedAt }}' "$shop")" = "$before" ] && container_for shop >/dev/null; } || { because "It started, but it didn't stay up."; return 1; }
 }
+
+# Asks for an address nobody else would, then looks for it in the log Nginx keeps of its visitors.
+came_through_nginx() {
+  proxy=$(container_for proxy) || { because "There's no Nginx container running."; return 1; }
+  token="check-$RANDOM$RANDOM"
+  visit "/?$token" >/dev/null
+  sleep 1
+  docker logs --tail 50 "$proxy" 2>&1 | grep -q "$token" || { because "Port $PORT answers, but the visit never reached Nginx."; return 1; }
+}

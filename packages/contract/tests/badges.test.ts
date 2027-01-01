@@ -35,3 +35,9 @@ test("ten solves are Halfway There", () => {
   expect(earnedBadges(ten.slice(1))).not.toContain("halfway-there");
   expect(earnedBadges(ten)).toContain("halfway-there");
 });
+
+test("all of 08 to 15 are Past the Middle", () => {
+  const middle = ["08", "09", "10", "11", "12", "13", "14", "15"].map((caseId) => ({ caseId, hintsOpened: 1, gaveUp: false }));
+  expect(earnedBadges(middle)).toContain("past-the-middle");
+  expect(earnedBadges(middle.slice(1))).not.toContain("past-the-middle");
+});

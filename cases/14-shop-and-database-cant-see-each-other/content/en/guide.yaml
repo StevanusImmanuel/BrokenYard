@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: fence
+open:
+  title: Open the products page
+  before: The shop is at
+  after: ". The front page works, but there are no products."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: Nginx passed them on, and the shop let them in. But the database is behind a fence, and the shop has no way through.
+  fixed: The shop has a place on both sides now. Nginx still can't get to the database.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: nginx, name: Nginx, detail: Passes people on }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: PostgreSQL }
+checks:
+  - Products load through Nginx
+  - Nginx and the database share no network
+tools:
+  - [docker compose logs shop, Read what the shop is saying]
+  - [docker network ls, List the networks on your laptop]
+  - [docker network inspect brokenyard-14_back, "See who's on a network"]
+  - [docker compose up -d, Apply a change you made]
+words:
+  - [Network, "Containers on the same one can find each other by name. Others can't."]
+  - [Reverse proxy, "Takes requests from visitors and hands them to the app."]
+  - [Service, "One entry under services in docker-compose.yml. Its name is also its address for the others."]
+  - [Container, "One app running in its own box, with its own files and its own network."]

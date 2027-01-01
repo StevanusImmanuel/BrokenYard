@@ -1,0 +1,51 @@
+name: brokenyard-14
+
+services:
+  web:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+    depends_on:
+      - shop
+    networks:
+      - front
+      - back
+    labels:
+      brokenyard.role: proxy
+
+  shop:
+    build: ./shop
+    environment:
+      DB_HOST: db
+      DB_USER: shop
+      DB_PASSWORD: not-a-real-password
+      DB_NAME: shop
+    networks:
+      - front
+      - back
+    labels:
+      brokenyard.role: shop
+
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: not-a-real-password
+      POSTGRES_DB: shop
+    volumes:
+      # Fills the database the first time it starts.
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "shop"]
+      interval: 2s
+      retries: 30
+    networks:
+      - back
+    labels:
+      brokenyard.role: database
+
+networks:
+  front:
+  back:

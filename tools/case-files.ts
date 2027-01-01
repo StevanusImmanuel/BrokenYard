@@ -70,6 +70,9 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
     ".brokenyard/shop-checks.sh": text([(await readFile(join(repo, "cases/_shared/checks.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
     ".brokenyard/check.sh": text([(await readFile(join(home, "check.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
   };
+  // Makes the files that are too big to download.
+  const prepare = join(home, "prepare.sh");
+  if (existsSync(prepare)) files[".brokenyard/prepare.sh"] = text([(await readFile(prepare, "utf8")).replaceAll("\r\n", "\n").trimEnd()]);
   // What the image is built from first, in a case about old images.
   Object.assign(files, await readFolder(join(home, "before"), ".brokenyard/before/"));
   for (const [path, content] of Object.entries(broken)) files[`.brokenyard/original/${path}`] = content;

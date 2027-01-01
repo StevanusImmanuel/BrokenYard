@@ -1,0 +1,9 @@
+id: "15"
+slug: healthy-app-unhealthy-container
+title: Healthy app, unhealthy container
+level: intermediate
+topics: [health checks]
+hints: 3
+salt: corner-shop-15
+published: true
+startsBroken: true

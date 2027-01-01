@@ -679,6 +679,29 @@
         "sending": "Opening…",
         "body": "Before the shop opens, someone goes through the list on the post. Try to open it and see what happens there.",
         "list": "TO DO"
+      },
+      "packing": {
+        "send": "Deploy it",
+        "sending": "On its way…",
+        "body": "Every deploy brings the whole image to the server, packed in one crate. Send it off and see how long it takes."
+      },
+      "report": {
+        "send": "Open the report",
+        "sending": "Adding up…",
+        "body": "While the shop makes the report, it keeps the orders in its memory. That's the glass tank next to it. Open the report and watch it fill up.",
+        "tank": "MEMORY"
+      },
+      "fence": {
+        "send": "Send a visitor",
+        "sending": "On the way…",
+        "body": "There's a front network and a back network now, with a fence in between. Send someone to the products page and see where they get stuck.",
+        "front": "FRONT",
+        "back": "BACK"
+      },
+      "checkup": {
+        "send": "Start everything",
+        "sending": "Starting…",
+        "body": "Nginx only opens once the shop has passed its checkup. Start everything and see how that goes."
       }
     },
     "laptop": {

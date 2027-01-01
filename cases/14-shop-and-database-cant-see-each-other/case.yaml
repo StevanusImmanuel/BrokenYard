@@ -1,0 +1,8 @@
+id: "14"
+slug: shop-and-database-cant-see-each-other
+title: The shop and the database can't see each other
+level: intermediate
+topics: [Docker networks]
+hints: 3
+salt: corner-shop-14
+published: true

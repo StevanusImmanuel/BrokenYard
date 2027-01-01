@@ -1,7 +1,7 @@
 import { CENTS_PER_DOLLAR, VERSION } from "./settings.js";
 import { cat, logo, mouse, product, storefront, street, web } from "./art.js";
 
-const { PHOTOS, SPECIAL } = process.env;
+const { PHOTOS, SPECIAL, REPORT } = process.env;
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** What's running, drawn along the bottom of every page. public/shop.js keeps it up to date. */
@@ -21,7 +21,7 @@ const page = (title, name, body) => `<!doctype html>
 <script type="module" src="/public/shop.js"></script>
 </head>
 <body class="${name}">
-<header><a href="/">${logo}Corner Shop</a><nav><a href="/products">Products</a>${PHOTOS ? '<a href="/photos">Photos</a>' : ""}</nav></header>
+<header><a href="/">${logo}Corner Shop</a><nav><a href="/products">Products</a>${PHOTOS ? '<a href="/photos">Photos</a>' : ""}${REPORT ? '<a href="/report">Report</a>' : ""}</nav></header>
 <main>${body}</main>
 ${wiring}
 </body>
@@ -92,5 +92,15 @@ export const photosPage = (photos, problem) =>
     "inside",
     `<div class="room"><div class="top"><h1>Product photos</h1>${cat}</div>${problem ? `<div class="note"><p><b>${problem.title}</b> ${problem.body}</p></div>` : ""}${photoForm}${photos.length ? `<ul class="photos">${photos.map((name) => `<li><img src="/photos/${name}" alt="A product photo" loading="lazy"></li>`).join("")}</ul>` : "<p class='empty'>No photos yet.</p>"}</div>`,
   );
+
+/** `days` is what every day of the month brought in. */
+export const reportPage = (days) => {
+  const most = Math.max(...days);
+  return page(
+    "Monthly report",
+    "inside office",
+    `<div class="room"><div class="top"><h1>Monthly report</h1>${cat}</div><div class="clipboard"><h2>${money(days.reduce((sum, day) => sum + day, 0))} this month</h2><svg class="bars" viewBox="0 0 ${days.length * 20} 200" role="img" aria-label="What every day brought in">${days.map((day, i) => `<rect x="${i * 20 + 3}" y="${200 - (day / most) * 190}" width="14" height="${(day / most) * 190}"/>`).join("")}</svg></div></div>`,
+  );
+};
 
 export const missingPage = () => page("Nothing here", "inside", `<div class="room"><div class="top"><h1>We don't sell that</h1>${cat}</div><p>There's no page at this address. <a href="/">Back to the front door</a></p></div>`);
