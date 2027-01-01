@@ -10,6 +10,9 @@ import { isReserved } from "./username";
 
 type Row = typeof progress.$inferSelect;
 
+/** What the clock says right now. */
+export const readClock = ({ clockMs, clockSince }: Pick<Row, "clockMs" | "clockSince">, now = Date.now()) => ({ ms: clockMs + (clockSince ? Math.max(0, now - clockSince.getTime()) : 0), isRunning: clockSince !== null });
+
 const statusOf = (row: Row) => (row.solvedAt ? "solved" : row.gaveUpAt ? "gave_up" : "in_progress");
 
 export async function readMe(db: Database, { id, username, displayName, bio, isAdmin }: User): Promise<Me> {
@@ -36,6 +39,9 @@ export async function readMe(db: Database, { id, username, displayName, bio, isA
         sessionCode: row.sessionCode,
         startedAt: row.startedAt.toISOString(),
         finishedAt: (row.solvedAt ?? row.gaveUpAt)?.toISOString() ?? null,
+        clock: readClock(row),
+        bestMs: row.bestMs,
+        isAgain: row.againAt !== null,
         lesson: status === "in_progress" ? null : (cases.find((one) => one.id === row.caseId)?.debrief?.lesson ?? null),
       };
     }),

@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import bolt from "../../../assets/badges/bolt.svg";
 import BackLink from "../../../components/BackLink.astro";
+import CaseClock from "../../../components/CaseClock.astro";
 import CaseIcon from "../../../components/CaseIcon.astro";
 import Chip from "../../../components/Chip.astro";
 import CopyLine from "../../../components/CopyLine.astro";
@@ -52,6 +53,7 @@ const dev = import.meta.env.DEV;
       <section data-debrief hidden class={`${card} mb-8 scroll-mt-[90px]`} aria-labelledby="debrief">
         <div data-solved-scene class="not-empty:mb-6"></div>
         <h2 id="debrief" tabindex="-1" data-solved={t.debrief.solved} data-gave-up={t.debrief.gave_up} class="text-[clamp(32px,4vw,44px)] leading-[1.05] text-balance"></h2>
+        <p data-time hidden class="time-card mt-5"><b data-took class="font-display text-[30px] leading-[1.1] font-semibold"></b><span data-best class="text-[17px]"></span></p>
         <div data-explained>
           <p data-what class="mt-4 text-[19px]"></p>
           <h3 class={`${sub} mt-6`}>{t.debrief.change}</h3>
@@ -63,7 +65,9 @@ const dev = import.meta.env.DEV;
         <div data-show="solved" hidden>
           <h3 class={`${sub} mt-6`}>{t.debrief.cleanUp}</h3>
           <p class="mt-1"><Rich text={t.debrief.cleanUpBody} /></p>
-          <a href={links.dashboard} class="press act mt-6">{t.debrief.bench}</a>
+          <div class="mt-6 flex flex-wrap items-center gap-3"><a href={links.dashboard} class="press act">{t.debrief.bench}</a><button type="button" data-again data-going={t.again.going} class="press plain">{t.again.button}</button></div>
+          <p class="mt-3 text-[17px] text-muted">{t.again.body}</p>
+          <p role="status" data-again-failed class="problem mt-2 empty:hidden"></p>
         </div>
         <p data-show="gave_up" hidden class="mt-6 font-semibold"><span class="marker">{t.debrief.still}</span></p>
       </section>
@@ -144,6 +148,11 @@ const dev = import.meta.env.DEV;
             <button type="button" data-copy="address" data-copied={t.laptop.copied} class="press act mt-4">{t.laptop.copy}</button>
           </div>
           <div class="max-sm:hidden">
+            <div data-only-again hidden class="mb-7 rounded-box border-2 border-ink bg-sand px-5 pt-4 pb-5">
+              <h3 class={sub}>{t.again.heading}</h3><p class="mt-1 mb-3">{t.again.reset}</p>
+              <CopyLine id="reset-command" label={t.again.copy} copy={t.two.copy} copied={t.two.copied}>./yard reset</CopyLine>
+            </div>
+            <p data-only-again hidden class={`${sub} mb-4`}>{t.again.or}</p>
             <ol class="parts">
               <li><h3 class={sub}>{t.two.files}</h3><p>{t.two.filesBody}</p><a data-zip download class="press plain mt-3">{t.two.download}</a></li>
               <li><h3 class={sub}>{t.two.run}</h3><p class="mb-2.5">{t.two.runBody}</p><CopyLine id="start-command" label={t.two.copyStart} copy={t.two.copy} copied={t.two.copied}><span class="whitespace-nowrap">./yard start</span> <span class="whitespace-nowrap">--session <span data-session></span></span></CopyLine></li>
@@ -184,7 +193,7 @@ const dev = import.meta.env.DEV;
           </ol>
           <div class="mt-5"><button type="button" data-go="4" class="press act">{t.three.next}</button></div>
           <div data-show="in_progress" hidden class="mt-6 border-t border-line pt-3">
-            <div class="flex flex-wrap gap-x-7"><a href={links.communityFor(item.id)} class="leading-[44px]">{t.three.community}</a><button type="button" data-ask class="leading-[44px] underline">{t.giveUp.ask}</button></div>
+            <div class="flex flex-wrap gap-x-7"><a href={links.communityFor(item.id)} class="leading-[44px]">{t.three.community}</a><button type="button" data-ask class="leading-[44px] underline">{t.giveUp.ask}</button><button type="button" data-stop-again data-only-again hidden class="leading-[44px] underline">{t.again.cancel}</button></div>
             <div data-sure hidden class="rounded-box border-2 border-ink bg-sand px-5 py-4">
               <p>{t.giveUp.body}</p>
               <div class="mt-3 flex flex-wrap gap-3"><button type="button" data-keep class="press act">{t.giveUp.keep}</button><button type="button" data-reveal-answer class="press plain">{t.giveUp.reveal}</button></div>
@@ -229,6 +238,7 @@ const dev = import.meta.env.DEV;
           </ol>
         </Step>
       </ol>
+      <CaseClock />
     </div>
     {dev && <p data-dev-note class="fixed bottom-3 left-3 z-50 rounded-box border-2 border-ink bg-yellow px-3 py-1.5 text-[16px]"></p>}
   </div>
@@ -239,6 +249,28 @@ const dev = import.meta.env.DEV;
 </script>
 
 <style>
+  /* A stub from the punch clock. */
+  .time-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 18px;
+    width: fit-content;
+    padding: 10px 22px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: radial-gradient(circle at 0 50%, var(--color-sheet) 7px, var(--color-ink) 7px 9px, transparent 9px), var(--color-sand);
+    padding-left: 30px;
+  }
+  .time-card[hidden] {
+    display: none;
+  }
+  :global(.motion) .celebrate .time-card {
+    animation: punch 0.3s 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+  }
+  @keyframes punch {
+    from { transform: scale(1.5) rotate(-5deg); opacity: 0; }
+  }
   .column {
     max-width: 980px;
     margin-inline: auto;

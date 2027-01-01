@@ -8,6 +8,8 @@ test("signing in makes an account and keeps no key to GitHub", async () => {
   const { url, back } = await visitGitHub({ id: 42, login: "Rani-P", name: "Rani Putri", email: "rani@example.com" });
   expect(url.origin + url.pathname).toBe("https://github.com/login/oauth/authorize");
   expect(url.searchParams.get("scope")!.split(" ").sort()).toEqual(["read:user", "user:email"]);
+  // Otherwise GitHub quietly signs you back in with the account you just left.
+  expect(url.searchParams.get("prompt")).toBe("select_account");
   expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:8787/api/auth/callback/github");
   expect(back.status).toBe(302);
   expect(back.headers.get("location")).toBe("/app");

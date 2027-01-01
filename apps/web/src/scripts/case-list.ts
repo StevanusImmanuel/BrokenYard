@@ -1,7 +1,7 @@
 // The case list: puts your progress on it, and opens the containers.
 import en from "../i18n/en.json";
 import { getMe } from "../lib/api";
-import { fill, standing, whatsOnTheBench, type BenchCase } from "../lib/bench";
+import { duration, fill, standing, whatsOnTheBench, type BenchCase } from "../lib/bench";
 import { links } from "../lib/links";
 import { showAccount } from "./account";
 
@@ -33,7 +33,8 @@ try {
     if (is === "solved") fixed += 1;
     const row = one(`[data-case-row="${item.id}"]`);
     row.dataset.standing = is;
-    row.querySelector("[data-status]")!.textContent = t.status[is];
+    const best = me.progress.find((p) => p.caseId === item.id)?.bestMs;
+    row.querySelector("[data-status]")!.textContent = is === "solved" && best ? fill(t.solvedIn, { time: duration(best) }) : t.status[is];
     const link = row.querySelector("[data-action]");
     if (!link || is === "soon") continue;
     link.textContent = t.action[is];

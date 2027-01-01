@@ -90,6 +90,13 @@ export const progress = sqliteTable(
     /** Stays when they solve it after all. */
     gaveUpAt: when("gave_up_at"),
     solvedAt: when("solved_at"),
+    /** Time on the clock before it last started. */
+    clockMs: integer("clock_ms").notNull().default(0),
+    /** Since when it's been running. Empty while it's paused. */
+    clockSince: when("clock_since"),
+    bestMs: integer("best_ms"),
+    /** Set while they do a solved case once more. */
+    againAt: when("again_at"),
   },
   (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
 );

@@ -18,8 +18,12 @@ async function open(page: Page, account: Me, refuse: Partial<Record<string, Erro
     if (path === "me") return route.fulfill({ json: account });
     if (path === "cases/01/session") return route.fulfill({ json: { caseId: "01", sessionCode: "XY98ZW76", download: "x" } });
     if (path === "cases/01/debrief") return route.fulfill({ json: debrief });
+    if (path === "cases/01/clock") {
+      const { isRunning } = route.request().postDataJSON() as { isRunning: boolean };
+      return route.fulfill({ json: { ms: isRunning ? 1000 : 62_000, isRunning } });
+    }
     if (path !== "cases/01/submit") return route.fulfill({ json: {} });
-    if ((route.request().postDataJSON() as { code: string }).code === right) return route.fulfill({ json: { status: "solved", solvedCount: 1, newBadges: ["first-bolt"] } });
+    if ((route.request().postDataJSON() as { code: string }).code === right) return route.fulfill({ json: { status: "solved", solvedCount: 1, newBadges: account.badges.length ? [] : ["first-bolt"], ms: 125_000, isBest: true } });
     return route.fulfill({ status: 400, json: { error: { code: "CODE_MISMATCH", message: "", requestId: "r" } } });
   });
   await page.goto(address);
@@ -52,7 +56,7 @@ test("start, open a hint, fix it and get the badge, all with the keyboard", asyn
   await expect(page.locator("[data-scene]")).toHaveAttribute("data-screen", "ok");
   await expect(form(page).code).toBeHidden();
   await expect(page.locator("[data-debrief] [data-scene]")).toBeVisible();
-  expect(asked).toEqual(["me", "cases/01/session", "cases/01/hints/1", "cases/01/submit", "cases/01/debrief"]);
+  expect(asked).toEqual(["me", "cases/01/session", "cases/01/clock", "cases/01/hints/1", "cases/01/submit", "cases/01/debrief"]);
 });
 
 test("half a code, a wrong code and another case's code each get their own answer", async ({ page }) => {
@@ -201,3 +205,84 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   expect(body.includes("docker-compose.yml")).toBe(true);
   expect((await request.get("/app/downloads/02-every-deploy-wipes-the-data.zip")).status()).toBe(404);
 });
+
+const clock = (page: Page) => page.locator("[data-clock]");
+
+test("the clock starts once the shop is running, and waits while you pause it", async ({ page }) => {
+  await page.clock.install();
+  const asked = await open(page, samples.first!);
+  await expect(clock(page)).toBeHidden();
+  await page.getByRole("button", { name: "Start this case" }).click();
+  await expect(clock(page)).toContainText("Not started yet");
+  expect(asked).not.toContain("cases/01/clock");
+  await page.getByRole("button", { name: "It's running" }).click();
+  await expect(clock(page)).toContainText("Time on this case");
+  await expect(clock(page).getByRole("button", { name: "Pause" })).not.toHaveAttribute("aria-disabled");
+  await expect(clock(page).locator("[data-digits]")).toHaveText("0:01");
+  await page.clock.runFor(61_000);
+  await expect(clock(page).locator("[data-digits]")).toHaveText("1:02");
+  await clock(page).getByRole("button", { name: "Pause" }).click();
+  await expect(clock(page)).toContainText("Paused");
+  await expect(clock(page).getByRole("button", { name: "Carry on" })).not.toHaveAttribute("aria-disabled");
+  await page.clock.runFor(30_000);
+  await expect(clock(page).locator("[data-digits]")).toHaveText("1:02");
+  // Going on to the next step doesn't undo a pause.
+  await page.getByRole("button", { name: "I think I fixed it" }).click();
+  await expect(clock(page)).toContainText("Paused");
+  await clock(page).getByRole("button", { name: "Carry on" }).click();
+  await expect(clock(page)).toContainText("Time on this case");
+});
+
+test("a pause that doesn't get through is taken back", async ({ page }) => {
+  await open(page, samples.going!, { "cases/01/clock": "INTERNAL_ERROR" });
+  await expect(clock(page).locator("[data-digits]")).toHaveText(/^12:3\d$/);
+  await clock(page).getByRole("button", { name: "Pause" }).click();
+  await expect(clock(page)).toContainText("That didn't save. Try again.");
+  await expect(clock(page).getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("a solved case can be done again, and shows when you were faster", async ({ page }) => {
+  const asked = await open(page, samples.done!);
+  await expect(page.getByText("Fixed in 23 min 14 sec")).toBeVisible();
+  await expect(clock(page)).toBeHidden();
+  await page.getByRole("button", { name: "Do it again" }).click();
+  await expect(step(page, 2)).toHaveAttribute("data-status", "now");
+  await expect(page.locator("#reset-command")).toHaveText("./yard reset");
+  await expect(page.getByRole("heading", { name: "Here's what was going on" })).toBeHidden();
+  await expect(clock(page).locator("[data-digits]")).toHaveText("0:00");
+  await expect(page.locator("[data-scene]")).not.toHaveAttribute("data-screen", "ok");
+  await openStep(page, 3);
+  for (const hint of await page.locator("[data-hint] > p").all()) await expect(hint).toBeHidden();
+  await expect(page.getByRole("button", { name: "Still stuck?" })).toBeHidden();
+  await page.getByRole("button", { name: "I think I fixed it" }).click();
+  await form(page).code.fill(right);
+  await form(page).send.click();
+  await expect(page.locator("[data-time]")).toHaveText(/Fixed in 2 min 5 sec\s*Your fastest yet/);
+  await expect(page.getByText("First Bolt is yours")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Do it again" })).toBeVisible();
+  expect(asked).toContain("cases/01/again");
+});
+
+test("coming back in the middle of a second go carries on, and you can drop it", async ({ page }) => {
+  const [shop] = samples.done!.progress;
+  const asked = await open(page, { ...samples.done!, progress: [{ ...shop!, isAgain: true, clock: { ms: 65_000, isRunning: true } }] });
+  await expect(clock(page).locator("[data-digits]")).toHaveText(/^1:0\d$/);
+  await openStep(page, 3);
+  await page.getByRole("button", { name: "Never mind, show me what it was" }).click();
+  await expect(page.getByRole("heading", { name: "That's fixed. Here's what was going on." })).toBeVisible();
+  await expect(clock(page)).toBeHidden();
+  expect(asked.filter((path) => path === "cases/01/again")).toHaveLength(1);
+});
+
+for (const width of [320, 1280]) {
+  test(`the clock and the time card fit and stay accessible at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    for (const account of [samples.going!, samples.done!]) {
+      await open(page, account);
+      await page.unroute("/api/**");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+  });
+}

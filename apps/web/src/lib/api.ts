@@ -1,4 +1,4 @@
-import type { Decision, Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, Overview, ProfileEdit, QuestionPage, ReportPage, StartReply, SubmitReply, SuspendedPeople } from "contract";
+import type { Clock, Decision, Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, Overview, ProfileEdit, QuestionPage, ReportPage, StartReply, SubmitReply, SuspendedPeople } from "contract";
 import type { Debrief } from "contract/case-content";
 import { links } from "./links";
 
@@ -46,6 +46,9 @@ export const startCase = (id: string) => ask<StartReply>("POST", `/api/cases/${i
 export const submitCode = (id: string, code: string) => ask<SubmitReply>("POST", `/api/cases/${id}/submit`, { code });
 export const giveUp = (id: string) => ask("POST", `/api/cases/${id}/give-up`);
 export const openHint = (id: string, n: number) => ask("POST", `/api/cases/${id}/hints/${n}`);
+export const setClock = (id: string, isRunning: boolean) => ask<Clock>("PUT", `/api/cases/${id}/clock`, { isRunning });
+export const tryAgain = (id: string) => ask("POST", `/api/cases/${id}/again`);
+export const stopAgain = (id: string) => ask("DELETE", `/api/cases/${id}/again`);
 export const getDebrief = (id: string) => ask<Debrief>("GET", `/api/cases/${id}/debrief`);
 
 export interface QuestionFilter {

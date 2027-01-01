@@ -18,6 +18,8 @@ function create(env: Bindings) {
       github: {
         clientId: env.GITHUB_CLIENT_ID,
         clientSecret: env.GITHUB_CLIENT_SECRET,
+        // GitHub stays signed in when you sign out here. This lets people pick which account to come back with.
+        prompt: "select_account",
         // Asks for read:user and user:email, and nothing else.
         mapProfileToUser: (profile) => ({ name: (profile.name || profile.login).slice(0, 50), username: profile.login }),
       },

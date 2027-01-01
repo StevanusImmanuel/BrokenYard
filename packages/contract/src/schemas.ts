@@ -20,6 +20,17 @@ export type CaseFile = z.infer<typeof caseFile>;
 /** Eight characters, without I, L, O and 0, which are easy to misread. */
 export const sessionCode = z.string().regex(/^[A-HJKMNP-Z1-9]{8}$/);
 
+/** How long someone has been working on a case. Only they can see it. */
+export const clock = z.object({
+  /** Up to the moment of this reply. */
+  ms: z.int().min(0),
+  isRunning: z.boolean(),
+});
+export type Clock = z.infer<typeof clock>;
+
+/** What PUT /api/cases/:id/clock takes. It answers with the clock. */
+export const clockEdit = z.strictObject({ isRunning: z.boolean() });
+
 export const progress = z.object({
   caseId,
   status: z.enum(["in_progress", "solved", "gave_up"]),
@@ -28,6 +39,12 @@ export const progress = z.object({
   startedAt: z.iso.datetime(),
   /** When it was solved or given up. Null while it's in progress. */
   finishedAt: z.iso.datetime().nullable(),
+  /** For the attempt they're on, or the last one. */
+  clock,
+  /** Their fastest fix. Null if the clock never ran. */
+  bestMs: z.int().min(1).nullable(),
+  /** They've solved it before and are doing it once more. It still counts as solved. */
+  isAgain: z.boolean(),
   /** What the case teaches, in one line. Null until it's solved or given up, because it's the answer. */
   lesson: z.string().nullable(),
 });
@@ -62,5 +79,9 @@ export const startReply = z.object({ caseId, sessionCode, download: z.string() }
 export type StartReply = z.infer<typeof startReply>;
 
 /** The answer to POST /api/cases/:id/submit when the code is right. */
-export const submitReply = z.object({ status: z.literal("solved"), solvedCount: z.int().min(1), newBadges: z.array(z.enum(badgeIds)) });
+export const submitReply = z.object({ status: z.literal("solved"), solvedCount: z.int().min(1), newBadges: z.array(z.enum(badgeIds)),
+  /** How long this one took. Null if the clock never ran. */
+  ms: z.int().min(1).nullable(),
+  isBest: z.boolean(),
+});
 export type SubmitReply = z.infer<typeof submitReply>;

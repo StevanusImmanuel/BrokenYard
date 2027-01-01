@@ -1,11 +1,11 @@
-import { completionCode, normalizeCode, type StartReply, type SubmitReply } from "contract";
+import { completionCode, normalizeCode, type Clock, type StartReply, type SubmitReply } from "contract";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { openCase } from "../cases";
 import type { Database } from "../db";
 import { progress } from "../db/schema";
 import type { User } from "../env";
 import { Refusal } from "../errors";
-import { giveBadges } from "./account";
+import { giveBadges, readClock } from "./account";
 
 const MAX_WRONG = 10;
 const LOCK_MS = 10 * 60 * 1000;
@@ -45,8 +45,41 @@ export async function submitCode(db: Database, user: User, id: string, typed: st
       .where(mine(user, id));
     throw new Refusal("CODE_MISMATCH");
   }
-  await db.update(progress).set({ solvedAt: now }).where(and(mine(user, id), isNull(progress.solvedAt)));
-  return { status: "solved", ...(await giveBadges(db, user.id)) };
+  const ms = readClock(row, now.getTime()).ms || null;
+  // Typing in an answer you've just been shown isn't a time worth keeping.
+  const counts = isOpen(row) && ms !== null && !(row.gaveUpAt && !row.solvedAt);
+  const isBest = counts && (row.bestMs === null || ms < row.bestMs);
+  await db
+    .update(progress)
+    .set({ solvedAt: row.solvedAt ?? now, againAt: null, clockMs: ms ?? 0, clockSince: null, ...(isBest && { bestMs: ms }) })
+    .where(mine(user, id));
+  return { status: "solved", ...(await giveBadges(db, user.id)), ms: counts ? ms : null, isBest };
+}
+
+type Row = typeof progress.$inferSelect;
+/** There's something left to fix, so the clock can run. */
+const isOpen = (row: Row) => (row.solvedAt ? row.againAt !== null : row.gaveUpAt === null);
+
+export async function setClock(db: Database, user: User, id: string, isRunning: boolean): Promise<Clock> {
+  openCase(id);
+  const now = Date.now();
+  if (isOpen(await started(db, user, id))) {
+    const since = sql`coalesce(${progress.clockSince}, ${now})`;
+    // Added up by the database, so pausing twice at once doesn't count anything twice.
+    await db
+      .update(progress)
+      .set(isRunning ? { clockSince: since } : { clockMs: sql`${progress.clockMs} + ${now} - ${since}`, clockSince: null })
+      .where(mine(user, id));
+  }
+  return readClock(await started(db, user, id));
+}
+
+/** Once more from the start. What they earned the first time stays theirs. */
+export async function tryAgain(db: Database, user: User, id: string, again: boolean) {
+  openCase(id);
+  const row = await started(db, user, id);
+  if (!row.solvedAt) throw new Refusal("CASE_LOCKED");
+  await db.update(progress).set({ againAt: again ? new Date() : null, clockMs: 0, clockSince: null }).where(mine(user, id));
 }
 
 /** Giving up on a case that's solved changes nothing. */
@@ -54,7 +87,7 @@ export async function giveUp(db: Database, user: User, id: string) {
   openCase(id);
   const row = await started(db, user, id);
   if (row.solvedAt) return { status: "solved" };
-  await db.update(progress).set({ gaveUpAt: new Date() }).where(and(mine(user, id), isNull(progress.solvedAt), isNull(progress.gaveUpAt)));
+  await db.update(progress).set({ gaveUpAt: new Date(), clockSince: null }).where(and(mine(user, id), isNull(progress.solvedAt), isNull(progress.gaveUpAt)));
   return { status: "gave_up" };
 }
 

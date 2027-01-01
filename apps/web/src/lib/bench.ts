@@ -96,3 +96,20 @@ export function timeAgo(then: Date, now: Date) {
   if (minutes > -60 * 12) return format.format(Math.round(minutes / 60), "hour");
   return daysAgo(then, now);
 }
+
+/** What a clock shows: "0:07", "12:34", "1:05:09". */
+export function clockFace(ms: number) {
+  const seconds = Math.floor(ms / 1000);
+  const two = (n: number) => String(n).padStart(2, "0");
+  const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+}
+
+/** How you'd say it: "45 sec", "12 min 34 sec", "3 hr 5 min". */
+export function duration(ms: number) {
+  const seconds = Math.floor(ms / 1000);
+  const parts = [[Math.floor(seconds / 3600), "hr"], [Math.floor(seconds / 60) % 60, "min"], [seconds % 60, "sec"]] as const;
+  const from = Math.max(0, parts.findIndex(([n]) => n > 0));
+  const shown = parts.slice(seconds ? from : 2, seconds ? from + 2 : 3).filter(([n], i) => n > 0 || i === 0);
+  return shown.map(([n, unit]) => `${n} ${unit}`).join(" ");
+}

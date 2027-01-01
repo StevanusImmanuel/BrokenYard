@@ -1,4 +1,4 @@
-import { completionCode, me, startReply, submitReply } from "contract";
+import { clock, completionCode, me, startReply, submitReply } from "contract";
 import { expect, test } from "vitest";
 import { cases } from "../src/cases";
 import { progress, userBadge } from "../src/db/schema";
@@ -30,8 +30,8 @@ test("the right code solves it and gives the badge once", async () => {
   const rani = await signIn("rani");
   const code = await rightCode(rani);
   const typed = ` ${code.toLowerCase().replaceAll("-", " ")} `;
-  expect(submitReply.parse(await (await submit(rani, typed)).json())).toEqual({ status: "solved", solvedCount: 1, newBadges: ["first-bolt"] });
-  expect(await (await submit(rani, code)).json()).toEqual({ status: "solved", solvedCount: 1, newBadges: [] });
+  expect(submitReply.parse(await (await submit(rani, typed)).json())).toEqual({ status: "solved", solvedCount: 1, newBadges: ["first-bolt"], ms: null, isBest: false });
+  expect(await (await submit(rani, code)).json()).toEqual({ status: "solved", solvedCount: 1, newBadges: [], ms: null, isBest: false });
   const after = await readMe(rani);
   expect(after.progress[0]).toMatchObject({ status: "solved", lesson: expect.any(String), finishedAt: expect.any(String) });
   expect(after.badges).toHaveLength(1);
@@ -99,4 +99,69 @@ test("hints only count up, only exist if they exist, and stop counting once it's
   await submit(rani, code);
   await hint(3);
   expect((await readMe(rani)).progress[0]!.hintsOpened).toBe(2);
+});
+
+const run = async (who: Asker, isRunning: boolean) => clock.parse(await (await who("/api/cases/01/clock", { method: "PUT", body: { isRunning } })).json());
+/** Makes it look like the clock started this long ago. */
+const startedAgo = (ms: number) => db.update(progress).set({ clockSince: new Date(Date.now() - ms) });
+const solve = async (who: Asker) => submitReply.parse(await (await submit(who, await rightCode(who))).json());
+
+test("the clock adds up across pauses, and only runs while there's something to fix", async () => {
+  const rani = await signIn("rani");
+  expect(await errorOf(rani("/api/cases/01/clock", { method: "PUT", body: { isRunning: true } }))).toBe("NOT_FOUND");
+  await start(rani);
+  expect((await readMe(rani)).progress[0]!.clock).toEqual({ ms: 0, isRunning: false });
+  expect((await run(rani, true)).isRunning).toBe(true);
+  await startedAgo(60_000);
+  // Starting it twice doesn't start it over.
+  expect((await run(rani, true)).ms).toBeGreaterThanOrEqual(60_000);
+  await Promise.all([run(rani, false), run(rani, false)]);
+  const paused = await run(rani, false);
+  expect(paused.ms).toBeGreaterThanOrEqual(60_000);
+  expect(paused.ms).toBeLessThan(62_000);
+  await run(rani, true);
+  await startedAgo(30_000);
+  const { ms, isBest } = await solve(rani);
+  expect(ms).toBeGreaterThanOrEqual(90_000);
+  expect(ms).toBeLessThan(93_000);
+  expect(isBest).toBe(true);
+  expect(await run(rani, true)).toEqual({ ms, isRunning: false });
+  expect((await readMe(rani)).progress[0]!.bestMs).toBe(ms);
+});
+
+test("doing it again keeps what you earned, and remembers your fastest", async () => {
+  const rani = await signIn("rani");
+  await start(rani);
+  const again = (method = "POST") => rani("/api/cases/01/again", { method });
+  expect(await errorOf(again())).toBe("CASE_LOCKED");
+  const round = async (ms: number) => {
+    await run(rani, true);
+    await startedAgo(ms);
+    return solve(rani);
+  };
+  await round(60_000);
+  const first = await readMe(rani);
+
+  await again();
+  expect((await readMe(rani)).progress[0]).toMatchObject({ status: "solved", isAgain: true, clock: { ms: 0, isRunning: false }, finishedAt: first.progress[0]!.finishedAt });
+  expect(await round(90_000)).toMatchObject({ isBest: false, newBadges: [] });
+  await again();
+  expect(await round(20_000)).toMatchObject({ isBest: true });
+  const after = (await readMe(rani)).progress[0]!;
+  expect(after).toMatchObject({ isAgain: false, finishedAt: first.progress[0]!.finishedAt });
+  expect(after.bestMs).toBeLessThan(23_000);
+
+  await again();
+  await again("DELETE");
+  expect((await readMe(rani)).progress[0]).toMatchObject({ isAgain: false, status: "solved", bestMs: after.bestMs });
+});
+
+test("typing in the answer you were shown isn't a record", async () => {
+  const rani = await signIn("rani");
+  await start(rani);
+  await run(rani, true);
+  await rani("/api/cases/01/give-up", { method: "POST" });
+  expect(await run(rani, true)).toMatchObject({ isRunning: false });
+  expect(await solve(rani)).toMatchObject({ ms: null, isBest: false });
+  expect((await readMe(rani)).progress[0]!.bestMs).toBeNull();
 });

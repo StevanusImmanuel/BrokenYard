@@ -297,7 +297,7 @@
         ],
         [
           "Your progress",
-          "Cases you started or solved, hints you opened, and badges."
+          "Cases you started or solved, how long you took, hints you opened, and badges."
         ],
         [
           "Questions and answers",
@@ -689,7 +689,7 @@
         "Nothing else is using port 8080."
       ],
       "setup": "I don't have Docker yet",
-      "free": "Nothing is timed. You can stop and come back whenever you like."
+      "free": "A clock starts once the shop is running, so you can see how long you took. Only you see it, and you can pause it."
     },
     "two": {
       "title": "Get it running",
@@ -737,7 +737,33 @@
         "./yard clean",
         "Remove everything from this case"
       ]
-    ]
+    ],
+    "clock": {
+      "ready": "Not started yet",
+      "running": "Time on this case",
+      "paused": "Paused",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Carry on",
+      "failed": "That didn't save. Try again."
+    },
+    "again": {
+      "button": "Do it again",
+      "going": "Breaking it again…",
+      "body": "Your badges stay, and the clock starts from zero.",
+      "failed": "That didn't work. Try again in a minute.",
+      "heading": "Still have the files?",
+      "reset": "You don't need to download them again. Run this in the same folder and the shop is broken like before.",
+      "copy": "Copy the reset command",
+      "or": "Don't have them anymore?",
+      "cancel": "Never mind, show me what it was"
+    },
+    "time": {
+      "took": "Fixed in {time}",
+      "best": "Your best: {time}",
+      "newBest": "Your fastest yet",
+      "stamp": "Time card"
+    }
   },
   "setup": {
     "title": "Set up Docker for BrokenYard",
@@ -884,11 +910,12 @@
     "action": {
       "new": "Open",
       "in_progress": "Keep going",
-      "solved": "Read it again",
+      "solved": "Look back or redo",
       "gave_up": "Try it yourself"
     },
     "actionLabel": "{action}, case {id}, {title}",
-    "trouble": "We couldn't load your progress, but you can still open the cases."
+    "trouble": "We couldn't load your progress, but you can still open the cases.",
+    "solvedIn": "Fixed in {time}"
   },
   "badges": {
     "first-bolt": {

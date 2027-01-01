@@ -2,10 +2,11 @@
 import type { Me, Progress } from "contract";
 import { normalizeCode } from "contract/completion-code";
 import en from "../i18n/en.json";
-import { ApiError, getDebrief, getMe, giveUp, openHint, startCase, submitCode } from "../lib/api";
-import { fill } from "../lib/bench";
+import { ApiError, getDebrief, getMe, giveUp, openHint, startCase, stopAgain, submitCode, tryAgain } from "../lib/api";
+import { duration, fill } from "../lib/bench";
 import { copyButtons, replay, rich, whileWorking } from "../lib/dom";
 import { showAccount } from "./account";
+import { caseClock } from "./case-clock";
 import { systemScene } from "./system-scene";
 
 const t = en.casePage;
@@ -15,6 +16,7 @@ const all = <T extends HTMLElement>(selector: string) => [...page.querySelectorA
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const scene = systemScene(one("[data-scene]"));
+const clock = caseClock(one("[data-clock]"), id);
 const dog = one("[data-grep]");
 const field = one<HTMLInputElement>("#code");
 const says = one("#code-says");
@@ -22,6 +24,8 @@ const explanation = one("[data-debrief]");
 
 type State = "new" | Progress["status"];
 let state: State = "new";
+/** Doing a case you've already solved once more. */
+let isAgain = false;
 const isFixed = () => state === "solved";
 
 function setMood(mood: string) {
@@ -35,6 +39,9 @@ function show(next: State) {
   page.toggleAttribute("data-fixed", isFixed());
   one("[data-loading]").hidden = true;
   for (const el of all("[data-show]")) el.hidden = !el.dataset.show?.split(" ").includes(next);
+  for (const el of all("[data-only-again]")) el.hidden = !isAgain;
+  one("[data-ask]").hidden = isAgain;
+  clock.show(next === "in_progress");
   // Once it's fixed, the drawing moves up next to the explanation.
   one(isFixed() ? "[data-solved-scene]" : "[data-first-scene]").prepend(one("[data-panel]"));
   setMood(isFixed() ? "happy" : "sniffing");
@@ -95,12 +102,24 @@ for (const step of steps) {
     if (head.getAttribute("aria-disabled") !== "true") openStep(step, head.getAttribute("aria-expanded") !== "true");
   });
 }
-for (const button of all("[data-go]")) button.addEventListener("click", () => goToStep(Number(button.dataset.go)));
+for (const button of all("[data-go]")) button.addEventListener("click", () => {
+  // The shop is up, so from here on it's your time.
+  if (state === "in_progress") void clock.begin();
+  goToStep(Number(button.dataset.go));
+});
 
 function useSession(code: string) {
   one("[data-session]").textContent = code;
   one<HTMLAnchorElement>("[data-zip]").href = page.dataset.download ?? "";
 }
+
+/** The time card above the explanation. Nothing if the clock never ran. */
+function showTime(ms: number | null, best: number | null, isBest = false) {
+  one("[data-time]").hidden = ms === null;
+  one("[data-took]").textContent = ms === null ? "" : fill(t.time.took, { time: duration(ms) });
+  one("[data-best]").textContent = isBest && best !== null ? t.time.newBest : best !== null && best !== ms ? fill(t.time.best, { time: duration(best) }) : "";
+}
+let bestMs: number | null = null;
 
 // Hints open in order, one at a time.
 const hints = all("[data-hint]");
@@ -179,6 +198,7 @@ start.addEventListener(
       const { sessionCode } = await startCase(id);
       useSession(sessionCode);
       openUpTo(0);
+      clock.set({ ms: 0, isRunning: false });
       show("in_progress");
       goToStep(2);
     } catch (e) {
@@ -219,7 +239,11 @@ const checkCode = working(submit, async () => {
   if (other !== id) return refuse(fill(says.dataset.other ?? "", { other }));
   field.value = code;
   try {
-    const { newBadges } = await submitCode(id, code);
+    const { newBadges, ms, isBest } = await submitCode(id, code);
+    // The first time is always your fastest, so that's only worth saying from the second on.
+    showTime(ms, isBest ? ms : bestMs, isBest && bestMs !== null);
+    if (isBest) bestMs = ms;
+    isAgain = false;
     // The heading has to exist before the focus moves to it.
     state = "solved";
     const explained = explain();
@@ -265,15 +289,70 @@ reveal.addEventListener(
   }),
 );
 
+/** Back to a broken shop, with everything you typed or opened put away. */
+function startOver() {
+  isAgain = true;
+  explanation.hidden = true;
+  page.classList.remove("celebrate");
+  one("[data-seen]").textContent = "";
+  field.value = "";
+  says.textContent = "";
+  for (const hint of hints) {
+    hint.classList.remove("open", "just-opened");
+    hint.querySelector("p")!.hidden = true;
+    hint.querySelector("button")!.setAttribute("aria-expanded", "false");
+  }
+  openUpTo(0);
+  show("in_progress");
+  scene.set(false);
+}
+const again = one("[data-again]");
+again.addEventListener(
+  "click",
+  working(again, async () => {
+    const failed = one("[data-again-failed]");
+    failed.textContent = "";
+    try {
+      await tryAgain(id);
+    } catch (e) {
+      failed.textContent = isSignedOut(e) ? t.errors.ended : t.again.failed;
+      return;
+    }
+    clock.set({ ms: 0, isRunning: false });
+    startOver();
+    goToStep(2);
+  }),
+);
+one("[data-stop-again]").addEventListener("click", async () => {
+  // If this doesn't get through, they're only back here the next time they open the page.
+  await stopAgain(id).catch(() => {});
+  isAgain = false;
+  show("solved");
+  scene.set(true);
+  showTime(bestMs, bestMs);
+  await explain();
+  goTo(explanation, one("#debrief"));
+});
+
 function open(me: Me) {
   showAccount(me);
   const mine = me.progress.find((p) => p.caseId === id);
+  bestMs = mine?.bestMs ?? null;
+  if (mine) {
+    useSession(mine.sessionCode);
+    clock.set(mine.clock);
+  }
+  if (mine?.isAgain) {
+    startOver();
+    setStep(placeLeft(0));
+    return;
+  }
   show(mine?.status ?? "new");
   scene.set(isFixed());
   if (!mine) return setStep(1);
-  useSession(mine.sessionCode);
   openUpTo(mine.hintsOpened);
   setStep(mine.status === "gave_up" ? 4 : placeLeft(mine.hintsOpened));
+  if (isFixed()) showTime(mine.clock.ms && bestMs !== null ? mine.clock.ms : bestMs, bestMs);
   if (mine.status !== "in_progress") void explain();
 }
 
@@ -286,8 +365,8 @@ try {
 
 if (import.meta.env.DEV) {
   const { answerCode } = await import("../lib/pretend-api");
-  const again = document.createElement("a");
-  again.href = "?sample=first";
-  again.textContent = "Start over";
-  one("[data-dev-note]").append(`Dev only. The right code is ${await answerCode(id)}. Not made yet: the ZIP. `, again);
+  const over = document.createElement("a");
+  over.href = "?sample=first";
+  over.textContent = "Start over";
+  one("[data-dev-note]").append(`Dev only. The right code is ${await answerCode(id)}. `, over);
 }
