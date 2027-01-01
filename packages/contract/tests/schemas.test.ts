@@ -40,6 +40,15 @@ test.each(["ab", "Rani", "rani_p", "-rani", "rani-", "a--b", "a".repeat(31), "ra
   expect(profileEdit.safeParse({ displayName: "Rani", username, bio: null }).success).toBe(false);
 });
 
+test("a name can't be empty to look at, or turn the text around it", () => {
+  const edit = (displayName: string, bio: string | null = null) => profileEdit.safeParse({ displayName, username: "rani", bio });
+  for (const blank of ["", "  ", "\u200b", "\u3164\u3164", "\u202e \u2066", "\u2800", "\ufeff"]) expect(edit(blank).success, JSON.stringify(blank)).toBe(false);
+  expect(edit("\u202eRani\n\n Putri\u200b ").data?.displayName).toBe("Rani Putri");
+  // Real names and emoji stay as they are.
+  for (const name of ["Nguyễn Văn", "محمد", "ราณี", "👩‍💻 Rani", "می‌خواهم"]) expect(edit(name).data?.displayName).toBe(name);
+  expect(edit("Rani", "one\ntwo").data?.bio).toBe("one\ntwo");
+});
+
 test("nobody can slip a role into their profile", () => {
   expect(profileEdit.safeParse({ displayName: "Rani", username: "ranip", bio: null, role: "moderator" }).success).toBe(false);
 });

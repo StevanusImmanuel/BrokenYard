@@ -3,6 +3,9 @@ name: cases
 on:
   pull_request:
     paths: ["cases/**", "tools/**", "packages/contract/**", ".github/workflows/cases.yml"]
+  push:
+    branches: [main]
+    paths: ["cases/**", "tools/**", "packages/contract/**", ".github/workflows/cases.yml"]
   # The images they're built on can change or disappear, even when nothing here does.
   schedule:
     - cron: "0 4 * * 1"

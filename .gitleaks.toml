@@ -1,0 +1,7 @@
+# The rules gitleaks comes with, minus one file.
+[extend]
+useDefault = true
+
+# Case 16 is about a key that ended up in an image. Its key is made up, and opens nothing.
+[[allowlists]]
+paths = ['''^cases/16-secret-key-in-the-image/''']

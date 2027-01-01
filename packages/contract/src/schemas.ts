@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { line, words } from "./tidy";
 import { badgeIds } from "./badges";
 
 const caseId = z.string().regex(/^\d{2}$/, 'Use two digits in quotes, like "01"');
@@ -88,9 +89,9 @@ export type Me = z.infer<typeof me>;
 
 /** What PATCH /api/me takes. */
 export const profileEdit = z.strictObject({
-  displayName: z.string().trim().min(1).max(50),
+  displayName: line(1, 50),
   username: z.string().regex(/^[a-z\d]+(-[a-z\d]+)*$/).min(3).max(30),
-  bio: z.string().trim().max(160).nullable(),
+  bio: words(0, 160).nullable(),
 });
 export type ProfileEdit = z.infer<typeof profileEdit>;
 

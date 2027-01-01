@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { words, line } from "./tidy";
 
 const caseId = z.string().regex(/^\d{2}$/);
 const id = z.string().min(1).max(40);
 const when = z.iso.datetime();
-const body = z.string().trim().min(1).max(5000);
+const body = words(1, 5000);
 
-/** Null once someone deletes their account. Their words stay, so the conversation still makes sense. */
+/** Null when there's no account behind it anymore. */
 const author = z.object({ username: z.string(), displayName: z.string(), isAdmin: z.boolean() }).nullable();
 
 const question = z.object({
@@ -34,7 +35,7 @@ export const discussion = question
 export type Discussion = z.infer<typeof discussion>;
 
 /** POST /api/discussions. */
-export const newQuestion = z.strictObject({ caseId, title: z.string().trim().min(10).max(120), body, hasSpoiler: z.boolean() });
+export const newQuestion = z.strictObject({ caseId, title: line(10, 120), body, hasSpoiler: z.boolean() });
 export type NewQuestion = z.infer<typeof newQuestion>;
 
 /** POST /api/discussions/:id/replies. */

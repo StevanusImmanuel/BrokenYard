@@ -202,6 +202,7 @@ if (isFront) {
   // On a reload the browser puts you back where you were by itself.
   const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   if (root.dataset.start && visit?.type === "navigate") goTo(root.dataset.start, "instant");
+  root.removeAttribute("data-jumping");
 }
 
 addEventListener("scroll", queue, { passive: true });

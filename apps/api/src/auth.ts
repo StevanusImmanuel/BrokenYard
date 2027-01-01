@@ -1,3 +1,4 @@
+import { tidyLine } from "contract";
 import { betterAuth } from "better-auth/minimal";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { connect } from "./db";
@@ -21,7 +22,7 @@ function create(env: Bindings) {
         // GitHub stays signed in when you sign out here. This lets people pick which account to come back with.
         prompt: "select_account",
         // Asks for read:user and user:email, and nothing else.
-        mapProfileToUser: (profile) => ({ name: (profile.name || profile.login).slice(0, 50), username: profile.login }),
+        mapProfileToUser: (profile) => ({ name: [...(tidyLine(profile.name ?? "") || profile.login)].slice(0, 50).join("").trim(), username: profile.login }),
       },
     },
     // Comes from mapProfileToUser. Changing it goes through our own PATCH /api/me, because auth routes that could are closed.

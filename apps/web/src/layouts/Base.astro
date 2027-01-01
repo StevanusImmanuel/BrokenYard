@@ -32,7 +32,7 @@ const { title, description, current, start, bare = false, hidden = false, app = 
     {hidden && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#e9edea" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {opening && <script is:inline src="/boot.js"></script>}
+    {(opening || start) && <script is:inline src="/boot.js"></script>}
   </head>
   <body class="grain">
     <slot name="first" />
