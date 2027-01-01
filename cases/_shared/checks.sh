@@ -14,7 +14,8 @@ database_is_up() { find_database && wait_for docker exec "$DATABASE" pg_isready 
 # Puts a product with a random name in the database. A page that only looks right won't have it.
 add_product() {
   PRODUCT="Test item $RANDOM$RANDOM"
-  find_database || return 1
+  # It may have been started a second ago, together with everything else.
+  database_is_up || { [ -n "$WHY" ] || because "The database is running, but it isn't ready."; return 1; }
   ask_database "INSERT INTO products (name, price_cents) VALUES ('$PRODUCT', 100)" || { because "The database didn't take a test product."; return 1; }
 }
 remove_product() { ask_database "DELETE FROM products WHERE name = '$PRODUCT'"; }

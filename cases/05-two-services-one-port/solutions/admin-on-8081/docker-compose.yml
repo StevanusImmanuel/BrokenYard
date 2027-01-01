@@ -25,6 +25,7 @@ services:
       DB_NAME: shop
     depends_on:
       - shop
+      - db
     labels:
       brokenyard.role: admin
 
