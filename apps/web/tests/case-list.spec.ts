@@ -45,11 +45,17 @@ test("the harder containers open and close", async ({ page }) => {
   await expect(title).toBeHidden();
   await box.getByRole("button", { name: "Look inside" }).press("Enter");
   await expect(title).toBeVisible();
-  await expect(box.getByRole("button", { name: "Close the doors" })).toHaveAttribute("aria-expanded", "true");
-  await box.getByRole("button", { name: "Close the doors" }).click();
+  await expect(box.getByRole("button", { name: "Roll it down" })).toHaveAttribute("aria-expanded", "true");
+  await box.getByRole("button", { name: "Roll it down" }).click();
   await expect(title).toBeHidden();
-  // Clicking the doors works too.
-  await box.locator(".door.left").click({ position: { x: 10, y: 20 } });
+  // Pulling up the shutter works too, and so does changing your mind halfway.
+  await box.locator("[data-shutter]").click({ position: { x: 40, y: 20 } });
+  await expect(title).toBeVisible();
+  await page.waitForTimeout(300);
+  await box.getByRole("button", { name: "Roll it down" }).click();
+  await expect(title).toBeHidden();
+  await expect(box).toHaveAttribute("data-doors", "shut");
+  await box.getByRole("button", { name: "Look inside" }).click();
   await expect(title).toBeVisible();
 });
 

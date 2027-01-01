@@ -4,6 +4,7 @@ import { getMe } from "../lib/api";
 import { duration, fill, standing, whatsOnTheBench, type BenchCase } from "../lib/bench";
 import { links } from "../lib/links";
 import { showAccount } from "./account";
+import { shutterOf } from "./shutter";
 
 const t = en.cases;
 const page = document.querySelector<HTMLElement>("[data-list]")!;
@@ -13,15 +14,15 @@ const cases = JSON.parse(page.dataset.cases ?? "[]") as BenchCase[];
 
 for (const button of all("[data-doors-button]")) {
   const box = button.closest<HTMLElement>("[data-container]")!;
+  const flip = shutterOf(box);
   const toggle = () => {
-    const open = box.dataset.doors === "shut";
-    box.dataset.doors = open ? "open" : "shut";
+    const open = flip();
     button.setAttribute("aria-expanded", String(open));
     button.textContent = (open ? button.dataset.shut : button.dataset.open) ?? "";
   };
   button.addEventListener("click", toggle);
-  // The doors look like something you'd open, so they do.
-  for (const door of box.querySelectorAll(".door, .padlock")) door.addEventListener("click", toggle);
+  // The shutter looks like something you'd pull up, so you can.
+  for (const door of box.querySelectorAll("[data-shutter], [data-padlock]")) door.addEventListener("click", toggle);
 }
 
 try {

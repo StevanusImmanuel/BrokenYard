@@ -946,7 +946,8 @@
     "fixed": "{n} of {total} fixed",
     "later": "{n} cases, later on",
     "look": "Look inside",
-    "shut": "Close the doors",
+    "shut": "Roll it down",
+    "range": "{first} to {last}",
     "status": {
       "new": "Not started",
       "in_progress": "In progress",

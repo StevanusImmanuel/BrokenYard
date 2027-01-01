@@ -1,15 +1,17 @@
 ---
 import en from "../i18n/en.json";
 
-/** A shipping container with a list of cases in it. The closed ones have a button to look inside. */
+/** A shipping container with a list of cases in it. The closed ones have a shutter that rolls up, like a garage. */
 interface Props {
   level: keyof typeof en.cases.levels;
   tone: "blue" | "orange" | "dark";
   count: string;
-  /** Starts with the doors shut and a button to open them. */
+  /** Starts with the shutter down and a button to roll it up. */
   shut?: boolean;
+  /** Painted on the shutter. */
+  stencil?: string;
 }
-const { level, tone, count, shut = false } = Astro.props;
+const { level, tone, count, shut = false, stencil } = Astro.props;
 const t = en.cases;
 const id = level.toLowerCase();
 ---
@@ -24,11 +26,17 @@ const id = level.toLowerCase();
     <p class="plate px-3 py-1 text-[17px] font-semibold"><span data-count>{count}</span></p>
     {shut && <button type="button" data-doors-button data-shut={t.shut} data-open={t.look} aria-expanded="false" aria-controls={`${id}-inside`} class="press plain">{t.look}</button>}
   </header>
-  <div class="hold relative">
-    <div id={`${id}-inside`} class="inside grain bg-sheet"><div class="min-h-0 overflow-hidden"><slot /></div></div>
-    <div aria-hidden="true" class="door left ribbed absolute inset-y-0 left-0 w-1/2 border-r-[1.5px] border-ink"><i></i><i></i><b></b></div>
-    <div aria-hidden="true" class="door right ribbed absolute inset-y-0 right-0 w-1/2 border-l-[1.5px] border-ink"><i></i><i></i><b></b></div>
-    {shut && <svg aria-hidden="true" viewBox="0 0 60 74" class="padlock absolute" fill="#F0B92D" stroke="#1E2B2E" stroke-width="4" stroke-linejoin="round"><path class="shackle" d="M16 34V20C16 2 44 2 44 20v14" fill="none" stroke-width="7" /><path d="M6 32h48v38H6z" /><circle cx="30" cy="48" r="5" fill="#1E2B2E" /><path d="M30 50v9" stroke-width="5" /></svg>}
+  {/* The shutter rolls up into here. */}
+  <div aria-hidden="true" class="housing border-b-[3px] border-ink"><i data-roll></i></div>
+  <div data-hold class="hold relative overflow-hidden">
+    <div id={`${id}-inside`} data-inside class="inside grain bg-sheet"><slot /></div>
+    <div aria-hidden="true" data-dark class="dark-inside absolute inset-0"></div>
+    <div aria-hidden="true" data-shutter class="shutter absolute inset-x-0 top-0">
+      {stencil && <b class="stencil font-display">{stencil}</b>}
+      <span class="bar absolute inset-x-0 bottom-0"><i class="handle"></i></span>
+    </div>
+    <span aria-hidden="true" class="rail absolute inset-y-0 left-0"></span><span aria-hidden="true" class="rail absolute inset-y-0 right-0"></span>
+    {shut && <svg aria-hidden="true" data-padlock viewBox="0 0 60 74" class="padlock absolute" fill="#F0B92D" stroke="#1E2B2E" stroke-width="4" stroke-linejoin="round"><path data-shackle d="M16 36V20C16 2 44 2 44 20v16" fill="none" stroke-width="7" /><path d="M6 32h48v38H6z" /><circle cx="30" cy="48" r="5" fill="#1E2B2E" /><path d="M30 50v9" stroke-width="5" /></svg>}
   </div>
 </section>
 
@@ -36,8 +44,7 @@ const id = level.toLowerCase();
   .blue { --paint: #7fb4dc; }
   .orange { --paint: #e8a35c; }
   .dark { --paint: #6f8f9c; }
-  .roof,
-  .door {
+  .roof {
     background-color: var(--paint);
   }
   .plate {
@@ -54,81 +61,102 @@ const id = level.toLowerCase();
     border: 3px solid var(--color-ink);
     background: var(--color-steel);
   }
-  .hold {
-    min-height: 150px;
-    perspective: 1500px;
+  .housing {
+    position: relative;
+    z-index: 2;
+    height: 24px;
+    padding: 4px 10px;
     background: #22333c;
   }
-  [data-doors="open"] .hold {
-    min-height: 0;
+  .housing i {
+    display: block;
+    height: 100%;
+    border-radius: 7px;
+    background: repeating-linear-gradient(var(--color-ink) 0 2px, var(--paint) 2px 8px);
+  }
+  .hold {
+    --down: 176px;
+    /* What still hangs out when it's rolled up. */
+    --peek: 15px;
+    background: #22333c;
+  }
+  [data-doors="shut"] .hold {
+    height: var(--down);
   }
   .inside {
-    display: grid;
-    grid-template-rows: 1fr;
+    padding: var(--peek) 10px 0;
     color: var(--color-ink);
   }
   [data-doors="shut"] .inside {
-    grid-template-rows: 0fr;
+    height: 0;
     visibility: hidden;
   }
-  .door {
+  .dark-inside {
+    background: #0f1a22;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .shutter {
+    height: var(--down);
+    background: repeating-linear-gradient(rgb(255 255 255 / 0.34) 0 3px, transparent 3px 17px, rgb(20 32 38 / 0.2) 17px 20px, var(--color-ink) 20px 22px) var(--paint);
+  }
+  [data-doors="open"] .shutter {
+    transform: translateY(calc(-100% + var(--peek)));
+  }
+  [data-doors="shut"] .shutter {
+    cursor: pointer;
+  }
+  .stencil {
+    position: absolute;
+    inset: 30px 0 auto;
+    color: var(--color-ink);
+    font-size: clamp(50px, 7vw, 76px);
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .bar {
+    height: var(--peek);
+    border-block: 3px solid var(--color-ink);
+    background: var(--color-steel);
+  }
+  .handle {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 120px;
+    height: 15px;
+    border: 3px solid var(--color-ink);
+    background: var(--color-yellow);
+    translate: -50%;
+  }
+  .rail {
     z-index: 1;
-    transform-origin: 0 50%;
-  }
-  .door.right {
-    transform-origin: 100% 50%;
-  }
-  [data-doors="open"] .door {
-    visibility: hidden;
-    transform: rotateY(-108deg);
-  }
-  [data-doors="open"] .door.right {
-    transform: rotateY(108deg);
-  }
-  /* Locking bars and a handle. */
-  .door i {
-    position: absolute;
-    inset-block: 8px;
-    left: 30%;
-    width: 9px;
-    border: 2px solid var(--color-ink);
+    width: 10px;
+    border-inline: 2px solid var(--color-ink);
     background: var(--color-steel);
-  }
-  .door i + i {
-    left: 74%;
-  }
-  .door b {
-    position: absolute;
-    top: 54%;
-    left: 30%;
-    width: 24%;
-    height: 9px;
-    border: 2px solid var(--color-ink);
-    background: var(--color-steel);
+    pointer-events: none;
   }
   .padlock {
     z-index: 2;
-    top: 50%;
+    bottom: 3px;
     left: 50%;
-    width: 52px;
-    translate: -50% -50%;
+    width: 42px;
+    margin-left: -21px;
+    cursor: pointer;
   }
   [data-doors="open"] .padlock {
     visibility: hidden;
   }
-  :global(.motion) .door {
-    transition: transform 0.8s cubic-bezier(0.5, 0, 0.3, 1), visibility 0s 0.8s;
+  /* Pointing at it gives it a little tug. */
+  :global(.motion) [data-doors="shut"] .shutter {
+    transition: transform 0.25s cubic-bezier(0.3, 0, 0.3, 1);
   }
-  :global(.motion) [data-doors="shut"] .door {
-    transition: transform 0.6s cubic-bezier(0.5, 0, 0.6, 1), visibility 0s;
+  :global(.motion) [data-doors="shut"]:has(button:hover, .shutter:hover, .padlock:hover) .shutter {
+    transform: translateY(-5px);
   }
-  :global(.motion) .inside {
-    transition: grid-template-rows 0.55s cubic-bezier(0.3, 0, 0.2, 1), visibility 0s;
-  }
-  :global(.motion) [data-doors="shut"] .inside {
-    transition: grid-template-rows 0.4s 0.15s, visibility 0s 0.55s;
-  }
-  :global(.motion) [data-doors="shut"]:has(button:hover) .padlock {
+  :global(.motion) [data-doors="shut"]:has(button:hover, .shutter:hover, .padlock:hover) .padlock {
     animation: rattle 0.35s;
   }
   @keyframes rattle {

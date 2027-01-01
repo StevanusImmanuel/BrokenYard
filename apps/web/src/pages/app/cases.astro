@@ -82,7 +82,7 @@ if (!beginner || beginner.titles.join() !== list.map((one) => one.title).join())
               {time === "night" && <div class="ground absolute inset-x-0 bottom-0 bg-[rgb(15_26_34/0.62)]" />}
             </div>
             <div class="column relative pt-[clamp(84px,12vw,150px)] pb-[34px]">
-              <CargoContainer level={level.name as keyof typeof looks} tone={tone} count={fill(t.later, { n: level.titles.length })} shut>
+              <CargoContainer level={level.name as keyof typeof looks} tone={tone} count={fill(t.later, { n: level.titles.length })} stencil={fill(t.range, { first: String(level.first).padStart(2, "0"), last: level.first + level.titles.length - 1 })} shut>
                 <ol class="gap-x-10 px-[clamp(16px,2.6vw,32px)] py-3 md:columns-2">
                   {level.titles.map((title, i) => (
                     <li class="flex break-inside-avoid items-baseline gap-3.5 border-b border-line py-3"><span class="w-7 flex-none font-display text-[23px] leading-none font-semibold">{String(level.first + i).padStart(2, "0")}</span><span class="leading-[1.4]">{title}</span></li>
