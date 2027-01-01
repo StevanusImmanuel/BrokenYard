@@ -39,7 +39,7 @@ After changing `apps/api/src/db/schema.ts`, run `pnpm --filter api db:generate` 
 
 ### The real site
 
-Only the maintainer can do this. `pnpm --filter api release` builds the website, brings the database up to date and puts everything live on Cloudflare. The settings are under `live` in `apps/api/wrangler.jsonc`. The secrets are only at Cloudflare, and `wrangler secret put <name> --env live` changes one.
+Only the maintainer can do this. `pnpm --filter api release` builds the website, brings the database up to date and puts everything live on Cloudflare. `apps/front` is what people reach at https://brokenyard.pages.dev. It hands out the public pages and passes the rest on to the Worker in `apps/api`. The settings are under `live` in `apps/api/wrangler.jsonc`. The secrets are only at Cloudflare, and `wrangler secret put <name> --env live` changes one.
 
 ## Making a change
 

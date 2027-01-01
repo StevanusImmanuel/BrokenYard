@@ -98,8 +98,19 @@ test("every case in the repo is known here", () => {
   for (const one of cases.filter((c) => c.published)) expect(one.debrief, one.slug).toBeDefined();
 });
 
+const settings = (path: string) => JSON.parse(readFileSync(path, "utf8").replace(/^\s*\/\/.*$/gm, ""));
+
+test("the front door leads to the real site, and sends the same addresses there", () => {
+  const { assets, env: { live } } = settings("wrangler.jsonc");
+  const front = settings("../front/wrangler.jsonc");
+  expect(live.vars.APP_URL).toBe(`https://${front.name}.pages.dev`);
+  expect(front.services).toEqual([{ binding: "SITE", service: live.name }]);
+  expect(live.workers_dev).toBe(false);
+  for (const path of assets.run_worker_first) expect(readFileSync("../front/build.js", "utf8")).toContain(`"${path}"`);
+});
+
 test("the real site is set up like the one on your laptop, and only answers over https", () => {
-  const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  const config = settings("wrangler.jsonc");
   const { live } = config.env;
   // Wrangler doesn't copy these to the real site, so they're written down twice.
   expect(live.ratelimits).toEqual(config.ratelimits);

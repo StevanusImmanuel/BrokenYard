@@ -33,8 +33,8 @@
   "env": {
     "live": {
       "name": "brokenyard",
-      "workers_dev": true,
-      // One address only, because signing in belongs to that one.
+      // People come in through apps/front. One address only, because signing in belongs to that one.
+      "workers_dev": false,
       "preview_urls": false,
       "d1_databases": [{ "binding": "DB", "database_name": "brokenyard", "database_id": "d4df146f-a05d-4d97-a805-502d1597b1f3", "migrations_dir": "migrations" }],
       "ratelimits": [
@@ -42,7 +42,7 @@
         { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
       ],
       "vars": {
-        "APP_URL": "https://brokenyard.stevanusimmanuel.workers.dev",
+        "APP_URL": "https://brokenyard.pages.dev",
         "ADMIN_GITHUB_IDS": "205049021"
       },
       "secrets": { "required": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "BETTER_AUTH_SECRET"] }

@@ -9,7 +9,7 @@
     "build": "wrangler deploy --dry-run --outdir dist",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
-    "release": "pnpm --filter web build && wrangler d1 migrations apply DB --remote --env live && wrangler deploy --env live",
+    "release": "pnpm --filter web build && wrangler d1 migrations apply DB --remote --env live && wrangler deploy --env live && pnpm --filter front release",
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run"

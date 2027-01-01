@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Becomes the address: brokenyard.pages.dev.
+  "name": "brokenyard",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-01",
+  // The Worker in apps/api. It has no address of its own.
+  "services": [{ "binding": "SITE", "service": "brokenyard" }],
+  "send_metrics": false
+}

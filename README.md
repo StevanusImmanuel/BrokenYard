@@ -146,6 +146,7 @@ There's no leaderboard. These are just for you.
 |---|---|
 | `apps/web` | The website, made with Astro |
 | `apps/api` | The API, made with Hono for Cloudflare Workers |
+| `apps/front` | The way in on Cloudflare Pages |
 | `packages/contract` | What those two agree on |
 | `cases` | The broken shops, with their stories, hints and checks |
 | `tools` | The `yard` script, and what packs and tests the cases |
