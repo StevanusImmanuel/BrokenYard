@@ -1,0 +1,27 @@
+# What the case page shows next to the story. Backticks become code.
+scene: door
+open:
+  title: Try the shop
+  before: It should be at
+  after: ". Your browser won't get through."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: They made it to the shop, and the lights are on. But the door only opens for people who are already inside.
+  fixed: The door is open to everyone now, so they walk right in.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The home page opens from your laptop
+  - Products load from the database
+tools:
+  - [docker compose ps, See what's running]
+  - [docker compose logs shop, Read what the shop is saying]
+  - [docker compose exec shop sh, Step inside the container]
+  - [docker compose up -d, Apply a change you made]
+words:
+  - [Publish a port, "Let your laptop reach a port inside a container."]
+  - [Listen, "An app picks an address and a port, and waits for visitors there."]
+  - [Container, "One app running in its own box, with its own files and its own network."]
+  - [Compose, "Starts a group of containers together, from one file."]

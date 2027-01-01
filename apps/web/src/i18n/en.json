@@ -630,6 +630,13 @@
         "send": "Send a visitor",
         "sending": "On the way…",
         "body": "Visitors come in at Nginx, and Nginx passes them on to the shop. Send someone and see where they get stuck."
+      },
+      "door": {
+        "send": "Send a visitor",
+        "sending": "On the way…",
+        "body": "Both containers are running. Send a visitor and see what happens at the door.",
+        "staff": "STAFF",
+        "everyone": "OPEN"
       }
     },
     "laptop": {

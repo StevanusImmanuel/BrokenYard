@@ -203,7 +203,7 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   const body = await reply.body();
   expect(body.subarray(0, 2).toString()).toBe("PK");
   expect(body.includes("docker-compose.yml")).toBe(true);
-  expect((await request.get("/app/downloads/04-container-runs-browser-disagrees.zip")).status()).toBe(404);
+  expect((await request.get("/app/downloads/05-two-services-one-port.zip")).status()).toBe(404);
 });
 
 const clock = (page: Page) => page.locator("[data-clock]");
@@ -331,6 +331,7 @@ test("case 03 shows a 502, then the shop once Nginx knocks on the right port", a
   await page.getByRole("button", { name: "Send a visitor" }).click();
   await expect(scene).toHaveAttribute("data-screen", "bad");
   await expect(page.getByText("So Nginx told them 502.")).toBeVisible();
+  await expect(scene.getByText("3000")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   // No name covers another, even on a small phone.
@@ -342,4 +343,29 @@ test("case 03 shows a 502, then the shop once Nginx knocks on the right port", a
   await reply({ ...samples.done!, progress: [{ ...shop!, caseId: "03" }] });
   await page.reload();
   await expect(scene).toHaveAttribute("data-screen", "ok");
+});
+
+test("case 04 keeps visitors at the door until it's fixed, and doesn't give the answer away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 800 });
+  const reply = (account: Me) => page.route("/api/**", (route) => route.fulfill({ json: route.request().url().endsWith("debrief") ? debrief : account }));
+  await reply(samples.first!);
+  await page.goto("/app/cases/container-runs-browser-disagrees");
+  const scene = page.locator("[data-scene]");
+  await expect(scene.getByText("STAFF")).toBeVisible();
+  await expect(scene.getByText("OPEN")).toBeHidden();
+  await page.getByRole("button", { name: "Send a visitor" }).click();
+  await expect(scene).toHaveAttribute("data-screen", "error");
+  await expect(page.getByText("for people who are already inside")).toBeVisible();
+  await expect(page.getByText("0.0.0.0")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  const [shop] = samples.done!.progress;
+  await page.unroute("/api/**");
+  await reply({ ...samples.done!, progress: [{ ...shop!, caseId: "04" }] });
+  await page.reload();
+  await expect(scene).toHaveAttribute("data-screen", "ok");
+  await expect(scene.getByText("OPEN")).toBeVisible();
+  await expect(scene.getByText("STAFF")).toBeHidden();
 });

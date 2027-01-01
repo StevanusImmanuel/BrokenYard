@@ -6,7 +6,7 @@ const line = z.string().min(1);
 /** cases/<case>/content/<language>/guide.yaml */
 export const guide = z.strictObject({
   /** What the drawing on the case page plays. */
-  scene: z.enum(["visit", "redeploy", "proxy"]).default("visit"),
+  scene: z.enum(["visit", "redeploy", "proxy", "door"]).default("visit"),
   open: z.strictObject({ title: line, before: line, after: line }),
   where: line,
   visit: z.strictObject({ broken: line, fixed: line }),

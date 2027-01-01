@@ -8,6 +8,7 @@ import { duration, fill } from "../lib/bench";
 import { copyButtons, replay, rich, whileWorking } from "../lib/dom";
 import { showAccount } from "./account";
 import { caseClock } from "./case-clock";
+import { doorScene } from "./door-scene";
 import { proxyScene } from "./proxy-scene";
 import { redeployScene } from "./redeploy-scene";
 import { systemScene } from "./system-scene";
@@ -19,7 +20,7 @@ const all = <T extends HTMLElement>(selector: string) => [...page.querySelectorA
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const drawing = one("[data-scene]");
-const scene = { visit: systemScene, redeploy: redeployScene, proxy: proxyScene }[drawing.dataset.scene as Guide["scene"]](drawing);
+const scene = { visit: systemScene, redeploy: redeployScene, proxy: proxyScene, door: doorScene }[drawing.dataset.scene as Guide["scene"]](drawing);
 const clock = caseClock(one("[data-clock]"), id);
 const dog = one("[data-grep]");
 const field = one<HTMLInputElement>("#code");
