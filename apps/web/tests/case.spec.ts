@@ -203,7 +203,7 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   const body = await reply.body();
   expect(body.subarray(0, 2).toString()).toBe("PK");
   expect(body.includes("docker-compose.yml")).toBe(true);
-  expect((await request.get("/app/downloads/02-every-deploy-wipes-the-data.zip")).status()).toBe(404);
+  expect((await request.get("/app/downloads/03-site-up-but-502.zip")).status()).toBe(404);
 });
 
 const clock = (page: Page) => page.locator("[data-clock]");
@@ -287,3 +287,36 @@ for (const width of [320, 1280]) {
     }
   });
 }
+
+test("a pause in another tab shows up when you come back to this one", async ({ page }) => {
+  const account = structuredClone(samples.going!);
+  await open(page, account);
+  await expect(clock(page)).toContainText("Time on this case");
+  account.progress[0]!.clock = { ms: 90_000, isRunning: false };
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(clock(page)).toContainText("Paused");
+  await expect(clock(page).locator("[data-digits]")).toHaveText("1:30");
+});
+
+test("case 02 loses the products on every redeploy, until it's fixed", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const [shop] = samples.done!.progress;
+  const account = { ...samples.first!, progress: [{ ...shop!, caseId: "02" }] };
+  await page.route("/api/**", (route) => route.fulfill({ json: route.request().url().endsWith("debrief") ? debrief : samples.first! }));
+  await page.goto("/app/cases/every-deploy-wipes-the-data");
+  const scene = page.locator("[data-scene]");
+  await expect(scene).toHaveAttribute("data-screen", "ok");
+  for (let i = 0; i < 2; i += 1) {
+    await page.getByRole("button", { name: "Redeploy it" }).click();
+    await expect(scene).toHaveAttribute("data-screen", "gone");
+    await expect(page.locator("[data-good]").first()).toBeHidden();
+  }
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.unroute("/api/**");
+  await page.route("/api/**", (route) => route.fulfill({ json: route.request().url().endsWith("debrief") ? debrief : account }));
+  await page.reload();
+  await expect(page.locator("[data-volume]")).toBeVisible();
+  await expect(scene).toHaveAttribute("data-screen", "ok");
+  await expect(page.locator("[data-good]").first()).toBeVisible();
+});

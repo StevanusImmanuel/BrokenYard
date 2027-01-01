@@ -113,7 +113,9 @@ bring_up() {
 
 # The files as they came, in case docker-compose.yml can't be read anymore.
 take_down() {
-  docker compose --project-name "$PROJECT" --project-directory . --file .brokenyard/original/docker-compose.yml down --volumes --remove-orphans "$@"
+  docker compose --project-name "$PROJECT" --project-directory . --file .brokenyard/original/docker-compose.yml down --volumes --remove-orphans "$@" || return 1
+  # Volumes that were added to docker-compose.yml later aren't in the original. They have the project's name on them.
+  for volume in $(docker volume ls --quiet --filter "label=com.docker.compose.project=$PROJECT"); do docker volume rm "$volume" >/dev/null || return 1; done
 }
 
 reset() {
@@ -166,6 +168,18 @@ visit() { curl --silent --fail --noproxy '*' --max-time 10 "http://127.0.0.1:$PO
 # Whether the shop says anything at all, even an error.
 shop_answers() { curl --silent --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT" >/dev/null; }
 
+# Throws the containers away and makes new ones, like a deploy does. Volumes with a name stay.
+redeploy() {
+  # Volumes without one would pile up on your laptop, because nothing uses them again.
+  unnamed=$(docker ps --all --quiet --filter "label=com.docker.compose.project=$PROJECT" | while read -r id; do
+    docker inspect --format '{{ range .Mounts }}{{ if eq .Type "volume" }}{{ println .Name }}{{ end }}{{ end }}' "$id"
+  done | grep -E '^[0-9a-f]{64}$')
+  docker compose down >/dev/null 2>&1 && docker compose up --detach --wait >/dev/null 2>&1
+  result=$?
+  for volume in $unnamed; do docker volume rm "$volume" >/dev/null 2>&1; done
+  return $result
+}
+
 # Gives something up to 30 seconds to start working.
 wait_for() {
   for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
@@ -212,6 +226,8 @@ check() {
     stop "" "$problem" "" "Often it's the spaces at the start of a line. They have to line up."
   fi
 
+  # shellcheck source=/dev/null
+  . .brokenyard/shop-checks.sh
   # shellcheck source=/dev/null
   . .brokenyard/check.sh
 

@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: redeploy
+open:
+  title: Add a product, then redeploy
+  before: The shop is at
+  after: ". Put a product on the shelf. Then run `docker compose down` and `docker compose up -d`, and look again."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: The old database went away, and everything the team added went with it. The new one starts from scratch.
+  fixed: The database is a new one, but the products are kept outside it. Nothing is lost.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The shop is up
+  - Products are still there after a redeploy
+tools:
+  - [docker compose ps, See what's running]
+  - [docker compose restart, Stop and start the same containers]
+  - [docker compose down, Remove the containers]
+  - [docker compose up -d, Make them again and apply your changes]
+  - [docker volume ls, List the volumes on your laptop]
+words:
+  - [Container, "One app running in its own box, with its own files and its own network."]
+  - [Deploy, "Replace what was running with a new copy."]
+  - [Volume, "Storage that lives outside a container."]
+  - [Compose, "Starts a group of containers together, from one file."]

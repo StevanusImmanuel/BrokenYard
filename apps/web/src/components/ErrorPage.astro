@@ -14,7 +14,7 @@ import E504 from "./errors/E504.astro";
 import Grep from "./Grep.astro";
 import Yard from "./Yard.astro";
 
-export type ErrorCode = "403" | "404" | "429" | "500" | "502" | "503" | "504";
+export type ErrorCode = "403" | "suspended" | "404" | "429" | "500" | "502" | "503" | "504";
 interface Props {
   code: ErrorCode;
 }
@@ -25,6 +25,7 @@ const copy = t[code];
 /** What each page looks like: its drawing, the time of day, and what Grep's up to. */
 const looks = {
   "403": { Scene: E403, time: "dusk", dog: "waiting", at: "at-55" },
+  suspended: { Scene: E403, time: "dusk", dog: "waiting", at: "at-55" },
   "404": { Scene: E404, time: "day", dog: "puzzled", at: "at-60" },
   "429": { Scene: E429, time: "day", dog: "puzzled", at: "at-38" },
   "500": { Scene: E500, time: "dusk", dog: "puzzled", at: "at-58" },
@@ -33,10 +34,10 @@ const looks = {
   "504": { Scene: E504, time: "dusk", dog: "waiting", at: "at-65" },
 } as const;
 const { Scene, time, dog, at } = looks[code];
-const canRetry = code !== "403" && code !== "404";
+const canRetry = !["403", "suspended", "404"].includes(code);
 ---
 
-<Base title={`${code}: ${copy.heading}`} description={copy.body} bare hidden>
+<Base title={code === "suspended" ? copy.heading : `${code}: ${copy.heading}`} description={copy.body} bare hidden>
   <section data-error={code} data-request-id="" class:list={["trouble relative overflow-hidden", time, code === "404" && "digging"]}>
     <div aria-hidden="true">
       <div class="halftone absolute inset-y-0 right-0 w-3/4 text-[var(--dots)]"></div>
@@ -64,6 +65,7 @@ const canRetry = code !== "403" && code !== "404";
             </div>
           )
         }
+        {code === "suspended" && <p class="mt-3 text-[20px] leading-[1.55]">{t.suspended.askStart} <a href={links.issues}>{t.suspended.askLink}</a></p>}
         <div class="mt-7 flex flex-wrap gap-3">
           {canRetry && <button type="button" data-retry data-trying={t.retrying} class="press act">{t.retry}</button>}
           <a href={links.home} class:list={["press", canRetry ? "plain" : "act"]}>{t.front}</a>

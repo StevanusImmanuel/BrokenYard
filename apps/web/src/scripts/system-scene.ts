@@ -1,8 +1,7 @@
 // The drawing of the running system. A visitor walks the cable, and turns back where it's unplugged.
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const wait = (ms: number) => new Promise((done) => setTimeout(done, calm.matches ? 0 : ms));
+import { run, wait, type Scene } from "./motion";
 
-export function systemScene(scene: HTMLElement) {
+export function systemScene(scene: HTMLElement): Scene {
   const one = <T extends Element>(selector: string) => scene.querySelector<T>(selector)!;
   const wireIn = one<SVGPathElement>("[data-wire=in]");
   const cable = one<SVGPathElement>("[data-cable]");
@@ -17,23 +16,6 @@ export function systemScene(scene: HTMLElement) {
     const y = curve(250, 120, 196);
     cable.setAttribute("d", `M608 192C${632 + 14 * t} ${262 - 20 * t} ${x - 62} ${y + 16 + 34 * t} ${x - 18} ${y}`);
     plug.setAttribute("transform", `translate(${x} ${y}) rotate(${16 * (1 - t)})`);
-  }
-
-  function run(ms: number, step: (t: number) => void) {
-    if (calm.matches) {
-      step(1);
-      return Promise.resolve();
-    }
-    return new Promise<void>((done) => {
-      const start = performance.now();
-      const frame = (now: number) => {
-        const t = Math.min(1, Math.max(0, (now - start) / ms));
-        step(t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
-        if (t < 1) requestAnimationFrame(frame);
-        else done();
-      };
-      requestAnimationFrame(frame);
-    });
   }
 
   function walk(path: SVGPathElement, ms: number, back = false) {
@@ -54,17 +36,15 @@ export function systemScene(scene: HTMLElement) {
   scene.dataset.screen = "idle";
 
   return {
-    /** Shows it fixed or broken, without any animation. */
     set(fixed: boolean) {
       setPlug(fixed ? 1 : 0);
       scene.dataset.screen = fixed ? "ok" : "idle";
     },
-    async plugIn() {
+    async fix() {
       await run(1000, setPlug);
       flash("joined");
     },
-    /** False if someone is already on the way. */
-    async visit(fixed: boolean) {
+    async play(fixed: boolean) {
       if (busy) return false;
       busy = true;
       scene.dataset.screen = "idle";

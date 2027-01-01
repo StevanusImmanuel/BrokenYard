@@ -89,7 +89,7 @@ test("extra fields and cases that aren't open are refused", async () => {
   const rani = await signIn("rani");
   const body = { caseId: "01", title: "A fine question", body: "x", hasSpoiler: false };
   expect(await errorOf(rani("/api/discussions", { method: "POST", body: { ...body, authorId: "someone" } }))).toBe("INVALID_INPUT");
-  expect(await errorOf(rani("/api/discussions", { method: "POST", body: { ...body, caseId: "02" } }))).toBe("NOT_FOUND");
+  expect(await errorOf(rani("/api/discussions", { method: "POST", body: { ...body, caseId: "03" } }))).toBe("NOT_FOUND");
   expect(await errorOf(rani("/api/me", { method: "PATCH", body: { displayName: "R", username: "rani", bio: null, role: "admin" } }))).toBe("INVALID_INPUT");
 });
 
@@ -183,7 +183,9 @@ test("suspending someone signs them out and keeps them out until you lift it", a
   expect(await errorOf(dimas("/api/me"))).toBe("SIGN_IN_REQUIRED");
   const back = await signIn("dimas", { id: 77 });
   expect(await errorOf(back("/api/me"))).toBe("ACCOUNT_SUSPENDED");
-  expect((await back("/app")).status).toBe(403);
+  const page = await back("/app");
+  expect(page.status).toBe(403);
+  expect(await page.text()).toContain("/errors/suspended");
   expect(suspendedPeople.parse(await (await boss("/api/moderation/users")).json()).people).toMatchObject([{ username: "dimas" }]);
   await set("dimas", "active");
   expect((await (await signIn("dimas", { id: 77 }))("/api/me")).status).toBe(200);

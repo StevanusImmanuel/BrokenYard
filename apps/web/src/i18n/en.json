@@ -467,6 +467,13 @@
         "A page! It's blank."
       ],
       "done": "That's the whole yard. The page isn't here, but the front page is."
+    },
+    "suspended": {
+      "heading": "Your account is suspended",
+      "body": "Something you posted broke the community rules, so you can't get in for now. Your progress is still here.",
+      "scene": "A locked yard gate with a 403 tag on it",
+      "askStart": "Think it's a mistake?",
+      "askLink": "Tell us on GitHub"
     }
   },
   "app": {
@@ -609,8 +616,16 @@
     "fixed": "Fixed",
     "scene": {
       "label": "What's running",
-      "send": "Send a visitor",
-      "sending": "On the way…"
+      "visit": {
+        "send": "Send a visitor",
+        "sending": "On the way…",
+        "body": "This is what they're running. Send a visitor and see how far they get."
+      },
+      "redeploy": {
+        "send": "Redeploy it",
+        "sending": "Swapping the database…",
+        "body": "The team just added three products. Redeploy the shop and keep an eye on them."
+      }
     },
     "laptop": {
       "heading": "This part needs your laptop",
@@ -683,7 +698,6 @@
       "short": "Read the message and watch it break",
       "letter": "This message just came in",
       "watch": "Watch it break",
-      "watchBody": "This is what they're running. Send a visitor and see how far they get.",
       "ready": "Ready to try it yourself?",
       "checks": [
         "Docker is running on your laptop.",

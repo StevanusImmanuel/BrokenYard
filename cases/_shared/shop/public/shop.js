@@ -14,15 +14,22 @@ function show(how) {
   body.classList.toggle("broken", how !== "fine");
 }
 
+let openSince;
+let wasReplaced = false;
 async function ask() {
   try {
-    return (await fetch("/health", { cache: "no-store" })).ok ? "fine" : "noDatabase";
+    const reply = await fetch("/health", { cache: "no-store" });
+    if (!reply.ok) return "noDatabase";
+    const says = await reply.text();
+    wasReplaced = openSince !== undefined && says !== openSince;
+    openSince = says;
+    return "fine";
   } catch {
     return "noShop";
   }
 }
 
-/** The products are back: lights on, then load the real page. */
+/** The shop or its products are back: lights on, then load the real page. */
 async function open() {
   body.classList.add("back-on");
   document.querySelector("h1").textContent = "And we're back!";
@@ -39,7 +46,8 @@ async function watch() {
       body.classList.remove("beat");
       void body.offsetWidth;
       body.classList.add("beat");
-      if (how === "fine" && body.classList.contains("dark")) return open();
+      // After a redeploy, this page would still show what used to be there.
+      if (how === "fine" && body.classList.contains("inside") && (body.classList.contains("dark") || wasReplaced)) return open();
     }
     await wait(3000);
   }

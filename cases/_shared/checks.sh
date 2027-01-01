@@ -1,0 +1,38 @@
+# Checks that every case can use, because they all run the same shop.
+
+ask_database() {
+  docker exec "$DATABASE" sh -c 'psql --quiet --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --command "$1"' sh "$1" >/dev/null
+}
+
+find_database() {
+  DATABASE=$(container_for database) || { because "There's no database container running."; return 1; }
+}
+
+# A database that has only just started needs a moment.
+database_is_up() { find_database && wait_for docker exec "$DATABASE" pg_isready --quiet --host 127.0.0.1; }
+
+# Puts a product with a random name in the database. A page that only looks right won't have it.
+add_product() {
+  PRODUCT="Test item $RANDOM$RANDOM"
+  find_database || return 1
+  ask_database "INSERT INTO products (name, price_cents) VALUES ('$PRODUCT', 100)" || { because "The database didn't take a test product."; return 1; }
+}
+remove_product() { ask_database "DELETE FROM products WHERE name = '$PRODUCT'"; }
+
+product_shows() {
+  case $(visit /products) in
+    *"$PRODUCT"*) return 0 ;;
+    "") because "The products page gives an error." ;;
+    *) because "The page loads, but it doesn't show what's in the database." ;;
+  esac
+  return 1
+}
+
+products_load() {
+  wait_for shop_answers || { because "Nothing answers on port $PORT. Is the shop running?"; return 1; }
+  add_product || return 1
+  product_shows
+  result=$?
+  remove_product
+  return $result
+}

@@ -7,6 +7,7 @@ import { duration, fill } from "../lib/bench";
 import { copyButtons, replay, rich, whileWorking } from "../lib/dom";
 import { showAccount } from "./account";
 import { caseClock } from "./case-clock";
+import { redeployScene } from "./redeploy-scene";
 import { systemScene } from "./system-scene";
 
 const t = en.casePage;
@@ -15,7 +16,8 @@ const id = page.dataset.case!;
 const all = <T extends HTMLElement>(selector: string) => [...page.querySelectorAll<T>(selector)];
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const scene = systemScene(one("[data-scene]"));
+const drawing = one("[data-scene]");
+const scene = drawing.dataset.scene === "redeploy" ? redeployScene(drawing) : systemScene(drawing);
 const clock = caseClock(one("[data-clock]"), id);
 const dog = one("[data-grep]");
 const field = one<HTMLInputElement>("#code");
@@ -186,7 +188,7 @@ one("[data-explain]").addEventListener("click", () => void explain());
 async function visit() {
   const seen = one("[data-seen]");
   const fixed = isFixed();
-  if (await scene.visit(fixed)) seen.textContent = (fixed ? seen.dataset.ok : seen.dataset.broken) ?? "";
+  if (await scene.play(fixed)) seen.textContent = (fixed ? seen.dataset.ok : seen.dataset.broken) ?? "";
 }
 const send = one("[data-send]");
 send.addEventListener("click", working(send, visit));
@@ -219,8 +221,8 @@ async function celebrate(newBadges: string[]) {
   if (newBadges.length) one("[data-scene] .cron").setAttribute("data-away", "");
   explanation.scrollIntoView({ behavior: calm.matches ? "instant" : "smooth", block: "start" });
   one("#debrief").focus({ preventScroll: true });
-  await scene.plugIn();
-  await scene.visit(true);
+  await scene.fix();
+  await scene.play(true);
 }
 
 function refuse(text: string) {
@@ -362,6 +364,13 @@ function open(me: Me) {
   if (isFixed()) showTime(mine.clock.ms && bestMs !== null ? mine.clock.ms : bestMs, bestMs, mine.hintsThisTime);
   if (mine.status !== "in_progress") void explain();
 }
+
+// You may have paused it in another tab. While the page was hidden, this one wouldn't know.
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || state !== "in_progress") return;
+  const mine = (await getMe().catch(() => undefined))?.progress.find((p) => p.caseId === id);
+  if (mine && state === "in_progress") clock.set(mine.clock);
+});
 
 copyButtons(page);
 try {

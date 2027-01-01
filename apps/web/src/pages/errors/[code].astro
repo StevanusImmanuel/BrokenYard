@@ -3,7 +3,7 @@
 import ErrorPage, { type ErrorCode } from "../../components/ErrorPage.astro";
 
 export function getStaticPaths() {
-  return ["403", "429", "500", "502", "503", "504"].map((code) => ({ params: { code } }));
+  return ["403", "suspended", "429", "500", "502", "503", "504"].map((code) => ({ params: { code } }));
 }
 const { code } = Astro.params as { code: ErrorCode };
 ---

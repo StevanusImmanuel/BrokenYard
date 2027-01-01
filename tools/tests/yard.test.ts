@@ -29,7 +29,7 @@ test.each([
 });
 
 test("curl never gets a path it can't use in Git Bash on Windows", () => {
-  const script = readFileSync(join(laptop.home, "yard"), "utf8") + readFileSync(join(laptop.home, ".brokenyard/check.sh"), "utf8");
+  const script = readFileSync(join(laptop.home, "yard"), "utf8") + readFileSync(join(laptop.home, ".brokenyard/shop-checks.sh"), "utf8");
   for (const line of script.split("\n").filter((one) => /^[^#]*\bcurl -/.test(one))) expect(line).not.toMatch(/(--output|-o) \S|[^>]\/dev\/null/);
 });
 

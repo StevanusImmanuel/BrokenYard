@@ -33,7 +33,7 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
   const home = join(repo, "cases", folder);
   const { id, slug, title, salt } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
   const { open } = guide.parse(parse(await readFile(join(home, "content/en/guide.yaml"), "utf8")));
-  const broken = { ...(await readFolder(join(repo, "cases/_shared/shop"), "shop/")), ...(await readFolder(join(home, "broken"))) };
+  const broken = { ...(await readFolder(join(repo, "cases/_shared/shop"), "shop/")), ...(await readFolder(join(repo, "cases/_shared/database"), "database/")), ...(await readFolder(join(home, "broken"))) };
 
   const files: Files = {
     ...broken,
@@ -59,6 +59,7 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
       "The source: https://github.com/StevanusImmanuel/BrokenYard (AGPL-3.0)",
     ]),
     ".brokenyard/case": text([`CASE_ID=${quoted(id)}`, `SALT=${quoted(salt)}`, `PORT=${PORT}`, `NOTE=${quoted(open.after.replace(/^\.\s*/, ""))}`]),
+    ".brokenyard/shop-checks.sh": text([(await readFile(join(repo, "cases/_shared/checks.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
     ".brokenyard/check.sh": text([(await readFile(join(home, "check.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
   };
   for (const [path, content] of Object.entries(broken)) files[`.brokenyard/original/${path}`] = content;

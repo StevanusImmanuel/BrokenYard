@@ -94,7 +94,7 @@ const dev = import.meta.env.DEV;
           <blockquote class="letter mt-4 max-w-[620px] px-6 py-5 text-[20px] leading-[1.55]">{item.story}</blockquote>
 
           <h3 class={`${sub} mt-9`}>{t.one.watch}</h3>
-          <p class="mt-1">{t.one.watchBody}</p>
+          <p class="mt-1">{t.scene[guide.scene].body}</p>
           <div data-first-scene class="mt-4">
             <div data-panel class="panel relative overflow-hidden rounded-box border-2 border-ink">
               <div aria-hidden="true">
@@ -108,7 +108,7 @@ const dev = import.meta.env.DEV;
               </div>
               <p data-show="solved" hidden class="stamp z-10">{t.fixed}</p>
               <div class="stage relative px-2">
-                <SystemScene parts={guide.parts}>
+                <SystemScene parts={guide.parts} play={guide.scene}>
                   {
                     Object.entries(badgeArt).map(([id, src]) => (
                       <div data-prize={id} hidden class="prize pointer-events-none absolute">
@@ -124,7 +124,7 @@ const dev = import.meta.env.DEV;
               </div>
             </div>
             <div class="mt-4 mb-2 flex flex-wrap items-center gap-x-5 gap-y-3 sm:min-h-[82px]">
-              <button type="button" data-send data-going={t.scene.sending} class="press plain">{t.scene.send}</button>
+              <button type="button" data-send data-going={t.scene[guide.scene].sending} class="press plain">{t.scene[guide.scene].send}</button>
               <p role="status" data-seen data-broken={guide.visit.broken} data-ok={guide.visit.fixed} class="min-w-0 flex-[1_1_300px]"></p>
             </div>
           </div>

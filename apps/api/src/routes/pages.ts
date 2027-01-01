@@ -21,6 +21,6 @@ export const pages = new Hono<App>()
     }
     logProblem(error, c);
     const status = errorStatus[code];
-    const html = await (await file(c, status === 404 ? "/404" : `/errors/${status}`)).text();
+    const html = await (await file(c, code === "ACCOUNT_SUSPENDED" ? "/errors/suspended" : status === 404 ? "/404" : `/errors/${status}`)).text();
     return c.html(html.replace('data-request-id=""', `data-request-id="${c.get("requestId")}"`), status);
   });

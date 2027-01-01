@@ -35,11 +35,22 @@ export const homePage = () =>
 
 const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 
-export const productsPage = (products) =>
+/** Only in cases where the team adds products themselves. */
+const addForm = `<form class="add" method="post" action="/products">
+  <h2>Put something on the shelf</h2>
+  <label>Name <input name="name" maxlength="40" required autocomplete="off"></label>
+  <label>Price, in dollars <input name="price" type="number" min="0.01" max="999" step="0.01" required></label>
+  <button class="button">Add it</button>
+</form>`;
+
+/** Empty spots, so the last shelf is as long as the others. */
+const spots = (count) => "<li aria-hidden='true'></li>".repeat((4 - (count % 4)) % 4);
+
+export const productsPage = (products, canAdd) =>
   page(
     "Products",
     "inside",
-    `<div class="room"><div class="top"><h1>On the shelves</h1>${cat}</div><ul class="shelves">${products.map(({ name, price_cents, picture }) => `<li>${product(picture)}<span class="tag"><span>${escape(name)}</span><b>${money(price_cents)}</b></span></li>`).join("")}</ul></div>`,
+    `<div class="room"><div class="top"><h1>On the shelves</h1>${cat}</div><ul class="shelves">${products.map(({ name, price_cents, picture }) => `<li>${product(picture)}<span class="tag"><span>${escape(name)}</span><b>${money(price_cents)}</b></span></li>`).join("")}${spots(products.length)}</ul>${canAdd ? addForm : ""}</div>`,
   );
 
 /** The shop itself is fine when this shows. It just can't get to its products. */

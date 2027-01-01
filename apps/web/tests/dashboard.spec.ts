@@ -44,6 +44,8 @@ test("a case you gave up on says so, and doesn't count as fixed", async ({ page 
   await answer(page, { ...samples.done!, badges: [], progress: [{ ...solved!, status: "gave_up" }] });
   await page.goto("/app");
   await expect(page.locator("[data-notes]")).toContainText("The shop went down after an update. You looked at the answer.");
+  // Case 02 is next on the bench, but this one is still on the rail.
+  await page.locator('[data-pick="01"]').click();
   await expect(page.getByRole("link", { name: "Try it yourself" })).toBeVisible();
   await expect(page.getByText("0 of 7", { exact: true }).first()).toBeVisible();
 });
@@ -182,6 +184,7 @@ test("the work order shows the hints of your last go, and the first time only if
   const [shop] = samples.done!.progress;
   await answer(page, { ...samples.done!, progress: [{ ...shop!, hintsOpened: 3, hintsThisTime: 0 }] });
   await page.goto("/app");
+  await page.locator('[data-pick="01"]').click();
   await expect(page.getByText("0 of 3 opened")).toBeVisible();
   await expect(page.getByText("(3 the first time)")).toBeVisible();
 });
