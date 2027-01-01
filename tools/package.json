@@ -1,0 +1,26 @@
+{
+  "name": "tools",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    "./case-files": "./case-files.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run tests/case-files.test.ts",
+    "test:cases": "vitest run tests/cases.test.ts tests/yard.test.ts"
+  },
+  "dependencies": {
+    "contract": "workspace:*",
+    "fflate": "0.8.4",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
+  }
+}

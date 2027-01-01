@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+# Starts, checks and removes this practice case. It only touches Docker things that belong to the case.
+# It never asks for sudo, and it doesn't send anything anywhere.
+# Written for Bash 3.2, because that's what macOS comes with.
+set -u
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
+# CASE_ID, SALT, PORT and NOTE
+# shellcheck source=/dev/null
+. .brokenyard/case
+PROJECT="brokenyard-$CASE_ID"
+SESSION_FILE=.brokenyard/session
+# Stops Git Bash on Windows from turning paths inside containers into Windows paths.
+export MSYS_NO_PATHCONV=1 DOCKER_CLI_HINTS=false
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  GREEN=$'\033[32m' RED=$'\033[31m' DIM=$'\033[2m' BOLD=$'\033[1m' PLAIN=$'\033[0m'
+else
+  GREEN='' RED='' DIM='' BOLD='' PLAIN=''
+fi
+good() { printf '%s✔%s %s\n' "$GREEN" "$PLAIN" "$1"; }
+bad() { printf '%s✘%s %s\n' "$RED" "$PLAIN" "$1"; }
+skipped() { printf '%s- %s (waiting on the step above)%s\n' "$DIM" "$1" "$PLAIN"; }
+say() { printf '%s\n' "$@"; }
+stop() {
+  say "$@"
+  exit 1
+}
+
+# --- Looking at the laptop ---
+
+docker_problem() {
+  if ! command -v docker >/dev/null 2>&1; then
+    say "Docker isn't installed, or this terminal was open before you installed it." "Close it, open a new one, and try again."
+  elif ! problem=$(docker info 2>&1 >/dev/null); then
+    case $problem in
+      *"permission denied"*) say "Your user isn't allowed to use Docker. The setup page on the website has the fix, under Linux." ;;
+      *) say "Docker isn't running. Open Docker Desktop and try again." ;;
+    esac
+  elif ! docker compose version >/dev/null 2>&1; then
+    say "Docker is running, but Compose is missing. Update Docker and try again."
+  elif ! command -v curl >/dev/null 2>&1; then
+    say "This script needs curl to visit the shop. Install curl and try again."
+  fi
+}
+
+is_running() { [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" 2>/dev/null)" ]; }
+
+# curl ends with 7 when nobody is listening. If it's our own shop that answers, that's fine too.
+port_is_free() {
+  curl --silent --noproxy '*' --max-time 3 --output /dev/null "http://127.0.0.1:$PORT"
+  [ $? -eq 7 ] || [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" --filter "publish=$PORT" 2>/dev/null)" ]
+}
+
+look_around() {
+  trouble=$(docker_problem)
+  if [ -n "$trouble" ]; then
+    bad "Docker isn't ready"
+    say "" "$trouble"
+    return 1
+  fi
+  good "Docker is running"
+  if ! port_is_free; then
+    bad "Port $PORT is taken"
+    say "" "Something else on your laptop is using port $PORT." "Stop it, then run this again."
+    return 1
+  fi
+  good "Port $PORT is free"
+}
+
+doctor() {
+  look_around || exit 1
+  say "" "You're ready. Start your case."
+}
+
+# --- Starting and stopping ---
+
+start() {
+  session=''
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --session) session=${2:-}; shift ;;
+      --session=*) session=${1#--session=} ;;
+      *) stop "I don't know \"$1\"." "Copy the whole start command from the case page." ;;
+    esac
+    shift
+  done
+  # Starting it again later works without the code.
+  [ -n "$session" ] || session=$(cat "$SESSION_FILE" 2>/dev/null)
+  [ -n "$session" ] || stop "You need a session code." "Copy the whole start command from the case page."
+  session=$(printf '%s' "$session" | tr '[:lower:]' '[:upper:]')
+  case $session in
+    *[!A-HJKMNP-Z1-9]* | ????????*?) session='' ;;
+    ????????) ;;
+    *) session='' ;;
+  esac
+  [ -n "$session" ] || stop "That doesn't look like a session code. It has 8 letters and numbers." "Copy the whole start command from the case page."
+
+  look_around || { say "Nothing was started."; exit 1; }
+  printf '%s\n' "$session" >"$SESSION_FILE"
+  bring_up
+  say "" "Open ${BOLD}http://localhost:$PORT${PLAIN}" "$NOTE" "" "Fixed it? Run ./yard check"
+}
+
+bring_up() {
+  say "" "Starting case $CASE_ID. The first time is slow, because Docker has to download a few things." ""
+  docker compose up --detach --build --wait || stop "" "It didn't start. Docker's own message is just above." "If you changed something and want to start over, run ./yard reset"
+  say ""
+  good "Case $CASE_ID is running"
+}
+
+# The files as they came, in case docker-compose.yml can't be read anymore.
+take_down() {
+  docker compose --project-name "$PROJECT" --project-directory . --file .brokenyard/original/docker-compose.yml down --volumes --remove-orphans "$@"
+}
+
+reset() {
+  need_docker
+  [ -f "$SESSION_FILE" ] || stop "Case $CASE_ID hasn't been started yet." "Copy the start command from the case page."
+  say "This undoes your changes to case $CASE_ID."
+  printf 'Go ahead? [y/N] '
+  read -r answer || answer=''
+  case $answer in
+    y | Y | yes) ;;
+    *) stop "Nothing changed." ;;
+  esac
+  take_down >/dev/null 2>&1
+  cp -R .brokenyard/original/. . || stop "Couldn't put the files back. Close any editor that has them open, and try again."
+  look_around || exit 1
+  bring_up
+  good "It's broken again, just like you found it"
+}
+
+clean() {
+  need_docker
+  take_down --rmi local || stop "" "That didn't work. Docker's own message is just above."
+  good "Containers, volumes and images removed"
+  say "" "Case $CASE_ID is off your laptop." "Your files in this folder are still here."
+}
+
+need_docker() {
+  trouble=$(docker_problem)
+  [ -z "$trouble" ] || stop "$trouble"
+}
+
+# --- Checking. The steps themselves are in .brokenyard/check.sh ---
+
+# The running container with this role. It goes by label, so people can rename services.
+# Containers of a service that isn't in docker-compose.yml anymore don't count.
+container_for() {
+  services=" $(docker compose config --services 2>/dev/null | tr '\r\n' '  ') "
+  for id in $(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" --filter "label=brokenyard.role=$1"); do
+    case $services in
+      *" $(service_of "$id") "*) echo "$id"; return 0 ;;
+    esac
+  done
+  return 1
+}
+service_of() { docker inspect --format '{{ index .Config.Labels "com.docker.compose.service" }}' "$1"; }
+
+# Prints a page of the shop, or nothing when it gives an error.
+visit() { curl --silent --fail --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT$1"; }
+
+# Whether the shop says anything at all, even an error.
+shop_answers() { curl --silent --noproxy '*' --max-time 10 --output /dev/null "http://127.0.0.1:$PORT"; }
+
+# Gives something up to 30 seconds to start working.
+wait_for() {
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    "$@" && return 0
+    sleep 2
+  done
+  return 1
+}
+
+PASSED=0 TOTAL=0 HINT='' WHY=''
+because() { WHY=$1; }
+
+# step "<when it works>" "<when it doesn't>" <which hint helps> <command>
+# After one fails, the rest is skipped, because it would fail for the same reason.
+step() {
+  TOTAL=$((TOTAL + 1))
+  if [ -n "$HINT" ]; then
+    skipped "$1"
+  elif WHY='' && "$4"; then
+    PASSED=$((PASSED + 1))
+    good "$1"
+  else
+    HINT=$3
+    bad "$2"
+    [ -z "$WHY" ] || say "  $WHY"
+  fi
+}
+
+completion_code() {
+  text="$1:$CASE_ID:$SALT"
+  if command -v sha256sum >/dev/null 2>&1; then hash=$(printf '%s' "$text" | sha256sum); else hash=$(printf '%s' "$text" | shasum -a 256); fi
+  hash=$(printf '%s' "$hash" | cut -c 1-8 | tr '[:lower:]' '[:upper:]')
+  printf 'K%s-%s-%s\n' "$CASE_ID" "$(printf '%s' "$hash" | cut -c 1-4)" "$(printf '%s' "$hash" | cut -c 5-8)"
+}
+
+check() {
+  need_docker
+  session=$(cat "$SESSION_FILE" 2>/dev/null)
+  if [ -z "$session" ] || ! is_running; then
+    stop "Case $CASE_ID isn't running." "Start it with the command from the case page."
+  fi
+  if ! problem=$(docker compose config --quiet 2>&1); then
+    bad "Docker can't read docker-compose.yml"
+    stop "" "$problem" "" "Often it's the spaces at the start of a line. They have to line up."
+  fi
+
+  # shellcheck source=/dev/null
+  . .brokenyard/check.sh
+
+  say ""
+  [ "$PASSED" -eq "$TOTAL" ] || stop "$PASSED of $TOTAL passing. Stuck? Hint $HINT on the case page helps with this one." "Changed a file? Run docker compose up -d first, so Docker picks it up."
+  say '   __' ' /|o \_____/' ' \|_=_    |' '    |_|--|_|' ''
+  say "$PASSED of $TOTAL passing. Here's your code:" "" "${BOLD}$(completion_code "$session")${PLAIN}"
+}
+
+command=${1:-help}
+[ $# -eq 0 ] || shift
+case $command in
+  doctor | start | check | reset | clean) "$command" "$@" ;;
+  *)
+    say "./yard doctor   Check that Docker is ready" \
+      "./yard start    Start the case. Copy the full command from the case page." \
+      "./yard check    See if your fix works, and get your code" \
+      "./yard reset    Put the case back how it was" \
+      "./yard clean    Remove everything from this case"
+    ;;
+esac

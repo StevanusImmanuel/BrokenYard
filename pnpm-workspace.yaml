@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "tools"
 # These work without running their install scripts, so nothing from npm runs on install.
 allowBuilds:
   esbuild: false

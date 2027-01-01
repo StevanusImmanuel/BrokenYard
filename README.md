@@ -4,7 +4,7 @@ Fix broken servers before it's your job to.
 
 BrokenYard gives you small systems that are already broken. Run one on your laptop with Docker, find out why, and fix it.
 
-**It's still being built.** The website and the API work on a laptop, but there's nothing to download or sign in to online yet.
+**It's still being built.** Everything works on a laptop, with one case to solve, but it isn't online yet.
 
 ## How it'll work
 
@@ -44,12 +44,16 @@ To run the website, the API and a local database together:
 2. Copy `.env.example` to `apps/api/.dev.vars` and fill it in.
 3. Run `pnpm --filter api dev` and open `http://localhost:8787`.
 
+To test the cases themselves, with Docker running and port 8080 free: `pnpm --filter tools test:cases`. That one needs macOS, Linux or WSL.
+
 After changing `apps/api/src/db/schema.ts`, run `pnpm --filter api db:generate` and commit the migration it writes.
 
 | Folder | What's in it |
 |---|---|
 | `apps/` | The website and the API |
 | `packages/` | Code they share |
+| `cases/` | The broken systems, with their stories, hints and checks |
+| `tools/` | The `yard` script, and what packs and tests the cases |
 
 Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Found a security problem? Read [SECURITY.md](SECURITY.md) first, and please don't open a public issue.
 

@@ -192,3 +192,12 @@ for (const [name, width] of [["first", 1280], ["going", 1280], ["going", 360], [
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 }
+
+test("the download link gives a ZIP with the case in it", async ({ request }) => {
+  const reply = await request.get("/app/downloads/01-shop-down-after-update.zip");
+  expect(reply.status()).toBe(200);
+  const body = await reply.body();
+  expect(body.subarray(0, 2).toString()).toBe("PK");
+  expect(body.includes("docker-compose.yml")).toBe(true);
+  expect((await request.get("/app/downloads/02-every-deploy-wipes-the-data.zip")).status()).toBe(404);
+});
