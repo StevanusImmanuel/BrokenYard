@@ -50,7 +50,7 @@ try {
     one("[data-next]").hidden = true;
     one("[data-all-done]").hidden = false;
     const coming = cases.find((c) => !c.published);
-    one("[data-done-body]").textContent = coming ? fill(t.next.doneBody, { id: coming.id }) : "";
+    one("[data-done-body]").textContent = coming ? fill(t.next.doneBody, { id: coming.id }) : t.next.allDone;
     one("[aria-labelledby=next]").removeAttribute("aria-labelledby");
   } else {
     one("[data-next-label] span").textContent = t.next[mood];

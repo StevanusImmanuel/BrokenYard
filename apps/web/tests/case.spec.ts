@@ -203,7 +203,7 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   const body = await reply.body();
   expect(body.subarray(0, 2).toString()).toBe("PK");
   expect(body.includes("docker-compose.yml")).toBe(true);
-  expect((await request.get("/app/downloads/05-two-services-one-port.zip")).status()).toBe(404);
+  expect((await request.get("/app/downloads/08-not-a-case-yet.zip")).status()).toBe(404);
 });
 
 const clock = (page: Page) => page.locator("[data-clock]");
@@ -369,3 +369,33 @@ test("case 04 keeps visitors at the door until it's fixed, and doesn't give the 
   await expect(scene.getByText("OPEN")).toBeVisible();
   await expect(scene.getByText("STAFF")).toBeHidden();
 });
+
+const scenes = [
+  { id: "05", slug: "two-services-one-port", send: "Start everything", broken: "half", says: "went for the same one", fixed: "both" },
+  { id: "06", slug: "database-refuses-to-start", send: "Start the database", broken: "error", says: "came out blank", fixed: "ok" },
+  { id: "07", slug: "fixed-but-old-version-shows", send: "Take it down, then up", broken: "page", says: "It's version 1.0 again", fixed: "page" },
+];
+for (const { id, slug, send, broken, says, fixed } of scenes) {
+  test(`case ${id} plays what goes wrong, and fits a small phone`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 800 });
+    const reply = (account: Me) => page.route("/api/**", (route) => route.fulfill({ json: route.request().url().endsWith("debrief") ? debrief : account }));
+    await reply(samples.first!);
+    await page.goto(`/app/cases/${slug}`);
+    const scene = page.locator("[data-scene]");
+    await page.getByRole("button", { name: send }).click();
+    await expect(page.getByText(says)).toBeVisible();
+    await expect(scene).toHaveAttribute("data-screen", broken);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    const boxes = await Promise.all((await scene.locator(".names li > span").all()).map((name) => name.boundingBox()));
+    for (let i = 1; i < boxes.length; i += 1) expect(boxes[i]!.x).toBeGreaterThanOrEqual(boxes[i - 1]!.x + boxes[i - 1]!.width);
+
+    const [shop] = samples.done!.progress;
+    await page.unroute("/api/**");
+    await reply({ ...samples.done!, progress: [{ ...shop!, caseId: id }] });
+    await page.reload();
+    await expect(scene).toHaveAttribute("data-screen", fixed);
+    if (id === "07") await expect(scene.locator("[data-version]").first()).toHaveText("1.1");
+  });
+}

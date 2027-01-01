@@ -1,4 +1,5 @@
 // Puts together what someone downloads for a case. The website zips it, and the tests run it.
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { caseFile } from "contract";
@@ -18,6 +19,7 @@ const quoted = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
 async function readFolder(folder: string, as = ""): Promise<Files> {
   const files: Files = {};
+  if (!existsSync(folder)) return files;
   for (const entry of await readdir(folder, { withFileTypes: true })) {
     if (IGNORED.has(entry.name)) continue;
     const path = join(folder, entry.name);
@@ -31,7 +33,7 @@ async function readFolder(folder: string, as = ""): Promise<Files> {
 /** `repo` is the folder of the whole project, and `folder` is one in cases/, like "01-shop-down-after-update". */
 export async function caseFiles(repo: string, folder: string): Promise<Files> {
   const home = join(repo, "cases", folder);
-  const { id, slug, title, salt } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
+  const { id, slug, title, salt, startsBroken, otherPorts } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
   const { open } = guide.parse(parse(await readFile(join(home, "content/en/guide.yaml"), "utf8")));
   const broken = { ...(await readFolder(join(repo, "cases/_shared/shop"), "shop/")), ...(await readFolder(join(repo, "cases/_shared/database"), "database/")), ...(await readFolder(join(home, "broken"))) };
 
@@ -58,10 +60,12 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
       `The case page: /app/cases/${slug}`,
       "The source: https://github.com/StevanusImmanuel/BrokenYard (AGPL-3.0)",
     ]),
-    ".brokenyard/case": text([`CASE_ID=${quoted(id)}`, `SALT=${quoted(salt)}`, `PORT=${PORT}`, `NOTE=${quoted(open.after.replace(/^\.\s*/, ""))}`]),
+    ".brokenyard/case": text([`CASE_ID=${quoted(id)}`, `SALT=${quoted(salt)}`, `PORT=${PORT}`, `PORTS=${quoted([PORT, ...otherPorts].join(" "))}`, `STARTS_BROKEN=${quoted(startsBroken ? "yes" : "")}`, `NOTE=${quoted(open.after.replace(/^\.\s*/, ""))}`]),
     ".brokenyard/shop-checks.sh": text([(await readFile(join(repo, "cases/_shared/checks.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
     ".brokenyard/check.sh": text([(await readFile(join(home, "check.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
   };
+  // What the image is built from first, in a case about old images.
+  Object.assign(files, await readFolder(join(home, "before"), ".brokenyard/before/"));
   for (const [path, content] of Object.entries(broken)) files[`.brokenyard/original/${path}`] = content;
   return files;
 }

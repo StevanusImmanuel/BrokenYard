@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: ports
+open:
+  title: See which one made it
+  before: The shop is at
+  after: ". The admin panel should be at http://localhost:8081, but nothing opens there."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: The shop got a socket. The admin panel went for the same one, so it can't start.
+  fixed: There's a socket for each of them now, so they both start.
+parts:
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: laptop, name: Your laptop, detail: One socket per port }
+  - { kind: admin, name: Admin panel, detail: Another container }
+checks:
+  - The shop opens on port 8080
+  - The admin panel opens on port 8081
+  - Both start again after a stop
+tools:
+  - [docker compose up -d, Start everything and read the error]
+  - [docker compose ps -a, "See every container, stopped ones too"]
+  - [docker compose config, See the file the way Compose reads it]
+  - [docker compose logs shop, Read what the shop is saying]
+words:
+  - [Port, "The number you knock on to reach an app. Every container has its own set, and so does your laptop."]
+  - [Port mapping, "Links a port on your laptop to a port in a container."]
+  - [Service, "One entry under services in docker-compose.yml, like shop or admin."]
+  - [Container, "One app running in its own box, with its own files and its own network."]

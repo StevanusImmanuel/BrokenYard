@@ -1,3 +1,4 @@
+import { CENTS_PER_DOLLAR, VERSION } from "./settings.js";
 import { cat, logo, mouse, product, storefront, street, web } from "./art.js";
 
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,6 +30,9 @@ ${wiring}
 /** The same page for visitors who came in through Nginx, with Nginx on the wires. */
 export const throughNginx = (html) => html.replace("<li>The shop</li>", '<li>Nginx</li><li class="wire"><i></i></li><li>The shop</li>');
 
+/** Adds the version at the bottom, for when that's what it's about. */
+export const withVersion = (html) => html.replace("</aside>", `<p class="version">Version <b>${VERSION}</b></p></aside>`);
+
 export const homePage = () =>
   page(
     "Corner Shop",
@@ -36,7 +40,7 @@ export const homePage = () =>
     `${street}<div class="front"><div class="words"><h1>Open until late</h1><p>Noodles at midnight, batteries when the remote dies. We've got you.</p><a class="button" href="/products">Step inside</a></div><div class="building">${storefront}${cat}</div></div>`,
   );
 
-const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+const money = (cents) => `$${(cents / CENTS_PER_DOLLAR).toFixed(2)}`;
 
 /** Only in cases where the team adds products themselves. */
 const addForm = `<form class="add" method="post" action="/products">
@@ -55,6 +59,16 @@ export const productsPage = (products, canAdd) =>
     "inside",
     `<div class="room"><div class="top"><h1>On the shelves</h1>${cat}</div><ul class="shelves">${products.map(({ name, price_cents, picture }) => `<li>${product(picture)}<span class="tag"><span>${escape(name)}</span><b>${money(price_cents)}</b></span></li>`).join("")}${spots(products.length)}</ul>${canAdd ? addForm : ""}</div>`,
   );
+
+/** The admin panel: the same products, but on a clipboard. */
+export const officePage = (products) =>
+  page(
+    "Back office",
+    "inside office",
+    `<div class="room"><div class="top"><h1>The back office</h1>${cat}</div><div class="clipboard"><h2>What we sell</h2><table><thead><tr><th scope="col">Product</th><th scope="col">Price</th></tr></thead><tbody>${products.map(({ name, price_cents }) => `<tr><td>${escape(name)}</td><td>${money(price_cents)}</td></tr>`).join("")}</tbody></table></div></div>`,
+  )
+    .replace("Corner Shop</a>", "Back office</a>")
+    .replace("<li>The shop</li>", "<li>The admin panel</li>");
 
 /** The shop itself is fine when this shows. It just can't get to its products. */
 export const noProductsPage = () =>

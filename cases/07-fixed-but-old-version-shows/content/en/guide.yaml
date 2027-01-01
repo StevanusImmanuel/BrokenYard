@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: rebuild
+open:
+  title: Look at the prices
+  before: The shop is at
+  after: ". Its version is at the bottom of every page."
+where: The code in the `shop` folder is already fixed, so you may not have to change a file at all. This one is about what you run.
+visit:
+  broken: The old shop went away and a new one came back. It's version 1.0 again.
+  fixed: The shop that comes back is version 1.1, with the right prices.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The shop says it's version 1.1
+  - Products load from the database
+  - A new container is still version 1.1
+tools:
+  - [docker compose ps, See what's running]
+  - [docker compose exec shop cat settings.js, Read a file inside the container]
+  - [docker compose images, See which image each container uses]
+  - [docker compose logs shop, Read what the shop is saying]
+words:
+  - [Image, "The packaged app that a container starts from."]
+  - [Build, "Turn your code into an image."]
+  - [Container, "One app running in its own box, with its own files and its own network."]
+  - [Compose, "Starts a group of containers together, from one file."]

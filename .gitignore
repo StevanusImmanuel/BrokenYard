@@ -5,5 +5,7 @@ test-results
 playwright-report
 .wrangler
 .env
+# The practice cases have made-up ones, and one case is about them.
+!cases/**/.env
 .dev.vars
 .brokenyard

@@ -54,7 +54,7 @@ describe.each(published)("%s", (folder) => {
 test("the shop's image is pinned, and the script stays out of everything else", () => {
   expect(read("cases/_shared/shop/Dockerfile")).toMatch(/^FROM \S+@sha256:[\da-f]{64}$/m);
   const code = ["tools/yard", "cases/_shared/checks.sh", ...published.map((folder) => `cases/${folder}/check.sh`)].map((path) => read(path).replace(/^\s*#.*$/gm, "")).join("\n");
-  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume )\brm -|\bwget\b|https:/);
+  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -|\bwget\b|https:/);
   expect(code.match(/http:\/\/[^/:$"]+/g)).toEqual(expect.arrayContaining(["http://127.0.0.1"]));
   expect(new Set(code.match(/http:\/\/[\w.]+/g))).toEqual(new Set(["http://127.0.0.1", "http://localhost"]));
 });

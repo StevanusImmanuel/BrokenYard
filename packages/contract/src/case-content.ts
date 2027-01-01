@@ -6,11 +6,11 @@ const line = z.string().min(1);
 /** cases/<case>/content/<language>/guide.yaml */
 export const guide = z.strictObject({
   /** What the drawing on the case page plays. */
-  scene: z.enum(["visit", "redeploy", "proxy", "door"]).default("visit"),
+  scene: z.enum(["visit", "redeploy", "proxy", "door", "ports", "note", "rebuild"]).default("visit"),
   open: z.strictObject({ title: line, before: line, after: line }),
   where: line,
   visit: z.strictObject({ broken: line, fixed: line }),
-  parts: z.array(z.strictObject({ kind: z.enum(["browser", "nginx", "shop", "database"]), name: line, detail: line })).min(2),
+  parts: z.array(z.strictObject({ kind: z.enum(["browser", "nginx", "shop", "database", "laptop", "admin"]), name: line, detail: line })).min(2),
   checks: z.array(line).min(1),
   tools: z.array(z.tuple([line, line])).min(1),
   words: z.array(z.tuple([line, line])).min(1),

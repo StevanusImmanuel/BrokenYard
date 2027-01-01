@@ -5,4 +5,5 @@ level: beginner
 topics: [environment variables]
 hints: 3
 salt: corner-shop-06
-published: false
+published: true
+startsBroken: true

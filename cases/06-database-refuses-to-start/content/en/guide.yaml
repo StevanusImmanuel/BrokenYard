@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: note
+open:
+  title: Open the shop
+  before: It's at
+  after: ". The products won't load, because the database has already quit."
+where: "`docker-compose.yml` says what runs, and the settings for it are in `.env`, right next to it. Your file manager may hide that one, because its name starts with a dot. Your editor shows it when you open the whole folder."
+visit:
+  broken: The note with the password came out blank. The database won't start without one, so it went back to sleep.
+  fixed: The password is on the note now, so the database starts.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The database starts and stays up
+  - Products load from the database
+  - The password isn't in docker-compose.yml
+  - The database still asks for a password
+tools:
+  - [docker compose up -d, Start it and read the warnings]
+  - [docker compose logs db, Read why the database quit]
+  - [docker compose config, See the values Compose ends up using]
+  - [docker compose ps -a, "See every container, stopped ones too"]
+words:
+  - [Environment variable, "A setting you hand to an app when it starts."]
+  - [.env, "A file of settings that Compose reads by itself."]
+  - [Container, "One app running in its own box, with its own files and its own network."]
+  - [Compose, "Starts a group of containers together, from one file."]

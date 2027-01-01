@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
-# CASE_ID, SALT, PORT and NOTE
+# CASE_ID, SALT, PORT, PORTS, STARTS_BROKEN and NOTE
 # shellcheck source=/dev/null
 . .brokenyard/case
 PROJECT="brokenyard-$CASE_ID"
@@ -49,8 +49,8 @@ is_running() { [ -n "$(docker ps --quiet --filter "label=com.docker.compose.proj
 
 # curl ends with 7 when nobody is listening. If it's our own shop that answers, that's fine too.
 port_is_free() {
-  curl --silent --noproxy '*' --max-time 3 "http://127.0.0.1:$PORT" >/dev/null
-  [ $? -eq 7 ] || [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" --filter "publish=$PORT" 2>/dev/null)" ]
+  curl --silent --noproxy '*' --max-time 3 "http://127.0.0.1:$1" >/dev/null
+  [ $? -eq 7 ] || [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" --filter "publish=$1" 2>/dev/null)" ]
 }
 
 look_around() {
@@ -61,12 +61,14 @@ look_around() {
     return 1
   fi
   good "Docker is running"
-  if ! port_is_free; then
-    bad "Port $PORT is taken"
-    say "" "Something else on your laptop is using port $PORT." "Stop it, then run this again."
-    return 1
-  fi
-  good "Port $PORT is free"
+  for number in $PORTS; do
+    if ! port_is_free "$number"; then
+      bad "Port $number is taken"
+      say "" "Something else on your laptop is using port $number." "Stop it, then run this again."
+      return 1
+    fi
+    good "Port $number is free"
+  done
 }
 
 doctor() {
@@ -106,9 +108,31 @@ start() {
 
 bring_up() {
   say "" "Starting case $CASE_ID. The first time is slow, because Docker has to download a few things." ""
-  docker compose up --detach --build --wait || stop "" "It didn't start. Docker's own message is just above." "If you changed something and want to start over, run ./yard reset"
+  build=--build now=running
+  if [ -d .brokenyard/before ]; then
+    build=--no-build
+    build_old_image || stop "" "It couldn't be built. Docker's own message is just above."
+  fi
+  if ! docker compose up --detach "$build" --wait; then
+    # In some cases that's what you're here for. Something did start, so it isn't a download that failed.
+    { [ -n "$STARTS_BROKEN" ] && is_running; } || stop "" "It didn't start. Docker's own message is just above." "If you changed something and want to start over, run ./yard reset"
+    now=ready
+    say "" "That error is part of the case. Have a good look at it."
+  fi
   say ""
-  good "Case $CASE_ID is running"
+  good "Case $CASE_ID is $now"
+}
+
+# Builds the image from the code as it was before the team fixed it. Only once, so it never undoes your work.
+build_old_image() {
+  [ -z "$(docker image ls --quiet --filter "label=com.docker.compose.project=$PROJECT")" ] || return 0
+  mkdir -p .brokenyard/old && cp -R .brokenyard/original/shop/. .brokenyard/old && cp -R .brokenyard/before/shop/. .brokenyard/old || return 1
+  docker compose --project-directory . --file .brokenyard/original/docker-compose.yml --file .brokenyard/before/docker-compose.yml build
+}
+
+# Every image this case built, older ones and renamed ones too.
+remove_images() {
+  for image in $(docker image ls --quiet --filter "label=com.docker.compose.project=$PROJECT" | sort -u); do docker image rm --force "$image" >/dev/null || return 1; done
 }
 
 # The files as they came, in case docker-compose.yml can't be read anymore.
@@ -129,6 +153,7 @@ reset() {
     *) stop "Nothing changed." ;;
   esac
   take_down >/dev/null 2>&1
+  [ ! -d .brokenyard/before ] || remove_images
   cp -R .brokenyard/original/. . || stop "Couldn't put the files back. Close any editor that has them open, and try again."
   look_around || exit 1
   bring_up
@@ -137,7 +162,7 @@ reset() {
 
 clean() {
   need_docker
-  take_down --rmi local || stop "" "That didn't work. Docker's own message is just above."
+  { take_down --rmi local && remove_images; } || stop "" "That didn't work. Docker's own message is just above."
   good "Containers, volumes and images removed"
   say "" "Case $CASE_ID is off your laptop." "Your files in this folder are still here."
 }
@@ -162,8 +187,8 @@ container_for() {
 }
 service_of() { docker inspect --format '{{ index .Config.Labels "com.docker.compose.service" }}' "$1"; }
 
-# Prints a page of the shop, or nothing when it gives an error.
-visit() { curl --silent --fail --noproxy '*' --max-time 10 "http://127.0.0.1:$PORT$1"; }
+# Prints a page of the shop, or nothing when it gives an error. The port is 8080 if you leave it out.
+visit() { curl --silent --fail --noproxy '*' --max-time 10 "http://127.0.0.1:${2:-$PORT}$1"; }
 
 # The number a page answers with, like 200 or 502.
 status_of() { curl --silent --noproxy '*' --max-time 10 --write-out '\n%{http_code}' "http://127.0.0.1:$PORT$1" | tail -n 1; }
@@ -237,7 +262,7 @@ check() {
   . .brokenyard/check.sh
 
   say ""
-  [ "$PASSED" -eq "$TOTAL" ] || stop "$PASSED of $TOTAL passing. Stuck? Hint $HINT on the case page helps with this one." "$APPLY"
+  [ "$PASSED" -eq "$TOTAL" ] || stop "$PASSED of $TOTAL passing. Stuck? Hint $HINT on the case page helps with this one." ${APPLY:+"$APPLY"}
   say '   __' ' /|o \_____/' ' \|_=_    |' '    |_|--|_|' ''
   say "$PASSED of $TOTAL passing. Here's your code:" "" "${BOLD}$(completion_code "$session")${PLAIN}"
 }

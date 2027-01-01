@@ -322,6 +322,10 @@ const dev = import.meta.env.DEV;
     width: clamp(110px, 16cqw, 140px);
     translate: -50%;
   }
+  /* The laptop is taller there, so it hangs next to it. */
+  :global([data-scene="ports"]) .prize {
+    left: 31.5%;
+  }
   .letter {
     position: relative;
     border: 2px solid var(--color-ink);

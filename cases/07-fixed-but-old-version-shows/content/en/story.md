@@ -1,0 +1,1 @@
+Everything in the shop was ten times too expensive. We fixed that in the code and called it version 1.1. I ran `docker compose down`, then `docker compose up -d`, and the site still says 1.0. Instant noodles are still $12.

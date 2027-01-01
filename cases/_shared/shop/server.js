@@ -3,9 +3,12 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
 import pg from "pg";
-import { homePage, missingPage, noProductsPage, productsPage, throughNginx } from "./pages.js";
+import { homePage, missingPage, noProductsPage, officePage, productsPage, throughNginx, withVersion } from "./pages.js";
+import { VERSION } from "./settings.js";
 
-const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD } = process.env;
+const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE } = process.env;
+/** The admin panel is this same app, with another front page. */
+const name = OFFICE === "yes" ? "admin panel" : "shop";
 const database = `${DB_HOST}:${DB_PORT}`;
 const pool = new pg.Pool({ host: DB_HOST, port: Number(DB_PORT), user: DB_USER, password: DB_PASSWORD, database: DB_NAME, connectionTimeoutMillis: 3000 });
 // Without this, the shop would stop whenever the database restarts.
@@ -29,8 +32,13 @@ async function addProduct(form) {
 
 async function answer(path) {
   switch (path) {
-    case "/":
-      return html(200, homePage());
+    case "/": {
+      if (OFFICE !== "yes") return html(200, homePage());
+      const { rows } = await pool.query("SELECT name, price_cents FROM products ORDER BY id");
+      return html(200, officePage(rows));
+    }
+    case "/version":
+      return { status: 200, type: "text/plain", body: `${VERSION}\n` };
     case "/products": {
       const { rows } = await pool.query("SELECT name, price_cents, picture FROM products ORDER BY id");
       return html(200, productsPage(rows, TEAM_CAN_ADD === "yes"));
@@ -67,9 +75,10 @@ createServer(async (request, response) => {
     reply = path === "/health" ? { status: 503, type: "text/plain", body: "no database" } : html(500, noProductsPage());
   }
   if (reply.type === "text/html" && request.headers["x-forwarded-for"]) reply.body = throughNginx(reply.body);
+  if (reply.type === "text/html" && SHOW_VERSION === "yes") reply.body = withVersion(reply.body);
   if (!isNoise) console.log(`${request.method} ${path} ${reply.status}`);
   response.writeHead(reply.status, { "content-type": `${reply.type}; charset=utf-8`, ...(reply.location && { location: reply.location }) }).end(reply.body);
-}).listen(Number(PORT), HOST, () => console.log(`The shop is open at ${HOST}, port ${PORT}. Its database should be at ${database}.`));
+}).listen(Number(PORT), HOST, () => console.log(`The ${name} is open at ${HOST}, port ${PORT}. Its database should be at ${database}.`));
 
 // Docker sends this when it stops the container. Leaving right away saves ten seconds of waiting.
 process.on("SIGTERM", () => process.exit(0));

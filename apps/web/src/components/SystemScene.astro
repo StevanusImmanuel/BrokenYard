@@ -15,28 +15,58 @@ const goods = ["#7FB4DC", "#F0B92D", "#E8704F"];
 const t = en.casePage.scene;
 const proxied = play === "proxy";
 const atDoor = play === "door";
+const plugsIn = play === "ports";
+const getsNote = play === "note";
+const rebuilds = play === "rebuild";
+const layouts: Partial<Record<Guide["scene"], { draws: string; spots: string[] }>> = {
+  proxy: { draws: "browser nginx shop database", spots: ["spot-a", "spot-nginx", "spot-shop", "spot-c"] },
+  ports: { draws: "shop laptop admin", spots: ["spot-first", "spot-b", "spot-admin"] },
+};
+const { draws, spots } = layouts[play] ?? { draws: "browser shop database", spots: ["spot-a", "spot-b", "spot-c"] };
 const kinds = parts.map((part) => part.kind).join(" ");
-const drawn = proxied ? "browser nginx shop database" : "browser shop database";
-if (kinds !== drawn) throw new Error(`The "${play}" scene draws "${drawn}", not "${kinds}"`);
-const spots = proxied ? ["spot-a", "spot-nginx", "spot-shop", "spot-c"] : ["spot-a", "spot-b", "spot-c"];
+if (kinds !== draws) throw new Error(`The "${play}" scene draws "${draws}", not "${kinds}"`);
 const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
 ---
 
 <div data-scene={play} class:list={["scene", play, "relative mx-auto max-w-[1160px]"]}>
   <svg role="img" aria-label={`${t.label}: ${parts.map((part) => part.name).join(", ")}`} viewBox="0 0 1000 300" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <g fill="none" stroke-width="6"><path data-wire="in" d={proxied ? "M236 222C258 262 284 262 306 232" : atDoor ? "M236 222C262 264 360 264 458 262" : "M236 222C270 268 350 268 402 226"} /></g>
+    {!plugsIn && <g fill="none" stroke-width="6"><path data-wire="in" d={proxied ? "M236 222C258 262 284 262 306 232" : atDoor ? "M236 222C262 264 360 264 458 262" : "M236 222C270 268 350 268 402 226"} /></g>}
 
-    {/* The visitor's laptop, on a crate. */}
-    <path d="M54 218h170v44H54z" fill="#DDAE74" /><path d="M54 232h170M92 218v44M186 218v44" fill="none" stroke-width="2.4" />
+    {/* The visitor's laptop, on a crate. In case 05 it's in the middle, on a box with sockets. */}
+    <g transform={plugsIn ? "translate(366 -26)" : undefined}>
+    {
+      plugsIn ? (
+        <>
+          <path d="M54 218h170v70H54z" fill="#F0B92D" /><path d="M139 226v56" fill="none" stroke-width="2.4" />
+          {[["8080", 96], ["8081", 182]].map(([port, x]) => <g transform={`translate(${x} 0)`}><path d="M-29 224h58v20h-58z" /><text y="240" text-anchor="middle" font-size="17" font-weight="600" font-family="var(--font-mono)" fill="#1E2B2E" stroke="none">{port}</text><circle cy="266" r="14" /><circle cy="266" r="4" fill="#1E2B2E" /></g>)}
+        </>
+      ) : (
+        <><path d="M54 218h170v44H54z" fill="#DDAE74" /><path d="M54 232h170M92 218v44M186 218v44" fill="none" stroke-width="2.4" /></>
+      )
+    }
     <path d="M56 104h166v98H56z" fill="#1E2B2E" /><path d="M42 202h194l-8 16H50z" fill="#C7D1CD" />
     <path class="screen" d="M66 113h146v80H66z" />
     <g class="see idle"><path d="M78 126h52v8H78z" fill="#7FB4DC" stroke="none" /><path d="M78 146h122M78 160h122M78 174h80" stroke="#A9B6B1" stroke-width="5" /></g>
     <g class="see error"><circle cx="139" cy="142" r="17" fill="#E8704F" /><path d="M132 135l14 14M146 135l-14 14" stroke-width="4" /><path d="M96 176h86" stroke="#A03A1C" stroke-width="5" /></g>
     <g class="see ok" stroke-width="2.4"><path d="M78 128h34v34H78z" fill="#7FB4DC" /><path d="M122 128h34v34h-34z" fill="#F0B92D" /><path d="M166 128h34v34h-34z" fill="#E8704F" /><path d="M80 176h30M124 176h30M168 176h30" stroke-width="4" /></g>
 
+    {
+      plugsIn && (
+        <g stroke-width="2.4">
+          <g class="see half both"><path d="M76 124h26v26H76zM106 124h26v26h-26z" fill="#E8704F" /><path d="M76 160h26v22H76zM106 160h26v22h-26z" fill="#F0B92D" /></g>
+          <path d="M139 113v80" fill="none" />
+          <g class="see half"><circle cx="176" cy="153" r="16" fill="#E8704F" /><path d="M169 146l14 14M183 146l-14 14" stroke-width="4" /></g>
+          <g class="see both" stroke="#2F6F5A" stroke-width="5"><path d="M152 128h48M152 144h48M152 160h48M152 176h30" /></g>
+        </g>
+      )
+    }
+    {rebuilds && <g class="see page"><text data-version x="139" y="158" text-anchor="middle" font-size="44" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">1.0</text><path d="M92 174h94" stroke="#A9B6B1" stroke-width="5" /></g>}
+
     <g class="see gone" fill="none" stroke="#A9B6B1" stroke-width="3" stroke-dasharray="6 7"><path d="M78 128h34v34H78zM122 128h34v34h-34zM166 128h34v34h-34z" /><path d="M96 180h86" stroke="#A03A1C" stroke-width="5" stroke-dasharray="none" /></g>
 
     <g class="see bad"><path d="M66 113h146v80H66z" fill="#F6F8F6" stroke="none" /><text x="139" y="158" text-anchor="middle" font-size="46" font-weight="700" font-family="var(--font-display)" fill="#8A2F15" stroke="none">502</text><path d="M92 174h94" stroke="#A9B6B1" stroke-width="5" /></g>
+
+    </g>
 
     {/* Nginx: a booth at the entrance. Whoever comes in gets passed on. */}
     {
@@ -49,8 +79,16 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
       )
     }
 
+    {
+      rebuilds && (
+        <g>
+          <path d="M310 150h10v112h-10z" fill="#DDAE74" /><path d="M278 74h74v84h-74z" fill="#DDAE74" />
+          <text x="315" y="94" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.rebuild.code}</text>
+        </g>
+      )
+    }
     {/* The shop. */}
-    <g transform={`translate(${proxied ? 520 : 400} 24)`}>
+    <g data-shop><g transform={`translate(${proxied ? 520 : plugsIn ? 20 : 400} 24)`}>
       <path d="M18 106h176v132H18z" />
       {
         atDoor ? (
@@ -65,7 +103,7 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
           </>
         ) : (
           <>
-            <path class="window" d="M34 144h80v50H34z" /><path d="M34 204h80" fill="none" />
+            <path class="window" d="M34 144h80v50H34z" />{rebuilds && <text data-version x="74" y="179" text-anchor="middle" font-size="28" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">1.0</text>}<path d="M34 204h80" fill="none" />
             <path d="M130 146h48v92h-48z" fill="#C3DBE8" /><circle cx="169" cy="194" r="3" fill="#1E2B2E" />
           </>
         )
@@ -73,7 +111,17 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
       <path d="M10 82h192l8 40H2z" /><path d="M34 82h24l-4 40H26zM82 82h24v40H78zM130 82h24l2 40h-26zM178 82h24l8 40h-26z" fill="#E8704F" />
       {play === "visit" && <g class="shut"><path d="M52 158h44v22H52z" /><path d="M60 169h28" stroke-width="5" stroke="#A03A1C" /></g>}
       <path d="M194 156h14v24h-14z" fill="#1E2B2E" />
-    </g>
+    </g></g>
+    {
+      plugsIn && (
+        <g transform="translate(700 24)">
+          <path d="M18 92h150v146H18z" fill="#8FB8A6" /><path d="M8 74h170v20H8z" fill="#2F6F5A" /><path d="M46 46h94v28H46z" />
+          <text x="93" y="67" text-anchor="middle" font-size="20" font-weight="700" letter-spacing="1.5" font-family="var(--font-display)" fill="#1F5C47" stroke="none">{t.ports.sign}</text>
+          <path class="admin-window" d="M34 118h54v46H34z" /><path d="M34 141h54M61 118v46" fill="none" stroke-width="2.4" /><path d="M106 146h46v92h-46z" fill="#F6F8F6" /><circle cx="115" cy="194" r="3" fill="#1E2B2E" />
+          <path d="M4 180h14v24H4z" fill="#1E2B2E" />
+        </g>
+      )
+    }
     {
       proxied && (
         <g>
@@ -98,11 +146,20 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     {proxied && <path d="M728 192C740 226 744 226 758 196" fill="none" stroke-width="7" />}
 
     {/* The database. */}
-    <g data-drum>
+    {!plugsIn && <g data-drum>
     <path d="M770 142v104c0 10 22 18 50 18s50-8 50-18V142z" fill="#7FB4DC" /><ellipse cx="820" cy="142" rx="50" ry="17" fill="#C7D1CD" />
     <path class="ring" d="M770 176c0 10 22 18 50 18s50-8 50-18M770 212c0 10 22 18 50 18s50-8 50-18" fill="none" /><path d="M756 184h14v24h-14z" fill="#1E2B2E" />
     <circle class="led" cx="820" cy="142" r="7" />
-    </g>
+    </g>}
+    {
+      getsNote && (
+        <>
+          <path d="M664 120h10v142h-10z" fill="#DDAE74" /><path d="M632 62h74v66h-74z" fill="#DDAE74" />
+          <text x="669" y="80" text-anchor="middle" font-size="16" font-weight="600" font-family="var(--font-mono)" fill="#1E2B2E" stroke="none">{t.note.file}</text>
+          <g class="asleep" font-family="var(--font-display)" font-weight="700" fill="#1E2B2E" stroke="none"><text x="866" y="112" font-size="22">z</text><text x="880" y="92" font-size="28">z</text></g>
+        </>
+      )
+    }
     {
       redeploys && (
         <>
@@ -112,10 +169,14 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
       )
     }
 
+    {plugsIn && <><path data-cable-2 fill="none" stroke-width="7" /><g data-plug-2><path d="M-20-9h24V9h-24z" /><path d="M4-5h12M4 5h12" stroke="#1E2B2E" stroke-width="4" /></g></>}
+    {getsNote && <g data-note><path d="M-22-15h44v30h-44z" /><path class="secret" d="M-13 0h.1M-4 0h.1M5 0h.1M14 0h.1" stroke-width="7" /></g>}
+    {rebuilds && <g data-sheet><path d="M-26-24h52v48h-52z" /><path d="M-16 14h32" stroke="#A9B6B1" stroke-width="4" /><text y="5" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">1.1</text></g>}
+    {rebuilds && <g data-hook class="hook"><path d="M506-420V58" fill="none" stroke-width="5" /><path d="M490 58h32v14h-32z" fill="#F0B92D" /><path d="M506 72l-82 34M506 72l82 34" fill="none" stroke-width="4" /></g>}
     <path data-cable fill="none" stroke-width="7" />
     <g data-plug><path d="M-20-9h24V9h-24z" /><path d="M4-5h12M4 5h12" stroke="#1E2B2E" stroke-width="4" /></g>
-    <g class="sparks" transform={atDoor ? "translate(-226 -26)" : undefined} fill="none" stroke="#E8704F" stroke-width="4"><path d="M718 236l10-10M722 250h14M712 226v-13" /></g>
-    <g class="flash" transform={atDoor ? "translate(-228 10)" : undefined} fill="none" stroke="#F0B92D" stroke-width="5"><path d="M740 168l-12-12M730 196h-16M742 222l-10 12" /></g>
+    <g class="sparks" transform={atDoor ? "translate(-226 -26)" : plugsIn ? "translate(-226 -22)" : undefined} fill="none" stroke="#E8704F" stroke-width="4"><path d="M718 236l10-10M722 250h14M712 226v-13" /></g>
+    <g class="flash" transform={atDoor ? "translate(-228 10)" : plugsIn ? "translate(-166 24)" : undefined} fill="none" stroke="#F0B92D" stroke-width="5"><path d="M740 168l-12-12M730 196h-16M742 222l-10 12" /></g>
 
     <g data-visitor class="visitor"><circle r="15" /><circle cx="-5" cy="-3" r="1.6" fill="#1E2B2E" /><circle cx="5" cy="-3" r="1.6" fill="#1E2B2E" /><path class="smile" d="M-5 4c3 4 7 4 10 0" fill="none" /><path class="frown" d="M-5 7c3-4 7-4 10 0" fill="none" /></g>
   </svg>
@@ -140,6 +201,9 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     .names span {
       padding-inline: 1px;
     }
+    .ports .names .spot-admin {
+      left: 82%;
+    }
     /* Four names have to share the room of three. */
     .proxy .names {
       font-size: 13px;
@@ -154,6 +218,8 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   .spot-a { left: 14%; }
   .spot-b { left: 50.5%; }
   .spot-c { left: 82%; }
+  .spot-first { left: 12.5%; }
+  .spot-admin { left: 79%; }
   .spot-nginx { left: 35.2%; }
   .spot-shop { left: 62.2%; }
   .crow {
@@ -187,6 +253,9 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   [data-screen="error"] .error,
   [data-screen="gone"] .gone,
   [data-screen="bad"] .bad,
+  [data-screen="half"] .half,
+  [data-screen="both"] .both,
+  [data-screen="page"] .page,
   [data-screen="ok"] .ok {
     visibility: visible;
   }
@@ -209,7 +278,8 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     opacity: 0;
   }
   /* Case 02: nothing is down, so the lights are on from the start. */
-  :is(.redeploy, .proxy, .door) :is(.window, .led) {
+  :is(.redeploy, .proxy, .door, .rebuild) :is(.window, .led),
+  :is(.ports, .note) .window {
     fill: var(--color-yellow-bright);
   }
   .redeploy .dog {
@@ -240,6 +310,26 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   @keyframes rattle {
     25%, 75% { transform: translateX(-3px); }
     50% { transform: translateX(3px); }
+  }
+  .ports .crow {
+    left: 9%;
+  }
+  .rebuild .crow {
+    left: 11%;
+  }
+  .admin-window {
+    fill: #35474b;
+    transition: fill 0.2s 0.8s;
+  }
+  :global([data-fixed]) .admin-window {
+    fill: var(--color-yellow-bright);
+  }
+  .secret,
+  :global([data-fixed]) .asleep {
+    visibility: hidden;
+  }
+  :global([data-fixed]) .secret {
+    visibility: visible;
   }
   .right-port {
     fill: var(--color-yellow-bright);

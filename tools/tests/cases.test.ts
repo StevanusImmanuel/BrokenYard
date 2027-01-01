@@ -50,8 +50,11 @@ describe.each(cases)("case $folder", ({ id, folder, salt }) => {
     expect(output).not.toMatch(ANY_CODE);
   });
 
-  test("reset breaks it again", () => {
+  test("starting it again keeps your fix, and reset breaks it again", () => {
+    backToBroken();
     laptop.apply(variants(folder, "solutions")[0]!.path);
+    expect(laptop.yard("start").status).toBe(0);
+    expect(laptop.yard("check").status).toBe(0);
     backToBroken();
     expect(laptop.yard("check").status).toBe(1);
   });

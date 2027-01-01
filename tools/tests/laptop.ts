@@ -1,8 +1,8 @@
 // Runs a case the way someone does on their laptop, from the files they'd download.
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { unzipSync } from "fflate";
 import { caseFiles, zip } from "../case-files.ts";
 
@@ -30,7 +30,10 @@ export async function download(folder: string) {
     yard: (args: string, options: { input?: string; env?: NodeJS.ProcessEnv } = {}) => run("bash", { ...options, args: ["yard", ...args.split(" ").filter(Boolean)] }),
     /** Puts changed files over the ones in the case and applies them, like someone fixing it would. */
     apply: (from: string) => {
-      cpSync(from, home, { recursive: true });
+      cpSync(from, home, { recursive: true, filter: (path) => basename(path) !== "apply.sh" });
+      // Most fixes are a change in a file. Some are something you run.
+      const script = join(from, "apply.sh");
+      if (existsSync(script)) return void run("bash", { args: [script] });
       const result = run("docker", { args: ["compose", "up", "--detach", "--build", "--force-recreate"] });
       if (result.status !== 0) throw new Error(result.output);
     },

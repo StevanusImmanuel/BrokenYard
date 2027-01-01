@@ -14,6 +14,10 @@ export const caseFile = z.strictObject({
   salt: z.string().min(1),
   /** False while it's being built: people can see it's coming, but can't open it. */
   published: z.boolean(),
+  /** True when something refuses to start, and that's the case. */
+  startsBroken: z.boolean().default(false),
+  /** Ports on the laptop that have to be free, next to 8080. */
+  otherPorts: z.array(z.int()).default([]),
 });
 export type CaseFile = z.infer<typeof caseFile>;
 

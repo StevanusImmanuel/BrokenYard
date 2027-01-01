@@ -51,6 +51,18 @@ main { position: relative; display: grid; flex: 1; overflow: hidden; }
 .add input { display: block; width: 100%; height: 52px; margin-top: 4px; padding: 0 14px; border: 3px solid #1e2b2e; border-radius: 3px; background: #fff; color: inherit; font: inherit; }
 .add .button { margin: 0 0 6px; font-family: inherit; cursor: pointer; }
 
+.version { font-size: 17px; }
+.version b { padding: 1px 9px; border-radius: 3px; background: #ffd25e; color: #1e2b2e; }
+
+/* The admin panel */
+.office main { background: #c3d6cf; }
+.clipboard { position: relative; margin-top: 34px; padding: 34px clamp(14px, 4vw, 40px) 26px; border: 4px solid #1e2b2e; border-radius: 4px; background: #fff; }
+.clipboard::before { content: ""; position: absolute; top: -18px; left: calc(50% - 60px); width: 120px; height: 30px; border: 4px solid #1e2b2e; border-radius: 4px; background: #b9c4c2; }
+.clipboard h2 { margin: 0 0 8px; font-size: 26px; font-weight: 900; }
+.clipboard table { width: 100%; border-collapse: collapse; }
+.clipboard :is(th, td) { padding: 9px 0; border-bottom: 2px solid #c7d1cd; text-align: left; }
+.clipboard :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
 /* Lights off. The torch is a hole in the dark that follows the pointer. */
 .dark main { background: #14272f; }
 .dark h1 { color: #fff4dc; }

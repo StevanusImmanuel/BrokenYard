@@ -637,6 +637,24 @@
         "body": "Both containers are running. Send a visitor and see what happens at the door.",
         "staff": "STAFF",
         "everyone": "OPEN"
+      },
+      "ports": {
+        "send": "Start everything",
+        "sending": "Starting…",
+        "body": "Your laptop has a socket for every port, and each one fits a single plug. Start both apps and see what happens.",
+        "sign": "ADMIN"
+      },
+      "note": {
+        "send": "Start the database",
+        "sending": "Starting…",
+        "body": "The database needs a password before it starts. It gets one from a file called .env. Start it and keep an eye on the note.",
+        "file": ".env"
+      },
+      "rebuild": {
+        "send": "Take it down, then up",
+        "sending": "Swapping the shop…",
+        "body": "The new code is pinned to the post, and it's version 1.1. Take the shop down, bring it back up, and see which version you get.",
+        "code": "CODE"
       }
     },
     "laptop": {
@@ -917,7 +935,8 @@
       "done": "You've fixed every case that's open",
       "doneBody": "Case {id} is being built. It'll show up here when it's ready.",
       "open": "Open case {id}",
-      "keep": "Keep going"
+      "keep": "Keep going",
+      "allDone": "That's the whole first set. You can do any of them again, to beat your time."
     },
     "levels": {
       "Beginner": "One thing is broken, and the clue is close by.",

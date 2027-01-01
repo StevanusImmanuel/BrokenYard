@@ -1,0 +1,4 @@
+# Builds the shop from the code as it was before the fix.
+services:
+  shop:
+    build: ./.brokenyard/old
