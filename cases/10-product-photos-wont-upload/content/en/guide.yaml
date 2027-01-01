@@ -20,7 +20,7 @@ checks:
 tools:
   - [docker compose logs shop, Read what the shop is saying]
   - [docker compose exec shop id, See which user the shop is]
-  - [docker compose exec shop ls -ln /data, See who owns a folder]
+  - ['docker compose exec shop sh -c "ls -ln /data"', See who owns a folder]
   - [docker compose up -d --build, Make the image again and apply your changes]
 words:
   - [root, "The user who is allowed to do everything."]

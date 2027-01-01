@@ -52,6 +52,13 @@ describe.each(published)("%s", (folder) => {
   });
 });
 
+// Git Bash on Windows turns an argument like /data into C:/Program Files/Git/data. Inside quotes it's left alone.
+test.each(published)("%s: every docker command on the page also works in Git Bash", (folder) => {
+  const { tools } = guide.parse(parse(read(`cases/${folder}/content/en/guide.yaml`)));
+  const inText = [...(read(`cases/${folder}/content/en/hints.md`) + read(`cases/${folder}/content/en/guide.yaml`)).matchAll(/`(docker [^`]+)`/g)].map(([, command]) => command!);
+  for (const command of [...tools.map(([one]) => one), ...inText]) expect(command.replace(/"[^"]*"|'[^']*'/g, ""), command).not.toMatch(/ \//);
+});
+
 test("the shop's image is pinned, and the script stays out of everything else", () => {
   expect(read("cases/_shared/shop/Dockerfile")).toMatch(/^FROM \S+@sha256:[\da-f]{64}$/m);
   const code = ["tools/yard", "cases/_shared/checks.sh", ...published.map((folder) => `cases/${folder}/check.sh`)].map((path) => read(path).replace(/^\s*#.*$/gm, "")).join("\n");
