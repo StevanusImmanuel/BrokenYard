@@ -221,7 +221,10 @@ start.addEventListener(
 /** The good part: the cable goes in, the sun comes up, and the badge comes down on a rope. */
 async function celebrate(newBadges: string[]) {
   show("solved");
-  for (const prize of all("[data-prize]")) prize.hidden = !newBadges.includes(prize.dataset.prize ?? "");
+  const prizes = all("[data-prize]").filter((prize) => newBadges.includes(prize.dataset.prize ?? ""));
+  for (const prize of all("[data-prize]")) prize.hidden = !prizes.includes(prize);
+  // More than one hang next to each other.
+  prizes.forEach((prize, i) => prize.style.setProperty("--spot", String(i - (prizes.length - 1) / 2)));
   page.classList.add("celebrate");
   // Cron makes room for whatever's coming down.
   if (newBadges.length) one("[data-scene] .cron").setAttribute("data-away", "");

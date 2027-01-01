@@ -1,6 +1,9 @@
 ---
 import { Image } from "astro:assets";
 import bolt from "../../../assets/badges/bolt.svg";
+import glove from "../../../assets/badges/glove.svg";
+import mask from "../../../assets/badges/mask.svg";
+import toolbox from "../../../assets/badges/toolbox.svg";
 import BackLink from "../../../components/BackLink.astro";
 import CaseClock from "../../../components/CaseClock.astro";
 import CaseIcon from "../../../components/CaseIcon.astro";
@@ -23,7 +26,7 @@ const { item } = Astro.props;
 const guide = item.guide!;
 const t = en.casePage;
 const upNext = cases.filter((one) => one.id > item.id).slice(0, 2);
-const badgeArt = { "first-bolt": bolt };
+const badgeArt = { "first-bolt": bolt, "hands-dirty": glove, "basics-done": toolbox, "no-peeking": mask };
 // Made up, so it can't be anyone's real code.
 const example = `K${item.id}-4C7E-90AB`;
 const sub = "text-[21px] leading-[1.35] font-semibold";
@@ -302,7 +305,10 @@ const dev = import.meta.env.DEV;
   }
   /* Free sky above the shop for the badge to come down in. */
   .stage:has(.prize:not([hidden])) {
-    padding-top: 190px;
+    padding-top: 206px;
+  }
+  .stage:has([data-scene="ports"] .prize:not([hidden])) {
+    padding-top: 232px;
   }
   .stamp {
     position: absolute;
@@ -319,12 +325,12 @@ const dev = import.meta.env.DEV;
   .prize {
     bottom: calc(66px + (100% - 66px) * 0.67);
     left: 50.5%;
-    width: clamp(110px, 16cqw, 140px);
-    translate: -50%;
+    width: min(clamp(110px, 16cqw, 140px), 31%);
+    translate: calc(-50% + var(--spot, 0) * 106%);
   }
-  /* The laptop is taller there, so it hangs next to it. */
+  /* The laptop is taller there. */
   :global([data-scene="ports"]) .prize {
-    left: 31.5%;
+    bottom: calc(66px + (100% - 66px) * 0.76);
   }
   .letter {
     position: relative;

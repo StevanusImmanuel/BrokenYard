@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import type { ErrorCode, Me } from "contract";
+import { completionCode, type ErrorCode, type Me } from "contract";
 import { samples } from "../src/lib/samples";
 
 const address = "/app/cases/shop-down-after-update";
@@ -399,3 +399,26 @@ for (const { id, slug, send, broken, says, fixed } of scenes) {
     if (id === "07") await expect(scene.locator("[data-version]").first()).toHaveText("1.1");
   });
 }
+
+test("two badges at once hang next to each other, clear of the drawing", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const [shop] = samples.going!.progress;
+  const account = { ...samples.going!, progress: [{ ...shop!, caseId: "05" }] };
+  await page.route("/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("submit")) return route.fulfill({ json: { status: "solved", solvedCount: 5, newBadges: ["hands-dirty", "no-peeking"], ms: null, isBest: false, hints: 0 } });
+    return route.fulfill({ json: path.endsWith("debrief") ? debrief : path.endsWith("session") ? { sessionCode: shop!.sessionCode, download: "/app/downloads/05-two-services-one-port.zip" } : account });
+  });
+  await page.goto("/app/cases/two-services-one-port");
+  await page.locator('[data-open-step="4"]').click();
+  await page.getByLabel("Your code", { exact: true }).fill(await completionCode(shop!.sessionCode, "05", "corner-shop-05"));
+  await page.getByRole("button", { name: "Check code" }).click();
+  await expect(page.getByText("Hands Dirty is yours")).toBeVisible();
+  const [one, two, laptop] = await Promise.all([page.locator("[data-prize=hands-dirty]"), page.locator("[data-prize=no-peeking]"), page.locator("[data-scene] svg").first()].map((el) => el.boundingBox()));
+  expect(two!.x).toBeGreaterThanOrEqual(one!.x + one!.width);
+  expect(one!.x).toBeGreaterThanOrEqual(0);
+  expect(two!.x + two!.width).toBeLessThanOrEqual(360);
+  // The laptop's lid starts 78 of 300 down the drawing.
+  expect(two!.y + two!.height).toBeLessThanOrEqual(laptop!.y + (laptop!.height * 78) / 300 + 2);
+});

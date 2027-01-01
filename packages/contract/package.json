@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./badges": "./src/badges.ts",
     "./case-content": "./src/case-content.ts",
     "./completion-code": "./src/completion-code.ts"
   },

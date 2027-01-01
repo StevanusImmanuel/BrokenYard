@@ -17,12 +17,15 @@ export const hintsThisTime = (row: Row) => (row.againAt ? row.againHints : (row.
 
 const statusOf = (row: Row) => (row.solvedAt ? "solved" : row.gaveUpAt ? "gave_up" : "in_progress");
 
+/** Picking your own answer is fine, but it doesn't count as helping someone. */
+const countBestAnswers = (db: Database, id: string) =>
+  db.$count(discussion, and(sql`${discussion.authorId} is not ${id}`, inArray(discussion.acceptedReplyId, db.select({ id: reply.id }).from(reply).where(and(eq(reply.authorId, id), eq(reply.isHidden, false))))));
+
 export async function readMe(db: Database, { id, username, displayName, bio, isAdmin }: User): Promise<Me> {
   const [rows, badges, best, reportsWaiting] = await Promise.all([
     db.select().from(progress).where(eq(progress.userId, id)).orderBy(progress.startedAt),
     db.select().from(userBadge).where(eq(userBadge.userId, id)).orderBy(userBadge.earnedAt),
-    // Picking your own answer is fine, but it doesn't count as helping someone.
-    db.$count(discussion, and(sql`${discussion.authorId} is not ${id}`, inArray(discussion.acceptedReplyId, db.select({ id: reply.id }).from(reply).where(and(eq(reply.authorId, id), eq(reply.isHidden, false)))))),
+    countBestAnswers(db, id),
     isAdmin ? countWaiting(db) : 0,
   ]);
   return {
@@ -38,6 +41,7 @@ export async function readMe(db: Database, { id, username, displayName, bio, isA
         caseId: row.caseId,
         status,
         hintsOpened: row.hintsOpened,
+        gaveUp: row.gaveUpAt !== null,
         hintsThisTime: hintsThisTime(row),
         sessionCode: row.sessionCode,
         startedAt: row.startedAt.toISOString(),
@@ -68,10 +72,10 @@ export const deleteAccount = (db: Database, id: string) => db.delete(user).where
 
 /** Hands out the badges they've just earned, and says which. Asking twice doesn't give two. */
 export async function giveBadges(db: Database, userId: string) {
-  const rows = await db.select().from(progress).where(eq(progress.userId, userId));
+  const [rows, bestAnswers] = await Promise.all([db.select().from(progress).where(eq(progress.userId, userId)), countBestAnswers(db, userId)]);
   const solves: Solve[] = rows.filter((row) => row.solvedAt).map((row) => ({ caseId: row.caseId, hintsOpened: row.hintsOpened, gaveUp: row.gaveUpAt !== null }));
   const earnedAt = new Date();
-  const earned = earnedBadges(solves).map((badgeId) => ({ userId, badgeId, earnedAt }));
+  const earned = earnedBadges(solves, bestAnswers).map((badgeId) => ({ userId, badgeId, earnedAt }));
   const fresh = earned.length ? await db.insert(userBadge).values(earned).onConflictDoNothing().returning({ id: userBadge.badgeId }) : [];
   return { solvedCount: solves.length, newBadges: fresh.map(({ id }) => id as BadgeId) };
 }

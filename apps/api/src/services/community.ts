@@ -149,11 +149,13 @@ export async function deletePost(db: Database, me: User, type: PostType, id: str
   else await db.batch([db.update(discussion).set({ acceptedReplyId: null }).where(eq(discussion.acceptedReplyId, id)), db.delete(reply).where(eq(reply.id, id))]);
 }
 
-/** Only the one who asked can say what worked. */
+/** Only the one who asked can say what worked. Gives back who helped them. */
 export async function acceptReply(db: Database, me: User, id: string, replyId: string | null) {
   await owned(db, me, "discussion", id);
   if (replyId && !(await db.$count(reply, and(eq(reply.id, replyId), eq(reply.discussionId, id), eq(reply.isHidden, false))))) throw new Refusal("NOT_FOUND");
   await db.update(discussion).set({ acceptedReplyId: replyId }).where(eq(discussion.id, id));
+  const [helper] = replyId ? await db.select({ id: reply.authorId }).from(reply).where(eq(reply.id, replyId)) : [];
+  return helper?.id;
 }
 
 export async function reportPost(db: Database, me: User, { targetType, targetId, reason }: NewReport) {

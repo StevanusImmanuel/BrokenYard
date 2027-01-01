@@ -192,3 +192,14 @@ test("suspending someone signs them out and keeps them out until you lift it", a
   expect(await errorOf(set("boss", "suspended"))).toBe("NOT_ALLOWED");
   expect(await errorOf(set("nobody", "suspended"))).toBe("NOT_FOUND");
 });
+
+test("three picked answers earn Good Neighbor right away", async () => {
+  const [rani, dimas] = [await signIn("rani"), await signIn("dimas")];
+  const badges = async () => me.parse(await (await dimas("/api/me")).json()).badges.map(({ id }) => id);
+  for (let i = 0; i < 3; i += 1) {
+    expect(await badges()).toEqual([]);
+    const id = await post(rani);
+    await rani(`/api/discussions/${id}/accepted`, { method: "PUT", body: { replyId: await answer(dimas, id) } });
+  }
+  expect(await badges()).toEqual(["good-neighbor"]);
+});

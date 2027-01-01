@@ -197,3 +197,21 @@ test("two accounts in the same browser keep their own progress", async () => {
   expect(await solve(second)).toMatchObject({ hints: 0, newBadges: ["first-bolt"] });
   expect((await readMe(second)).progress).toMatchObject([{ hintsOpened: 0 }]);
 });
+
+test("the wall fills up along the way, and looking at the answer isn't No Peeking", async () => {
+  const [rani, peeker] = [await signIn("rani"), await signIn("peeker")];
+  const solveAs = async (who: Asker, id: string) => {
+    const { sessionCode } = startReply.parse(await (await who(`/api/cases/${id}/session`, { method: "POST" })).json());
+    if (who === peeker) await who(`/api/cases/${id}/give-up`, { method: "POST" });
+    const code = await completionCode(sessionCode, id, cases.find((one) => one.id === id)!.salt);
+    return submitReply.parse(await (await who(`/api/cases/${id}/submit`, { method: "POST", body: { code } })).json()).newBadges;
+  };
+  const earned = { rani: [] as string[][], peeker: [] as string[][] };
+  for (const { id } of cases) {
+    earned.rani.push(await solveAs(rani, id));
+    earned.peeker.push(await solveAs(peeker, id));
+  }
+  expect(earned.rani).toEqual([["first-bolt"], [], [], [], ["hands-dirty", "no-peeking"], [], ["basics-done"]]);
+  expect(earned.peeker).toEqual([["first-bolt"], [], [], [], ["hands-dirty"], [], ["basics-done"]]);
+  expect((await readMe(peeker)).progress[0]).toMatchObject({ status: "solved", gaveUp: true });
+});

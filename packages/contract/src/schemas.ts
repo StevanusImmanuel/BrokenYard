@@ -40,6 +40,8 @@ export const progress = z.object({
   status: z.enum(["in_progress", "solved", "gave_up"]),
   /** Before they first solved it. This is what counts for the No Peeking badge. */
   hintsOpened: z.int().min(0),
+  /** They looked at the answer before they solved it. */
+  gaveUp: z.boolean(),
   /** In the attempt they're on, or the last one they finished. */
   hintsThisTime: z.int().min(0),
   sessionCode,

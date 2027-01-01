@@ -57,7 +57,7 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
 
   if (action === "session") {
     if (!mine) {
-      mine = { caseId: id, status: "in_progress", hintsOpened: 0, hintsThisTime: 0, sessionCode: "AB12CD34", startedAt: now, finishedAt: null, lesson: null, clock: { ms: 0, isRunning: false }, bestMs: null, isAgain: false };
+      mine = { caseId: id, status: "in_progress", hintsOpened: 0, gaveUp: false, hintsThisTime: 0, sessionCode: "AB12CD34", startedAt: now, finishedAt: null, lesson: null, clock: { ms: 0, isRunning: false }, bestMs: null, isAgain: false };
       me.progress.push(mine);
       write(me);
     }
@@ -84,7 +84,7 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
   }
   if (action === "debrief") return mine.status === "in_progress" ? refuse("CASE_LOCKED") : Response.json(debrief);
   if (action === "give-up") {
-    if (mine.status === "in_progress") Object.assign(mine, { status: "gave_up", clock: { ms: onClock(mine), isRunning: false }, finishedAt: now, lesson: debrief.lesson });
+    if (mine.status === "in_progress") Object.assign(mine, { status: "gave_up", gaveUp: true, clock: { ms: onClock(mine), isRunning: false }, finishedAt: now, lesson: debrief.lesson });
     write(me);
     return Response.json({ status: mine.status });
   }
@@ -98,7 +98,7 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
     const ms = onClock(mine) || null;
     const isBest = ms !== null && (mine.bestMs === null || ms < mine.bestMs);
     Object.assign(mine, { status: "solved", finishedAt: now, lesson: debrief.lesson, isAgain: false, clock: { ms: ms ?? 0, isRunning: false }, ...(isBest && { bestMs: ms }) });
-    const solves = me.progress.filter((p) => p.status === "solved").map((p) => ({ caseId: p.caseId, hintsOpened: p.hintsOpened, gaveUp: false }));
+    const solves = me.progress.filter((p) => p.status === "solved").map((p) => ({ caseId: p.caseId, hintsOpened: p.hintsOpened, gaveUp: p.gaveUp }));
     const newBadges = earnedBadges(solves).filter((badge) => !me.badges.some((b) => b.id === badge));
     me.badges.push(...newBadges.map((badge) => ({ id: badge, earnedAt: now })));
     write(me);

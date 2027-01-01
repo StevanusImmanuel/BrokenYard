@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { App } from "../env";
 import { Refusal } from "../errors";
 import { adminsOf, requireUser } from "../middleware/user";
+import { giveBadges } from "../services/account";
 import { acceptReply, addReply, askQuestion, deletePost, editPost, listQuestions, readQuestion, reportPost, type PostType } from "../services/community";
 import { readBody } from "./read-body";
 
@@ -39,7 +40,8 @@ export const discussions = own("discussion")
   .post("/", async (c) => c.json(await askQuestion(c.get("db"), c.get("user"), await readBody(c, newQuestion))))
   .post("/:id/replies", async (c) => c.json(await addReply(c.get("db"), c.get("user"), c.req.param("id"), await readBody(c, newReply))))
   .put("/:id/accepted", async (c) => {
-    await acceptReply(c.get("db"), c.get("user"), c.req.param("id"), (await readBody(c, accepted)).replyId);
+    const helper = await acceptReply(c.get("db"), c.get("user"), c.req.param("id"), (await readBody(c, accepted)).replyId);
+    if (helper) await giveBadges(c.get("db"), helper);
     return c.json({});
   });
 

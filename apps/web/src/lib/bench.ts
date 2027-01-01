@@ -1,5 +1,6 @@
 // Decides what the dashboard shows. No page in here, so it can be tested on its own.
 import type { CaseFile, Me, Progress } from "contract";
+import { withoutPeeking } from "contract/badges";
 
 export type BenchCase = Pick<CaseFile, "id" | "slug" | "title" | "level" | "topics" | "hints" | "published"> & { story: string };
 
@@ -51,7 +52,7 @@ export function towardsBadges({ progress, bestAnswers }: Pick<Me, "progress" | "
     "first-bolt": [Math.min(solved.length, 1), 1],
     "hands-dirty": [Math.min(solved.length, 5), 5],
     "basics-done": [solved.filter((p) => p.caseId <= "07").length, 7],
-    "no-peeking": [Math.min(solved.filter((p) => p.hintsOpened === 0).length, 5), 5],
+    "no-peeking": [Math.min(solved.filter(withoutPeeking).length, 5), 5],
     "good-neighbor": [Math.min(bestAnswers, 3), 3],
     "halfway-there": [Math.min(solved.length, 10), 10],
     "past-the-middle": [solved.filter((p) => p.caseId >= "08" && p.caseId <= "15").length, 8],
