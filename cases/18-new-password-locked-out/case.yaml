@@ -1,0 +1,8 @@
+id: "18"
+slug: new-password-locked-out
+title: "New password, locked out"
+level: advanced
+topics: [credentials]
+hints: 3
+salt: corner-shop-18
+published: true

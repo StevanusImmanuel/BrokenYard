@@ -14,3 +14,9 @@ INSERT INTO products (name, price_cents, picture) VALUES
   ('Coffee', 690, 'coffee'),
   ('Duct tape', 425, 'tape'),
   ('Umbrella', 1150, 'umbrella');
+
+CREATE TABLE orders (
+  code text PRIMARY KEY,
+  product_id integer NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  placed_at timestamptz NOT NULL DEFAULT now()
+);

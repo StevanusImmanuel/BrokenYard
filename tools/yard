@@ -110,7 +110,7 @@ bring_up() {
   say "" "Starting case $CASE_ID. The first time is slow, because Docker has to download a few things." ""
   build=--build now=running
   # shellcheck source=/dev/null
-  if [ -f .brokenyard/prepare.sh ]; then { . .brokenyard/prepare.sh && prepare; } || stop "" "Couldn't make the files for this case. Is there room on your disk?"; fi
+  if [ -f .brokenyard/prepare.sh ]; then { . .brokenyard/prepare.sh && prepare; } || stop "" "Couldn't get this case ready. If Docker said why, it's just above. Otherwise, check if there's room on your disk."; fi
   if [ -d .brokenyard/before ]; then
     build=--no-build
     build_old_image || stop "" "It couldn't be built. Docker's own message is just above."

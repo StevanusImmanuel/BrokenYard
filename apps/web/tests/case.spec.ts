@@ -203,7 +203,7 @@ test("the download link gives a ZIP with the case in it", async ({ request }) =>
   const body = await reply.body();
   expect(body.subarray(0, 2).toString()).toBe("PK");
   expect(body.includes("docker-compose.yml")).toBe(true);
-  expect((await request.get("/app/downloads/16-not-a-case-yet.zip")).status()).toBe(404);
+  expect((await request.get("/app/downloads/21-not-a-case-yet.zip")).status()).toBe(404);
 });
 
 const clock = (page: Page) => page.locator("[data-clock]");
@@ -382,6 +382,11 @@ const scenes = [
   { id: "13", slug: "monthly-report-kills-the-shop", send: "Open the report", broken: "error", says: "the lights go out", fixed: "ok" },
   { id: "14", slug: "shop-and-database-cant-see-each-other", send: "Send a visitor", broken: "error", says: "behind a fence", fixed: "ok" },
   { id: "15", slug: "healthy-app-unhealthy-container", send: "Start everything", broken: "error", says: "Nginx stayed shut", fixed: "ok" },
+  { id: "16", slug: "secret-key-in-the-image", send: "Scan the crate", broken: "error", says: "There's a key in there", fixed: "ok" },
+  { id: "17", slug: "orders-vanish-on-restart", send: "Ring the bell", broken: "error", says: "the order is gone", fixed: "ok" },
+  { id: "18", slug: "new-password-locked-out", send: "Try the key", broken: "error", says: "nobody changed the lock", fixed: "ok" },
+  { id: "19", slug: "bad-release-roll-it-back", send: "Start the shop", broken: "error", says: "it can't take orders", fixed: "ok" },
+  { id: "20", slug: "one-long-night", send: "Do the rounds", broken: "bad", says: "Three alarms", fixed: "ok" },
 ];
 for (const { id, slug, send, broken, says, fixed } of scenes) {
   test(`case ${id} plays what goes wrong, and fits a small phone`, async ({ page }) => {

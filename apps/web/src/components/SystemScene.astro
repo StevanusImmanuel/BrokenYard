@@ -15,8 +15,10 @@ const redeploys = play === "redeploy";
 const goods = ["#7FB4DC", "#F0B92D", "#E8704F"];
 const t = en.casePage.scene;
 /** Nginx stands in between, so everyone moves over a bit. */
-const proxied = play === "proxy" || play === "fence" || play === "checkup";
-const packs = play === "packing";
+const proxied = play === "proxy" || play === "fence" || play === "checkup" || play === "night";
+const scans = play === "scanner";
+/** The shop stands all the way on the right, and there's no database. */
+const packs = play === "packing" || scans;
 const atDoor = play === "door";
 const plugsIn = play === "ports";
 const getsNote = play === "note";
@@ -28,6 +30,8 @@ const layouts: Partial<Record<Guide["scene"], { draws: string; spots: string[] }
   proxy: behindNginx,
   fence: behindNginx,
   checkup: behindNginx,
+  night: behindNginx,
+  scanner: { draws: "image scanner shop", spots: ["spot-a", "spot-image", "spot-far"] },
   packing: { draws: "folder image shop", spots: ["spot-a", "spot-image", "spot-far"] },
   cover: { draws: "folder shop database", spots: ["spot-a", "spot-b", "spot-c"] },
   photos: { draws: "browser shop folder", spots: ["spot-a", "spot-b", "spot-c"] },
@@ -41,10 +45,12 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
 
 <div data-scene={play} class:list={["scene", play, "relative mx-auto max-w-[1160px]"]}>
   <svg role="img" aria-label={`${t.label}: ${parts.map((part) => part.name).join(", ")}`} viewBox="0 0 1000 300" class="block h-auto w-full overflow-visible" fill="#F6F8F6" stroke="#1E2B2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    {/* Case 20 is at night, until it's over. */}
+    {play === "night" && <g><path d="M-400-500h1800V262H-400z" class="sky" stroke="none" /><g class="stars" stroke="#F6F8F6" stroke-width="5"><path d="M70 50h.1M250 74h.1M440 44h.1M560 78h.1M736 48h.1M960 84h.1" /></g><circle class="moon" cx="910" cy="62" r="26" /><path class="crescent" d="M918 40a26 26 0 1 0 14 34 21 21 0 0 1-14-34z" /></g>}
     {!plugsIn && !packs && <g fill="none" stroke-width="6"><path data-wire="in" d={proxied ? "M236 222C258 262 284 262 306 232" : atDoor ? "M236 222C262 264 360 264 458 262" : "M236 222C270 268 350 268 402 226"} /></g>}
 
     {/* The visitor's laptop, on a crate. In case 05 it's in the middle, on a box with sockets. */}
-    <g transform={plugsIn ? "translate(366 -26)" : undefined}>
+    {!scans && <g transform={plugsIn ? "translate(366 -26)" : undefined}>
     {
       plugsIn ? (
         <>
@@ -77,7 +83,7 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
 
     <g class="see bad"><path d="M66 113h146v80H66z" fill="#F6F8F6" stroke="none" /><text x="139" y="158" text-anchor="middle" font-size="46" font-weight="700" font-family="var(--font-display)" fill="#8A2F15" stroke="none">502</text><path d="M92 174h94" stroke="#A9B6B1" stroke-width="5" /></g>
 
-    </g>
+    </g>}
 
     {/* Nginx: a booth at the entrance. Whoever comes in gets passed on. */}
     {
@@ -218,13 +224,13 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
       left: 82%;
     }
     /* Four names have to share the room of three. */
-    :is(.proxy, .fence, .checkup) .names {
+    :is(.proxy, .fence, .checkup, .night) .names {
       font-size: 13px;
     }
-    :is(.proxy, .fence, .checkup) .names li {
+    :is(.proxy, .fence, .checkup, .night) .names li {
       width: 21%;
     }
-    :is(.proxy, .fence, .checkup) .names .spot-c {
+    :is(.proxy, .fence, .checkup, .night) .names .spot-c {
       left: 85%;
     }
   }
@@ -295,7 +301,9 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   /* Case 02: nothing is down, so the lights are on from the start. */
   :is(.redeploy, .proxy, .door, .rebuild) :is(.window, .led),
   :is(.cover, .opener, .report, .fence, .checkup) .led,
-  :is(.packing, .fence, .checkup) .window,
+  :is(.closing, .lock, .rollback) .window,
+  :is(.closing, .rollback) .led,
+  :is(.packing, .scanner, .fence, .checkup) .window,
   .photos .window,
   :is(.ports, .note) .window {
     fill: var(--color-yellow-bright);
@@ -306,6 +314,42 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   .packing .crow,
   .scene.checkup .crow {
     left: 11%;
+  }
+  .scanner .crow {
+    left: 72%;
+  }
+  /* Case 17: lights out at closing time, one way or the other. */
+  .scene.closing.out .window {
+    fill: #35474b;
+    transition: none;
+  }
+  .sky {
+    fill: #35566a;
+    fill-opacity: 0.93;
+    transition: fill 1.2s;
+  }
+  .moon {
+    fill: #ffb545;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s, transform 1.2s;
+  }
+  .crescent {
+    fill: #ffe39a;
+  }
+  .stars,
+  .crescent {
+    transition: opacity 0.8s;
+  }
+  :global([data-fixed]) .sky {
+    fill: #ffdca0;
+  }
+  :global([data-fixed]) .moon {
+    opacity: 1;
+    transform: none;
+  }
+  :global([data-fixed]) :is(.stars, .crescent) {
+    opacity: 0;
   }
   .gone {
     visibility: hidden;
@@ -318,7 +362,7 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     fill: #35474b;
     transition: none;
   }
-  :is(.proxy, .fence).scene .crow {
+  :is(.proxy, .fence, .night).scene .crow {
     left: 65%;
   }
   .shutter {

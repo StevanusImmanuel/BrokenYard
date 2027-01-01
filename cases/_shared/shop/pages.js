@@ -1,7 +1,7 @@
 import { CENTS_PER_DOLLAR, VERSION } from "./settings.js";
 import { cat, logo, mouse, product, storefront, street, web } from "./art.js";
 
-const { PHOTOS, SPECIAL, REPORT } = process.env;
+const { PHOTOS, SPECIAL, REPORT, ORDERS, PAYMENTS } = process.env;
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** What's running, drawn along the bottom of every page. public/shop.js keeps it up to date. */
@@ -21,7 +21,7 @@ const page = (title, name, body) => `<!doctype html>
 <script type="module" src="/public/shop.js"></script>
 </head>
 <body class="${name}">
-<header><a href="/">${logo}Corner Shop</a><nav><a href="/products">Products</a>${PHOTOS ? '<a href="/photos">Photos</a>' : ""}${REPORT ? '<a href="/report">Report</a>' : ""}</nav></header>
+<header><a href="/">${logo}Corner Shop</a><nav><a href="/products">Products</a>${PHOTOS ? '<a href="/photos">Photos</a>' : ""}${REPORT ? '<a href="/report">Report</a>' : ""}${ORDERS ? '<a href="/orders">Orders</a>' : ""}${PAYMENTS ? '<a href="/payments">Payments</a>' : ""}</nav></header>
 <main>${body}</main>
 ${wiring}
 </body>
@@ -51,6 +51,8 @@ const addForm = `<form class="add" method="post" action="/products">
   <button class="button">Add it</button>
 </form>`;
 
+const buyButton = (id, name) => `<form class="buy" method="post" action="/orders"><button class="button" name="product" value="${id}" aria-label="Buy ${escape(name)}">Buy</button></form>`;
+
 /** Empty spots, so the last shelf is as long as the others. */
 const spots = (count) => "<li aria-hidden='true'></li>".repeat((4 - (count % 4)) % 4);
 
@@ -58,7 +60,7 @@ export const productsPage = (products, canAdd) =>
   page(
     "Products",
     "inside",
-    `<div class="room"><div class="top"><h1>On the shelves</h1>${cat}</div><ul class="shelves">${products.map(({ name, price_cents, picture }) => `<li>${product(picture)}<span class="tag"><span>${escape(name)}</span><b>${money(price_cents)}</b></span></li>`).join("")}${spots(products.length)}</ul>${canAdd ? addForm : ""}</div>`,
+    `<div class="room"><div class="top"><h1>On the shelves</h1>${cat}</div><ul class="shelves">${products.map(({ id, name, price_cents, picture }) => `<li>${product(picture)}${ORDERS ? buyButton(id, name) : ""}<span class="tag"><span>${escape(name)}</span><b>${money(price_cents)}</b></span></li>`).join("")}${spots(products.length)}</ul>${canAdd ? addForm : ""}</div>`,
   );
 
 /** The admin panel: the same products, but on a clipboard. */
@@ -90,7 +92,7 @@ export const photosPage = (photos, problem) =>
   page(
     "Product photos",
     "inside",
-    `<div class="room"><div class="top"><h1>Product photos</h1>${cat}</div>${problem ? `<div class="note"><p><b>${problem.title}</b> ${problem.body}</p></div>` : ""}${photoForm}${photos.length ? `<ul class="photos">${photos.map((name) => `<li><img src="/photos/${name}" alt="A product photo" loading="lazy"></li>`).join("")}</ul>` : "<p class='empty'>No photos yet.</p>"}</div>`,
+    `<div class="room"><div class="top"><h1>Product photos</h1>${cat}</div>${problemNote(problem)}${photoForm}${photos.length ? `<ul class="photos">${photos.map((name) => `<li><img src="/photos/${name}" alt="A product photo" loading="lazy"></li>`).join("")}</ul>` : "<p class='empty'>No photos yet.</p>"}</div>`,
   );
 
 /** `days` is what every day of the month brought in. */
@@ -102,5 +104,24 @@ export const reportPage = (days) => {
     `<div class="room"><div class="top"><h1>Monthly report</h1>${cat}</div><div class="clipboard"><h2>${money(days.reduce((sum, day) => sum + day, 0))} this month</h2><svg class="bars" viewBox="0 0 ${days.length * 20} 200" role="img" aria-label="What every day brought in">${days.map((day, i) => `<rect x="${i * 20 + 3}" y="${200 - (day / most) * 190}" width="14" height="${(day / most) * 190}"/>`).join("")}</svg></div></div>`,
   );
 };
+
+const clock = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const problemNote = (problem) => (problem ? `<div class="note"><p><b>${problem.title}</b> ${problem.body}</p></div>` : "");
+
+/** `problem` is what went wrong with the last order, if anything did. */
+export const ordersPage = (orders, problem) =>
+  page(
+    "Orders",
+    "inside office",
+    `<div class="room"><div class="top"><h1>Orders</h1>${cat}</div>${problemNote(problem)}<div class="clipboard"><h2>The latest ones</h2>${orders.length ? `<table><thead><tr><th scope="col">Order</th><th scope="col">Product</th><th scope="col">When</th></tr></thead><tbody>${orders.map(({ code, name, placed_at }) => `<tr><td>${code}</td><td>${escape(name)}</td><td>${clock.format(placed_at)}</td></tr>`).join("")}</tbody></table>` : "<p>No orders yet.</p>"}</div></div>`,
+  );
+
+/** `result` is how the last test payment went, if there was one. */
+export const paymentsPage = (result) =>
+  page(
+    "Payments",
+    "inside",
+    `<div class="room"><div class="top"><h1>Card payments</h1>${cat}</div>${problemNote(result)}<form class="add" method="post" action="/payments"><h2>Try the card reader</h2><p>It's a pretend dollar, to see if the shop can still take cards.</p><button class="button">Pay one dollar</button></form></div>`,
+  );
 
 export const missingPage = () => page("Nothing here", "inside", `<div class="room"><div class="top"><h1>We don't sell that</h1>${cat}</div><p>There's no page at this address. <a href="/">Back to the front door</a></p></div>`);

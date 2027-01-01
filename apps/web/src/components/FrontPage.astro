@@ -254,14 +254,13 @@ o'')}____//
             <h4
               class:list={[
                 "mb-1 flex items-baseline justify-between gap-3 rounded-box border-2 border-ink px-3.5 pt-[9px] pb-2",
-                level.open ? "bg-yellow" : "bg-sheet",
-                "ribbed",
+                "ribbed bg-yellow",
               ]}
             >
               <span class="font-display text-[26px] leading-[1.2] font-semibold">{level.name}</span>
-              <span class:list={["text-[16px]", level.open ? "font-semibold" : "font-normal"]}>{level.status}</span>
+              <span class="text-[16px] font-semibold">{level.status}</span>
             </h4>
-            <ol class:list={["text-[17px] leading-[1.4]", !level.open && "text-muted"]}>
+            <ol class="text-[17px] leading-[1.4]">
               {level.titles.map((title, row) => (
                 <li data-case-row class="grid grid-cols-[40px_minmax(0,1fr)] border-b border-line py-2.5">
                   <span class="font-display text-[21px] leading-6 font-medium">

@@ -33,7 +33,7 @@ async function readFolder(folder: string, as = ""): Promise<Files> {
 /** `repo` is the folder of the whole project, and `folder` is one in cases/, like "01-shop-down-after-update". */
 export async function caseFiles(repo: string, folder: string): Promise<Files> {
   const home = join(repo, "cases", folder);
-  const { id, slug, title, salt, startsBroken, otherPorts, windowsEndings } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
+  const { id, slug, title, salt, startsBroken, otherPorts, windowsEndings, withoutCode } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
   const { open } = guide.parse(parse(await readFile(join(home, "content/en/guide.yaml"), "utf8")));
   const broken = { ...(await readFolder(join(repo, "cases/_shared/shop"), "shop/")), ...(await readFolder(join(repo, "cases/_shared/database"), "database/")), ...(await readFolder(join(home, "broken"))) };
 
@@ -43,8 +43,16 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
     broken[path] = new TextEncoder().encode(new TextDecoder().decode(content).replaceAll("\n", "\r\n"));
   }
 
+  // A server only has images. What those are made from goes where nobody has to look.
+  const code: Files = {};
+  for (const path of withoutCode ? Object.keys(broken).filter((one) => one.startsWith("shop/")) : []) {
+    code[`.brokenyard/code/${path.slice(5)}`] = broken[path]!;
+    delete broken[path];
+  }
+
   const files: Files = {
     ...broken,
+    ...code,
     yard: text([(await readFile(join(repo, "tools/yard"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
     "README.txt": text([
       `BrokenYard case ${id}: ${title}`,
@@ -59,7 +67,7 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
       "What's in here:",
       "",
       "  docker-compose.yml   What runs, and how it fits together",
-      "  shop/                The shop's code",
+      ...(withoutCode ? [] : ["  shop/                The shop's code"]),
       "  yard                 The script that starts and checks the case. It's plain text, so have a look.",
       "  .brokenyard/         What the script uses, with a copy of the original files. Peeking at check.sh may spoil it.",
       "",
@@ -70,9 +78,13 @@ export async function caseFiles(repo: string, folder: string): Promise<Files> {
     ".brokenyard/shop-checks.sh": text([(await readFile(join(repo, "cases/_shared/checks.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
     ".brokenyard/check.sh": text([(await readFile(join(home, "check.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]),
   };
-  // Makes the files that are too big to download.
+  // Makes what you can't download: files that are too big, older releases, or orders that were already there.
   const prepare = join(home, "prepare.sh");
-  if (existsSync(prepare)) files[".brokenyard/prepare.sh"] = text([(await readFile(prepare, "utf8")).replaceAll("\r\n", "\n").trimEnd()]);
+  if (existsSync(prepare)) {
+    const script = (await readFile(prepare, "utf8")).replaceAll("\r\n", "\n").trimEnd();
+    files[".brokenyard/prepare.sh"] = text([script]);
+    if (script.includes("orders.sh")) files[".brokenyard/orders.sh"] = text([(await readFile(join(repo, "cases/_shared/orders.sh"), "utf8")).replaceAll("\r\n", "\n").trimEnd()]);
+  }
   // What the image is built from first, in a case about old images.
   Object.assign(files, await readFolder(join(home, "before"), ".brokenyard/before/"));
   for (const [path, content] of Object.entries(broken)) files[`.brokenyard/original/${path}`] = content;

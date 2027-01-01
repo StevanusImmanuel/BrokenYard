@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: scanner
+open:
+  title: Try the card reader
+  before: The shop is at
+  after: ". Payments work fine. It's what else is in the image that's the problem."
+where: "`shop/Dockerfile` says how the image is made, and `shop/.env` has the key. What the shop gets when it starts is in `docker-compose.yml`. After a change, run `docker compose up -d --build`."
+visit:
+  broken: The scanner sees right through the crate, and so can everyone else. There's a key in there.
+  fixed: There's nothing to find in the crate. The key goes straight to the shop.
+parts:
+  - { kind: image, name: The image, detail: Ready to be published }
+  - { kind: scanner, name: Security, detail: Looks inside }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+checks:
+  - The key isn't in the image's settings or history
+  - The key isn't in any layer
+  - A test payment goes through
+tools:
+  - [docker history --no-trunc brokenyard-16-shop, See every step in full]
+  - [docker image inspect brokenyard-16-shop, "See the image's settings"]
+  - [docker compose exec shop ls -a, "See what's in the container, hidden files too"]
+  - [docker compose up -d --build, Make the image again]
+words:
+  - [Layer, "What one step in the Dockerfile adds to the image. It stays in there, even when a later step deletes it."]
+  - [ENV, "A setting that's written into the image itself."]
+  - [env_file, "A file with settings that Compose hands over when the container starts."]
+  - [.dockerignore, "A list of files that Docker leaves out when it builds."]

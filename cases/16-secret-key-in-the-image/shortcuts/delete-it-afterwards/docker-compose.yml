@@ -1,0 +1,32 @@
+name: brokenyard-16
+
+services:
+  shop:
+    build: ./shop
+    ports:
+      - "127.0.0.1:8080:3000"
+    env_file: ./shop/.env
+    environment:
+      PAYMENTS: "yes"
+      DB_HOST: db
+      DB_USER: shop
+      DB_PASSWORD: not-a-real-password
+      DB_NAME: shop
+    labels:
+      brokenyard.role: shop
+
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: not-a-real-password
+      POSTGRES_DB: shop
+    volumes:
+      # Fills the database the first time it starts.
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "shop"]
+      interval: 2s
+      retries: 30
+    labels:
+      brokenyard.role: database

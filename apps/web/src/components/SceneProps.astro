@@ -105,6 +105,68 @@ const t = en.casePage.scene;
   )
 }
 
+{
+  play === "scanner" && (
+    <g>
+      {/* A belt, and a scanner you can look into. */}
+      <path d="M30 238h596v14H30z" fill="#8D9C98" /><path d="M70 252v12M240 252v12M590 252v12" stroke-width="6" />
+      <path d="M330 92h200v146H330z" class="tunnel" />
+      <g data-crate>
+        <path d="M-58-84H58V0H-58z" fill="#DDAE74" /><path d="M-58-66H58M-36-66V0M36-66V0" fill="none" />
+        <g class="xray"><path d="M-58-84H58V0H-58z" fill="#14272F" stroke="#8FD3E8" /><path d="M-46-10v-20h30v20zM-8-10v-32h20v32z" fill="none" stroke="#8FD3E8" /><g class="leak" stroke="#FFCF52" transform="translate(-16 -58) scale(0.8)" fill="none"><circle r="11" stroke-width="5" /><path d="M11 0h34M36 0v11M45 0v9" stroke-width="6" /></g></g>
+      </g>
+      <path d="M316 64h228v36H316z" fill="#8FB8A6" /><path d="M316 100h18v152h-18zM526 100h18v152h-18z" fill="#8FB8A6" />
+      <text x="400" y="89" text-anchor="middle" font-size="19" letter-spacing="1.5" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.scanner.sign}</text>
+      <circle class="alarm" cx="514" cy="82" r="10" />
+      <g data-beam class="beam"><path d="M430 102v134" stroke="#E8704F" stroke-width="5" /></g>
+      <path data-key-line d="M544 76C600 60 660 90 716 156" fill="none" stroke-width="2.4" stroke-dasharray="6 7" class="handed" />
+      <g data-key class="handed key" fill="#F0B92D"><circle r="13" /><circle r="4" fill="#1E2B2E" /><path d="M13 0h36M38 0v11M48 0v9" fill="none" stroke-width="6" /></g>
+    </g>
+  )
+}
+{
+  play === "closing" && (
+    <g>
+      {/* The bell Docker rings, and the one at the door who hears it first. */}
+      <path d="M306 128h9v134h-9z" fill="#DDAE74" /><path d="M306 128h44" fill="none" stroke-width="6" />
+      <g class="bell"><path d="M322 168c0-5 5-6 5-18 0-10 6-15 14-15s14 5 14 15c0 12 5 13 5 18z" fill="#F0B92D" /><circle cx="341" cy="174" r="6" fill="#A03A1C" /></g>
+      <g class="ringing" fill="none" stroke="#A03A1C"><path d="M314 142c-6 7-6 17 0 24M368 142c6 7 6 17 0 24M304 136c-9 11-9 26 0 37M378 136c9 11 9 26 0 37" /></g>
+      <g class="doorman"><Worker /></g>
+      <g data-order class="order"><path d="M-17-30h34V0h-34z" fill="#E8704F" /><path d="M-17-19h34" fill="none" stroke-width="2.4" /><path d="M-7-30c0-12 14-12 14 0" fill="none" /></g>
+    </g>
+  )
+}
+{
+  play === "lock" && (
+    <g>
+      <g class="padlock"><path class="shackle" d="M802 194v-16c0-24 36-24 36 0v16" fill="none" stroke-width="7" /><path d="M792 192h56v44h-56z" class="body" /><circle cx="820" cy="209" r="6" fill="#1E2B2E" /><path d="M820 211v13" stroke-width="5" /></g>
+      <g data-key class="key" fill="#F0B92D"><circle r="13" /><circle r="4" fill="#1E2B2E" /><path d="M13 0h36M38 0v11M48 0v9" fill="none" stroke-width="6" /></g>
+    </g>
+  )
+}
+{
+  play === "rollback" && (
+    <g>
+      {/* Two releases on top of each other, and a label that's on one of them. */}
+      <path d="M272 262h100" stroke-width="6" />
+      {([["old", "1.4", "#8FB8A6", 258], ["bad", "1.5", "#E8704F", 200]] as const).map(([which, version, color, y]) => (
+        <g data-release={which}><g transform={`translate(322 ${y})`}><path d="M-42-56h84V0h-84z" fill={color} /><path d="M-42-44h84" fill="none" stroke-width="2.4" /><text y="-12" text-anchor="middle" font-size="30" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{version}</text></g>{which === "bad" && <g class="sticker"><path d="M284 118h76v23h-76z" fill="#FFCF52" transform="rotate(-5 322 130)" /><text x="322" y="136" text-anchor="middle" font-size="17" letter-spacing="1" transform="rotate(-5 322 130)" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.rollback.latest}</text></g>}</g>
+      ))}
+      <text data-runs x="474" y="202" text-anchor="middle" font-size="28" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none"></text>
+    </g>
+  )
+}
+{
+  play === "night" && (
+    <g>
+      {[[352, 92], [556, 80], [820, 100]].map(([x, y]) => (
+        <g data-alarm class="alarm-light" transform={`translate(${x} ${y})`}><path class="glare" d="M-34-16l-14-8M-36 2h-15M34-16l14-8M36 2h15M0-36v-13" stroke="#FFCF52" stroke-width="6" /><path d="M-17 14V0c0-22 34-22 34 0v14z" class="bulb" /><path d="M-24 14h48v10h-48z" fill="#C7D1CD" /></g>
+      ))}
+      <Worker />
+    </g>
+  )
+}
+
 <style>
   .behind {
     fill: #35474b;
@@ -152,6 +214,71 @@ const t = en.casePage.scene;
     visibility: hidden;
   }
   :global(.bump) .boards {
+    animation: rattle 0.35s;
+  }
+  .tunnel {
+    fill: #35474b;
+  }
+  .xray,
+  .beam,
+  .handed,
+  .ringing,
+  .glare {
+    visibility: hidden;
+  }
+  .alarm,
+  .bulb {
+    fill: #7f8e8e;
+  }
+  :global(.scanner.seen) :is(.xray, .beam),
+  :global(.closing.rung) .ringing,
+  .alarm-light:global(.on) .glare {
+    visibility: visible;
+  }
+  :global(.scanner.seen.failed) .alarm,
+  .alarm-light:global(.on) .bulb {
+    fill: #e8704f;
+  }
+  :global(.scanner.passed) .alarm {
+    fill: #6fbf8b;
+  }
+  :global([data-fixed]) .leak,
+  .order {
+    visibility: hidden;
+  }
+  :global([data-fixed]) .handed,
+  .order:global(.out) {
+    visibility: visible;
+  }
+  /* The shop hears the bell itself now. */
+  :global([data-fixed]) .doorman {
+    display: none;
+  }
+  .bell {
+    transform-origin: 341px 130px;
+  }
+  :global(.closing.rung) .bell {
+    animation: ring 0.9s ease-in-out;
+  }
+  @keyframes ring {
+    15%, 55% { transform: rotate(20deg); }
+    35%, 75% { transform: rotate(-20deg); }
+  }
+  .body {
+    fill: #e8704f;
+  }
+  :global([data-fixed]) .body {
+    fill: #f0b92d;
+  }
+  .shackle {
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+    transition: transform 0.3s;
+  }
+  :global(.lock.opened) .shackle {
+    transform: translateY(-12px) rotate(24deg);
+  }
+  :global(.bump) .padlock {
     animation: rattle 0.35s;
   }
   /* Unlocked: the doors swing flat against the sides. */

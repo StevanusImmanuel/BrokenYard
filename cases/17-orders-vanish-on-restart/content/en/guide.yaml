@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: closing
+open:
+  title: Lose an order
+  before: The shop is at
+  after: ". Buy something and look under Orders. Then run docker compose restart shop, and look again."
+where: "`shop/start.sh` opens the shop, and `shop/Dockerfile` says when that runs. After a change, run `docker compose up -d --build`."
+visit:
+  broken: The bell rings, but the one at the door doesn't tell anyone. Then the power goes, and the order is gone.
+  fixed: The shop hears the bell, finishes the last order, and then turns off the lights.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The shop stops in under 8 seconds
+  - It ends with exit code 0
+  - The last order gets saved
+tools:
+  - [docker compose restart shop, Stop the shop and start it again]
+  - [docker compose logs shop, Read what the shop says when it closes]
+  - [docker compose exec shop ps, See which process is number 1]
+  - [docker compose up -d --build, Apply a change you made]
+words:
+  - [Signal, "A short message to a process, like: please stop."]
+  - [SIGTERM, "The polite one. Docker sends it first, and waits ten seconds."]
+  - [SIGKILL, "The other one. The process is gone right away, whatever it was doing."]
+  - [PID 1, "The first process in a container. It's the one that gets the signals."]

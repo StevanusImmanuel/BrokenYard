@@ -10,7 +10,7 @@ import { links } from "../../lib/links";
 const t = en.wall;
 const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/badges/*.svg", { eager: true });
 const badges = Object.entries(en.badges).map(([id, badge]) => ({ id, ...badge, src: files[`../../assets/badges/${badge.art}.svg`]!.default }));
-const groups = ["yours", "reach", "later"] as const;
+const groups = ["yours", "reach"] as const;
 ---
 
 <Base title={t.title} description={t.description} app hidden>

@@ -36,6 +36,14 @@ test("ten solves are Halfway There", () => {
   expect(earnedBadges(ten)).toContain("halfway-there");
 });
 
+test("all of 16 to 20 are the Night Shift, and all 20 make you Workshop Chief", () => {
+  const everything = Array.from({ length: 20 }, (_, i) => ({ caseId: String(i + 1).padStart(2, "0"), hintsOpened: 1, gaveUp: false }));
+  expect(earnedBadges(everything.slice(15))).toContain("night-shift");
+  expect(earnedBadges(everything.slice(16))).not.toContain("night-shift");
+  expect(earnedBadges(everything)).toContain("workshop-chief");
+  expect(earnedBadges(everything.slice(1))).not.toContain("workshop-chief");
+});
+
 test("all of 08 to 15 are Past the Middle", () => {
   const middle = ["08", "09", "10", "11", "12", "13", "14", "15"].map((caseId) => ({ caseId, hintsOpened: 1, gaveUp: false }));
   expect(earnedBadges(middle)).toContain("past-the-middle");

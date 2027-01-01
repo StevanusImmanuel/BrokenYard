@@ -5,6 +5,8 @@ import gauge from "../../../assets/badges/gauge.svg";
 import glove from "../../../assets/badges/glove.svg";
 import mask from "../../../assets/badges/mask.svg";
 import tape from "../../../assets/badges/tape.svg";
+import lantern from "../../../assets/badges/lantern.svg";
+import hat from "../../../assets/badges/hat.svg";
 import toolbox from "../../../assets/badges/toolbox.svg";
 import BackLink from "../../../components/BackLink.astro";
 import CaseClock from "../../../components/CaseClock.astro";
@@ -28,7 +30,7 @@ const { item } = Astro.props;
 const guide = item.guide!;
 const t = en.casePage;
 const upNext = cases.filter((one) => one.id > item.id).slice(0, 2);
-const badgeArt = { "first-bolt": bolt, "hands-dirty": glove, "halfway-there": gauge, "basics-done": toolbox, "past-the-middle": tape, "no-peeking": mask };
+const badgeArt = { "first-bolt": bolt, "hands-dirty": glove, "halfway-there": gauge, "basics-done": toolbox, "past-the-middle": tape, "night-shift": lantern, "workshop-chief": hat, "no-peeking": mask };
 // Made up, so it can't be anyone's real code.
 const example = `K${item.id}-4C7E-90AB`;
 const sub = "text-[21px] leading-[1.35] font-semibold";

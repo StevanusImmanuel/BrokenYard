@@ -48,7 +48,7 @@ for (const { name, first, titles } of en.landing.cases.levels) {
               <a data-next-link href={links.case(first.slug)} class="press act mt-3.5">{fill(t.next.open, { id: first.id })}</a>
             </div>
           </div>
-          <div data-all-done hidden class="p-[clamp(18px,2.4vw,28px)]"><p class="text-[24px] leading-[1.25] font-semibold">{t.next.done}</p><p data-done-body class="mt-1"></p></div>
+          <div data-all-done hidden class="p-[clamp(18px,2.4vw,28px)]"><p class="text-[24px] leading-[1.25] font-semibold">{t.next.done}</p><p class="mt-1">{t.next.allDone}</p></div>
           <div class="dog absolute max-[960px]:hidden"><Grep /></div>
         </section>
         <p data-trouble hidden role="status" class="box mt-4 w-fit px-4 py-2 font-semibold">{t.trouble}</p>
@@ -74,14 +74,8 @@ for (const { name, first, titles } of en.landing.cases.levels) {
               {time === "night" && <div class="ground absolute inset-x-0 bottom-0 bg-[rgb(15_26_34/0.62)]" />}
             </div>
             <div class="column relative pt-[clamp(84px,12vw,150px)] pb-[34px]">
-              <CargoContainer level={level.name as keyof typeof looks} tone={tone} count={inLevel(level.name).length ? fill(t.fixed, { n: 0, total: inLevel(level.name).length }) : fill(t.later, { n: level.titles.length })} stencil={fill(t.range, { first: String(level.first).padStart(2, "0"), last: level.first + level.titles.length - 1 })} shut>
-                {inLevel(level.name).length > 0 && <CaseRows cases={inLevel(level.name)} />}
-                {inLevel(level.name).length > 0 && inLevel(level.name).length < level.titles.length && <p class="mx-[clamp(16px,2.6vw,32px)] border-t-2 border-ink pt-3 font-semibold">{t.status.soon}</p>}
-                <ol class="gap-x-10 px-[clamp(16px,2.6vw,32px)] py-3 md:columns-2">
-                  {level.titles.map((title, i) => i >= inLevel(level.name).length && (
-                    <li class="flex break-inside-avoid items-baseline gap-3.5 border-b border-line py-3"><span class="w-7 flex-none font-display text-[23px] leading-none font-semibold">{String(level.first + i).padStart(2, "0")}</span><span class="leading-[1.4]">{title}</span></li>
-                  ))}
-                </ol>
+              <CargoContainer level={level.name as keyof typeof looks} tone={tone} count={fill(t.fixed, { n: 0, total: inLevel(level.name).length })} stencil={fill(t.range, { first: String(level.first).padStart(2, "0"), last: level.first + level.titles.length - 1 })} shut>
+                <CaseRows cases={inLevel(level.name)} />
               </CargoContainer>
             </div>
           </div>

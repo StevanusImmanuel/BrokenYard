@@ -34,7 +34,7 @@ test("a solved case leaves a lesson, a badge and a line in the log", async ({ pa
   await page.goto("/app");
   await expect(page.locator("[data-notes]")).toContainText("Inside a container, localhost means that container.");
   await expect(page.getByText("It's yours")).toBeVisible();
-  await expect(page.getByText("1 of 15", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("1 of 20", { exact: true }).first()).toBeVisible();
   await expect(page.locator("[data-log] li")).toHaveText([/You earned First Bolt/, /You fixed case 01/, /You started case 01/]);
   await expect(page.locator("[data-part][data-on]")).toHaveCount(1);
 });
@@ -47,7 +47,7 @@ test("a case you gave up on says so, and doesn't count as fixed", async ({ page 
   // Case 02 is next on the bench, but this one is still on the rail.
   await page.locator('[data-pick="01"]').click();
   await expect(page.getByRole("link", { name: "Try it yourself" })).toBeVisible();
-  await expect(page.getByText("0 of 15", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("0 of 20", { exact: true }).first()).toBeVisible();
 });
 
 const onRail = (page: Page, id: string) => page.locator(`[data-pick="${id}"]`);
@@ -139,7 +139,7 @@ test("on a phone, the case being fixed is in view on the rail", async ({ page })
 test("answers never sit in the page's source", async ({ request }) => {
   const source = await (await request.get("/app")).text();
   expect(source).not.toContain("localhost means");
-  expect(source).not.toContain("corner-shop");
+  expect(source).not.toMatch(/corner-shop-\d/);
 });
 
 test("a name is only ever text", async ({ page }) => {

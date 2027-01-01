@@ -57,14 +57,13 @@
         }
       ],
       "allTitle": "Everything in the yard",
-      "allStart": "There are 20 cases on the list.",
-      "allMarked": "The first seven open at launch",
-      "allEnd": ", and the harder ones follow.",
+      "allStart": "There are 20 cases.",
+      "allMarked": "Start with the first one",
+      "allEnd": ", because each of them builds on what you learned before.",
       "levels": [
         {
           "name": "Beginner",
-          "status": "Open at launch",
-          "open": true,
+          "status": "7 cases",
           "first": 1,
           "titles": [
             "The shop went down after an update",
@@ -78,8 +77,7 @@
         },
         {
           "name": "Intermediate",
-          "status": "Later",
-          "open": false,
+          "status": "8 cases",
           "first": 8,
           "titles": [
             "The shop gives up before the database is ready",
@@ -94,8 +92,7 @@
         },
         {
           "name": "Advanced",
-          "status": "Later",
-          "open": false,
+          "status": "5 cases",
           "first": 16,
           "titles": [
             "A secret key ended up in the image",
@@ -595,7 +592,6 @@
       "of": "{solved} of {total}",
       "unit": "cases fixed",
       "open": "Open now",
-      "soon": "Being built",
       "hints": "Hints opened"
     },
     "log": {
@@ -702,6 +698,33 @@
         "send": "Start everything",
         "sending": "Starting…",
         "body": "Nginx only opens once the shop has passed its checkup. Start everything and see how that goes."
+      },
+      "scanner": {
+        "send": "Scan the crate",
+        "sending": "Scanning…",
+        "body": "Before the image goes out into the world, Security puts it through the scanner. Send it through and see what shows up inside.",
+        "sign": "SECURITY"
+      },
+      "closing": {
+        "send": "Ring the bell",
+        "sending": "Closing…",
+        "body": "Someone just ordered, and then Docker rings the bell: time to close. Ring it and see what happens to the order."
+      },
+      "lock": {
+        "send": "Try the key",
+        "sending": "Turning…",
+        "body": "The shop needs a key to get into the database, and it just got a new one. Try it and see if it fits."
+      },
+      "rollback": {
+        "send": "Start the shop",
+        "sending": "Starting…",
+        "body": "There are two releases in the crates, and one of them is labeled latest. Start the shop and see which one it takes, and if a visitor can order something.",
+        "latest": "LATEST"
+      },
+      "night": {
+        "send": "Do the rounds",
+        "sending": "On your way…",
+        "body": "It's late, and it's just you, Grep and Cron. Do the rounds and count the alarms."
       }
     },
     "laptop": {
@@ -979,11 +1002,10 @@
       "first": "Start here",
       "going": "You're working on this one",
       "next": "Next up",
-      "done": "You've fixed every case that's open",
-      "doneBody": "Case {id} is being built. It'll show up here when it's ready.",
+      "done": "You've fixed every case in the yard",
       "open": "Open case {id}",
       "keep": "Keep going",
-      "allDone": "That's the whole first set. You can do any of them again, to beat your time."
+      "allDone": "That's all 20 of them. You can do any of them again, to beat your time."
     },
     "levels": {
       "Beginner": "One thing is broken, and the clue is close by.",
@@ -991,7 +1013,6 @@
       "Advanced": "The kind that wakes people up at night."
     },
     "fixed": "{n} of {total} fixed",
-    "later": "{n} cases, being built",
     "look": "Look inside",
     "shut": "Roll it down",
     "range": "{first} to {last}",
@@ -1000,8 +1021,7 @@
       "in_progress": "In progress",
       "solved": "Fixed",
       "gave_up": "Answer seen",
-      "soon": "Being built",
-      "later": "Later"
+      "soon": "Being built"
     },
     "action": {
       "new": "Open",
@@ -1068,13 +1088,11 @@
     "loading": "Getting your badges…",
     "groups": {
       "yours": "Yours",
-      "reach": "Within reach",
-      "later": "Later on"
+      "reach": "Within reach"
     },
     "none": "Nothing here yet. Fix your first case and First Bolt goes up.",
     "since": "Yours since {date}",
     "count": "{have} of {need}",
-    "waiting": "Waiting on the harder cases",
     "spin": "Turn {name} around",
     "pick": "Pick a case",
     "trouble": "We couldn't load your badges. Try again in a minute."

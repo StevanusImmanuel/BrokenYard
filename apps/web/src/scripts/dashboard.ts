@@ -165,7 +165,6 @@ function writeProgress() {
     solved,
     total: cases.length,
     open: cases.filter((item) => item.published).length,
-    soon: en.landing.cases.levels.flatMap((level) => level.titles).length - count("new", "in_progress", "solved", "gave_up"),
     hints: progress.reduce((sum, p) => sum + p.hintsOpened, 0),
   });
   one("[data-gauge]").style.setProperty("--done", String(solved / cases.length));

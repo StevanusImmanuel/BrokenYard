@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: lock
+open:
+  title: Look at the shop
+  before: The shop is at
+  after: ". It opens, but the products page doesn't work."
+where: "The new password is in `.env`, and `docker-compose.yml` hands it to the shop and the database. The fix is a command this time, so you don't have to change those."
+visit:
+  broken: The shop has a new key. But nobody changed the lock.
+  fixed: The lock is changed too, so the new key fits. The old one doesn't anymore.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - Products load again
+  - Every order is still there
+  - The shop uses a new password
+  - The old password doesn't work anymore
+tools:
+  - [docker compose logs db, Read who the database turned away]
+  - [docker compose config, "See the settings, with .env filled in"]
+  - [docker compose exec db psql -U shop, Talk to the database yourself]
+  - [docker volume ls, See where the data is kept]
+words:
+  - [Volume, "A place for data outside the containers. It stays when they go."]
+  - [POSTGRES_PASSWORD, "The password a new PostgreSQL database starts out with."]
+  - [psql, "The program you use to talk to PostgreSQL. Type \\q to leave."]
+  - [ALTER USER, "The SQL command that changes a user, and so its password."]

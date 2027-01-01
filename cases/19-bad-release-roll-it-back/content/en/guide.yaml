@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: rollback
+open:
+  title: Try to buy something
+  before: The shop is at
+  after: ". The products are there, but buying one doesn't work."
+where: "This is the server, so there's no code here, only images. `docker-compose.yml` says which one the shop runs from. After a change, run `docker compose up -d`."
+visit:
+  broken: The shop takes whatever is labeled latest. That's 1.5 now, and it can't take orders.
+  fixed: The shop asks for 1.4 by name. It gets 1.4, whatever happens to that label.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The shop says it's version 1.4
+  - New orders go through
+  - Every order from before is still there
+  - docker-compose.yml says which version it is
+tools:
+  - [docker image ls corner-shop, See which versions there are]
+  - [docker compose ps, See what runs from which image]
+  - [docker compose logs shop, Read why an order failed]
+  - [docker compose up -d, Apply a change you made]
+words:
+  - [Tag, "A name for a version of an image. It's the part after the colon."]
+  - [latest, "The tag you get when you don't say one. Nothing more than that."]
+  - [Rollback, "Going back to the version that worked."]
+  - [Image, "The packaged app that a container starts from."]

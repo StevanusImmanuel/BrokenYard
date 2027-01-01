@@ -13,7 +13,7 @@ const shop = {
 };
 
 test("a complete case file is fine", () => {
-  expect(caseFile.parse(shop)).toEqual({ ...shop, startsBroken: false, otherPorts: [], windowsEndings: [] });
+  expect(caseFile.parse(shop)).toEqual({ ...shop, startsBroken: false, otherPorts: [], windowsEndings: [], withoutCode: false });
 });
 
 test.each([

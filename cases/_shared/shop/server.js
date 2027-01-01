@@ -4,12 +4,14 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
 import pg from "pg";
-import { homePage, missingPage, noProductsPage, officePage, photosPage, productsPage, reportPage, throughNginx, withVersion } from "./pages.js";
+import { finishOrders, lastOrders, placeOrder } from "./orders.js";
+import { homePage, missingPage, noProductsPage, officePage, ordersPage, paymentsPage, photosPage, productsPage, reportPage, throughNginx, withVersion } from "./pages.js";
+import { payTestDollar } from "./payments.js";
 import { listPhotos, readPhoto, savePhoto } from "./photos.js";
 import { monthlyReport } from "./report.js";
 import { VERSION } from "./settings.js";
 
-const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE, PHOTOS, REPORT, NEEDS_DATABASE, ASSETS = "public" } = process.env;
+const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE, PHOTOS, REPORT, ORDERS, PAYMENTS, NEEDS_DATABASE, ASSETS = "public" } = process.env;
 /** The admin panel is this same app, with another front page. */
 const name = OFFICE === "yes" ? "admin panel" : "shop";
 const database = `${DB_HOST}:${DB_PORT}`;
@@ -40,7 +42,30 @@ async function addPhoto(request) {
   return html(400, photosPage(await listPhotos(), { title: "That didn't work.", body: "Use a PNG, JPEG or WebP of up to 5 MB." }));
 }
 
+/** Takes an order, then shows it with the others. Problems with saving it show up in the log. */
+async function addOrder(form) {
+  try {
+    await placeOrder(pool, Number(form.get("product")));
+  } catch (error) {
+    console.error(`Can't save an order (${error.code ? error.message : await explain(error)})`);
+    return html(500, ordersPage(await lastOrders(pool), { title: "Error 500.", body: "We couldn't save that order. The shop's logs say why." }));
+  }
+  return { status: 303, type: "text/plain", body: "", location: "/orders" };
+}
+
+function pay() {
+  const problem = payTestDollar();
+  if (!problem) {
+    console.log("A test payment went through");
+    return html(200, paymentsPage({ title: "Paid.", body: "The test dollar went through." }));
+  }
+  console.error(`A test payment failed: ${problem}`);
+  return html(502, paymentsPage({ title: "Declined.", body: "The card reader can't take payments right now. The shop's logs say why." }));
+}
+
 async function answer(path) {
+  if (ORDERS && path === "/orders") return html(200, ordersPage(await lastOrders(pool)));
+  if (PAYMENTS && path === "/payments") return html(200, paymentsPage());
   if (REPORT && path === "/report") return html(200, reportPage(await monthlyReport()));
   if (PHOTOS && path === "/photos") return html(200, photosPage(await listPhotos()));
   const photo = PHOTOS && path.startsWith("/photos/") && (await readPhoto(path.slice(8)));
@@ -54,7 +79,7 @@ async function answer(path) {
     case "/version":
       return { status: 200, type: "text/plain", body: `${VERSION}\n` };
     case "/products": {
-      const { rows } = await pool.query("SELECT name, price_cents, picture FROM products ORDER BY id");
+      const { rows } = await pool.query("SELECT id, name, price_cents, picture FROM products ORDER BY id");
       return html(200, productsPage(rows, TEAM_CAN_ADD === "yes"));
     }
     case "/health":
@@ -79,7 +104,7 @@ async function findsDatabase() {
 async function explain(error) {
   if (error.message.includes("connection timeout") && !(await findsDatabase())) return `timed out, there's nothing with the name ${DB_HOST}`;
   const code = error.code ?? error.errors?.[0]?.code;
-  const meaning = { ECONNREFUSED: "nobody is listening there", ENOTFOUND: "there's nothing with that name", EAI_AGAIN: "there's nothing with that name" }[code];
+  const meaning = { ECONNREFUSED: "nobody is listening there", ENOTFOUND: "there's nothing with that name", EAI_AGAIN: "there's nothing with that name", "28P01": "it doesn't take our password" }[code];
   return meaning ? `${code}, ${meaning}` : (code ?? error.message);
 }
 
@@ -104,7 +129,7 @@ if (NEEDS_DATABASE === "yes") {
   }
 }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   const path = new URL(request.url, "http://shop").pathname;
   // The pages ask for these all the time, and that would bury the lines you're looking for.
   const isNoise = path === "/health" || path.startsWith("/public/");
@@ -112,6 +137,8 @@ createServer(async (request, response) => {
   try {
     const adding = request.method === "POST" && path === "/products" && TEAM_CAN_ADD === "yes";
     if (request.method === "POST" && path === "/photos" && PHOTOS) reply = await addPhoto(request);
+    else if (request.method === "POST" && path === "/orders" && ORDERS) reply = await addOrder(new URLSearchParams(await text(request)));
+    else if (request.method === "POST" && path === "/payments" && PAYMENTS) reply = pay();
     else reply = adding ? await addProduct(new URLSearchParams(await text(request))) : await answer(path);
   } catch (error) {
     if (!isNoise) console.error(path.startsWith("/photos") ? `Can't save or read photos in ${PHOTOS} (${explainFile(error)})` : `Can't reach the database at ${database} (${await explain(error)})`);
@@ -123,5 +150,10 @@ createServer(async (request, response) => {
   response.writeHead(reply.status, { "content-type": reply.type.startsWith("image/") ? reply.type : `${reply.type}; charset=utf-8`, ...(reply.location && { location: reply.location }) }).end(reply.body);
 }).listen(Number(PORT), HOST, () => console.log(`The ${name} is open at ${HOST}, port ${PORT}. Its database should be at ${database}.`));
 
-// Docker sends this when it stops the container. Leaving right away saves ten seconds of waiting.
-process.on("SIGTERM", () => process.exit(0));
+// Docker sends this when it stops the container. Whoever is being helped gets helped first.
+process.on("SIGTERM", async () => {
+  server.close();
+  await finishOrders(pool);
+  // A moment for the last answer to get out of the door.
+  setTimeout(() => process.exit(0), 100);
+});

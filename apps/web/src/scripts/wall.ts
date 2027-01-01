@@ -8,8 +8,6 @@ import { showAccount } from "./account";
 const t = en.wall;
 const page = document.querySelector<HTMLElement>("[data-wall]")!;
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
-/** These need cases that aren't out yet. */
-const later = ["night-shift", "workshop-chief"];
 const date = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" });
 
 page.addEventListener("click", (e) => {
@@ -30,10 +28,10 @@ try {
     badge.classList.add(`turn-${i + 1}`);
     badge.toggleAttribute("data-earned", earned !== undefined);
     if (earned) note.textContent = fill(t.since, { date: date.format(new Date(earned.earnedAt)) });
-    else note.textContent = later.includes(id) ? t.waiting : fill(t.count, { have, need });
-    if (earned || later.includes(id)) badge.querySelector("[data-bar]")!.remove();
+    else note.textContent = fill(t.count, { have, need });
+    if (earned) badge.querySelector("[data-bar]")!.remove();
     badge.style.setProperty("--done", String(have / need));
-    one(`[data-group=${earned ? "yours" : later.includes(id) ? "later" : "reach"}]`).append(badge);
+    one(`[data-group=${earned ? "yours" : "reach"}]`).append(badge);
   });
   one("[data-none]").hidden = me.badges.length > 0;
   for (const group of page.querySelectorAll("[data-group]")) if (!group.children.length && group !== one("[data-group=yours]")) group.closest("section")!.hidden = true;

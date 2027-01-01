@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: night
+open:
+  title: See how bad it is
+  before: The shop is at
+  after: ". You get a 502, and that may not be all."
+where: "It could be anywhere: `docker-compose.yml`, `nginx/shop.conf` or `shop/Dockerfile`. After a change, run `docker compose up -d --build`, and for Nginx also `docker compose restart web`."
+visit:
+  broken: Three alarms, one after the other. You only hear the next one when the first is quiet.
+  fixed: All quiet. The lights are on, and you can go to bed.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: nginx, name: Nginx, detail: Passes people on }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: PostgreSQL }
+checks:
+  - Products load through Nginx
+  - Photos upload, and nobody got more rights than they need
+  - Products and photos survive a redeploy
+tools:
+  - [docker compose logs, Read what everyone has to say]
+  - [docker compose ps -a, "See every container, stopped ones too"]
+  - [docker compose exec shop id, See which user the shop is]
+  - [docker volume ls, "See which data is kept, and under what name"]
+words:
+  - [On call, "Your turn to wake up when something breaks."]
+  - [Incident, "Something broke, and people notice."]
+  - [Proxy, "Stands in front of your app and passes visitors on."]
+  - [Postmortem, "A note about what happened and what you'll change. Without blaming anyone."]

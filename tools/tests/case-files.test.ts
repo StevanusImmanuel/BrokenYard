@@ -21,9 +21,10 @@ describe.each(published)("%s", (folder) => {
   test("the download has what you need, and not the answer", async () => {
     const files = unzipSync(zip(await caseFiles(repo, folder)));
     const names = Object.keys(files);
-    expect(names).toEqual(expect.arrayContaining(["yard", "README.txt", "docker-compose.yml", "shop/server.js", ".brokenyard/case", ".brokenyard/check.sh", ".brokenyard/original/docker-compose.yml"]));
+    const { windowsEndings, withoutCode } = caseFile.parse(parse(read(`cases/${folder}/case.yaml`)));
+    expect(names).toEqual(expect.arrayContaining(["yard", "README.txt", "docker-compose.yml", withoutCode ? ".brokenyard/code/server.js" : "shop/server.js", ".brokenyard/case", ".brokenyard/check.sh", ".brokenyard/original/docker-compose.yml"]));
     expect(names.join("\n")).not.toMatch(/solution|shortcut|debrief|hints|node_modules/);
-    const { windowsEndings } = caseFile.parse(parse(read(`cases/${folder}/case.yaml`)));
+    if (withoutCode) expect(names.join("\n")).not.toMatch(/^(\.brokenyard\/original\/)?shop\//m);
     for (const [name, content] of Object.entries(files)) expect(Buffer.from(content).includes("\r"), name).toBe(windowsEndings.includes(name.replace(".brokenyard/original/", "")));
   });
 
@@ -46,7 +47,8 @@ describe.each(published)("%s", (folder) => {
     for (const [service, config] of Object.entries(services)) {
       for (const port of config.ports ?? []) expect(port, service).toMatch(/^127\.0\.0\.1:\d+:\d+$/);
       for (const volume of config.volumes ?? []) expect(volume, service).toMatch(/^(\.\/[\w/-]+|[\w-]+):\/[\w./-]+(:ro)?$/);
-      if (config.image) expect(config.image, service).toMatch(/@sha256:[\da-f]{64}$/);
+      // Made on the laptop itself, from code that's in the download.
+      if (config.image && !config.image.startsWith("corner-shop:")) expect(config.image, service).toMatch(/@sha256:[\da-f]{64}$/);
       for (const risky of ["privileged", "network_mode", "cap_add", "devices", "pid", "ipc", "security_opt"]) expect(config, service).not.toHaveProperty(risky);
     }
   });
@@ -61,8 +63,8 @@ test.each(published)("%s: every docker command on the page also works in Git Bas
 
 test("the shop's image is pinned, and the script stays out of everything else", () => {
   expect(read("cases/_shared/shop/Dockerfile")).toMatch(/^FROM \S+@sha256:[\da-f]{64}$/m);
-  const code = ["tools/yard", "cases/_shared/checks.sh", ...published.map((folder) => `cases/${folder}/check.sh`)].map((path) => read(path).replace(/^\s*#.*$/gm, "")).join("\n");
-  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -(?!r shop\/node_modules)|\bwget\b|https:/);
+  const code = ["tools/yard", "cases/_shared/checks.sh", "cases/_shared/orders.sh", ...published.map((folder) => `cases/${folder}/check.sh`)].map((path) => read(path).replace(/^\s*#.*$/gm, "")).join("\n");
+  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -(?!r shop\/node_modules|r \.brokenyard\/)|\bwget\b|https:/);
   expect(code.match(/http:\/\/[^/:$"]+/g)).toEqual(expect.arrayContaining(["http://127.0.0.1"]));
   expect(new Set(code.match(/http:\/\/[\w.]+/g))).toEqual(new Set(["http://127.0.0.1", "http://localhost"]));
 });

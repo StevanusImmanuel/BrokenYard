@@ -55,8 +55,6 @@ try {
   if (mood === "done" || !item) {
     one("[data-next]").hidden = true;
     one("[data-all-done]").hidden = false;
-    const all = en.landing.cases.levels.flatMap((level) => level.titles).length;
-    one("[data-done-body]").textContent = cases.length < all ? fill(t.next.doneBody, { id: String(cases.length + 1).padStart(2, "0") }) : t.next.allDone;
     one("[aria-labelledby=next]").removeAttribute("aria-labelledby");
   } else {
     one("[data-next-label] span").textContent = t.next[mood];

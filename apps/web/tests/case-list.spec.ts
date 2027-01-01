@@ -16,7 +16,7 @@ test("a first visit points at case 01, and every case that exists can be opened"
   await expect(next(page)).toContainText("Start here");
   await expect(next(page).getByRole("link")).toHaveAttribute("href", "/app/cases/shop-down-after-update");
   await expect(row(page, "01")).toContainText("Not started");
-  await expect(page.locator("[data-case-row] a[data-action]")).toHaveCount(15);
+  await expect(page.locator("[data-case-row] a[data-action]")).toHaveCount(20);
   await expect(page.getByText("0 of 7 fixed")).toBeVisible();
 });
 
@@ -28,11 +28,11 @@ test("a case in progress comes first", async ({ page }) => {
   await expect(page).toHaveURL("/app/cases/shop-down-after-update");
 });
 
-test("with everything fixed, it says what comes next", async ({ page }) => {
+test("with everything fixed, it says so", async ({ page }) => {
   const [shop] = samples.done!.progress;
-  await open(page, { ...samples.done!, progress: Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, "0")).map((caseId) => ({ ...shop!, caseId })) });
-  await expect(page.getByText("You've fixed every case that's open")).toBeVisible();
-  await expect(page.getByText("Case 16 is being built.")).toBeVisible();
+  await open(page, { ...samples.done!, progress: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, "0")).map((caseId) => ({ ...shop!, caseId })) });
+  await expect(page.getByText("You've fixed every case in the yard")).toBeVisible();
+  await expect(page.getByText("That's all 20 of them.")).toBeVisible();
   await expect(next(page)).toBeHidden();
   await expect(page.getByText("7 of 7 fixed")).toBeVisible();
   await expect(page.getByText("8 of 8 fixed")).toBeVisible();

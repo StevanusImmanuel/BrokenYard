@@ -1,0 +1,9 @@
+id: "19"
+slug: bad-release-roll-it-back
+title: "Bad release, roll it back"
+level: advanced
+topics: [tags and rollbacks]
+hints: 3
+salt: corner-shop-19
+published: true
+withoutCode: true

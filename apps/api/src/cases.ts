@@ -32,9 +32,19 @@ import case14 from "../../../cases/14-shop-and-database-cant-see-each-other/case
 import debrief14 from "../../../cases/14-shop-and-database-cant-see-each-other/content/en/debrief.md";
 import case15 from "../../../cases/15-healthy-app-unhealthy-container/case.yaml";
 import debrief15 from "../../../cases/15-healthy-app-unhealthy-container/content/en/debrief.md";
+import case16 from "../../../cases/16-secret-key-in-the-image/case.yaml";
+import debrief16 from "../../../cases/16-secret-key-in-the-image/content/en/debrief.md";
+import case17 from "../../../cases/17-orders-vanish-on-restart/case.yaml";
+import debrief17 from "../../../cases/17-orders-vanish-on-restart/content/en/debrief.md";
+import case18 from "../../../cases/18-new-password-locked-out/case.yaml";
+import debrief18 from "../../../cases/18-new-password-locked-out/content/en/debrief.md";
+import case19 from "../../../cases/19-bad-release-roll-it-back/case.yaml";
+import debrief19 from "../../../cases/19-bad-release-roll-it-back/content/en/debrief.md";
+import case20 from "../../../cases/20-one-long-night/case.yaml";
+import debrief20 from "../../../cases/20-one-long-night/content/en/debrief.md";
 import { Refusal } from "./errors";
 
-const files: [file: string, debrief?: string][] = [[case01, debrief01], [case02, debrief02], [case03, debrief03], [case04, debrief04], [case05, debrief05], [case06, debrief06], [case07, debrief07], [case08, debrief08], [case09, debrief09], [case10, debrief10], [case11, debrief11], [case12, debrief12], [case13, debrief13], [case14, debrief14], [case15, debrief15]];
+const files: [file: string, debrief?: string][] = [[case01, debrief01], [case02, debrief02], [case03, debrief03], [case04, debrief04], [case05, debrief05], [case06, debrief06], [case07, debrief07], [case08, debrief08], [case09, debrief09], [case10, debrief10], [case11, debrief11], [case12, debrief12], [case13, debrief13], [case14, debrief14], [case15, debrief15], [case16, debrief16], [case17, debrief17], [case18, debrief18], [case19, debrief19], [case20, debrief20]];
 
 export const cases = files.map(([file, debrief]) => ({ ...caseFile.parse(parse(file)), debrief: debrief ? readDebrief(debrief) : undefined }));
 

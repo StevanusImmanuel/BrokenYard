@@ -20,6 +20,8 @@ export const caseFile = z.strictObject({
   otherPorts: z.array(z.int()).default([]),
   /** Files that have to arrive with Windows line endings. They're kept with normal ones in here, so nothing can undo it. */
   windowsEndings: z.array(z.string()).default([]),
+  /** True when you're on the server, where there are only images and no code. */
+  withoutCode: z.boolean().default(false),
 });
 export type CaseFile = z.infer<typeof caseFile>;
 

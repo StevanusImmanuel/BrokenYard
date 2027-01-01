@@ -43,10 +43,16 @@ main { position: relative; display: grid; flex: 1; overflow: hidden; }
 .tag { position: absolute; top: calc(100% - 42px); left: 50%; display: grid; width: max-content; max-width: calc(100% - 16px); padding: 5px 14px; border: 3px solid #1e2b2e; border-radius: 3px; background: #fff; line-height: 1.25; text-align: center; translate: -50%; transform-origin: 50% 0; }
 .tag b { font-size: 21px; font-weight: 900; }
 
+.buy { position: absolute; top: 12px; right: 12px; z-index: 1; margin: 0; }
+.buy .button { margin: 0; padding: 0 14px; border-width: 3px; font: 800 17px/38px system-ui, sans-serif; box-shadow: 0 3px 0 #1e2b2e; cursor: pointer; }
+.buy .button:hover { box-shadow: 0 1px 0 #1e2b2e; }
+.buy .button:active { translate: 0 3px; box-shadow: none; }
+
 .web { position: absolute; top: 0; left: 0; width: 84px; }
 
 .add { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 18px; margin-top: 52px; padding: 18px 24px 24px; border: 4px solid #1e2b2e; border-radius: 4px; background: #fff4dc; }
 .add h2 { flex-basis: 100%; margin: 0; font-size: 26px; font-weight: 900; line-height: 1.2; }
+.add p { flex-basis: 100%; margin: 0; }
 .add label { flex: 1 1 220px; font-weight: 700; }
 .add input { display: block; width: 100%; height: 52px; margin-top: 4px; padding: 0 14px; border: 3px solid #1e2b2e; border-radius: 3px; background: #fff; color: inherit; font: inherit; }
 .add .button { margin: 0 0 6px; font-family: inherit; cursor: pointer; }
@@ -71,8 +77,8 @@ header nav { display: flex; gap: clamp(12px, 4vw, 22px); }
 .clipboard::before { content: ""; position: absolute; top: -18px; left: calc(50% - 60px); width: 120px; height: 30px; border: 4px solid #1e2b2e; border-radius: 4px; background: #b9c4c2; }
 .clipboard h2 { margin: 0 0 8px; font-size: 26px; font-weight: 900; }
 .clipboard table { width: 100%; border-collapse: collapse; }
-.clipboard :is(th, td) { padding: 9px 0; border-bottom: 2px solid #c7d1cd; text-align: left; }
-.clipboard :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.clipboard :is(th, td) { padding: 9px 12px 9px 0; border-bottom: 2px solid #c7d1cd; text-align: left; }
+.clipboard :is(th, td):last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
 
 .bars { display: block; width: 100%; height: auto; max-height: 320px; fill: #2f6f5a; }
 

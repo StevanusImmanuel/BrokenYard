@@ -1,0 +1,8 @@
+id: "17"
+slug: orders-vanish-on-restart
+title: Orders vanish on every restart
+level: advanced
+topics: [signals]
+hints: 3
+salt: corner-shop-17
+published: true

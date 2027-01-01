@@ -1,0 +1,3 @@
+1. Write down what you see before you touch anything. Then start at the front door: `docker compose logs web` says which address Nginx tried, and `docker compose logs shop` says where the shop really is.
+2. The page loads? Then try everything a customer or a colleague would. Upload a photo under Photos. Which user is the shop, and who owns `/data/photos`? `docker compose exec shop sh -c "ls -ld /data/photos"` tells you.
+3. Before you go to bed: what happens if someone runs `docker compose down` and `docker compose up -d` tomorrow? Look at `volumes` in `docker-compose.yml`. The photos have one with a name. Does the database, for `/var/lib/postgresql/data`?

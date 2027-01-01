@@ -1,0 +1,1 @@
+Restarting the shop takes forever, and the last orders are always gone afterwards. The strange part: the app saves whatever it still has before it closes. At least, there's code for that. It just never seems to run.

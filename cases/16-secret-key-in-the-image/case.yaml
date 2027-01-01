@@ -1,0 +1,8 @@
+id: "16"
+slug: secret-key-in-the-image
+title: A secret key ended up in the image
+level: advanced
+topics: [image security]
+hints: 3
+salt: corner-shop-16
+published: true
