@@ -1,8 +1,8 @@
-import { earnedBadges, type BadgeId, type Me, type ProfileEdit, type Solve } from "contract";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { earnedBadges, type BadgeId, type Me, type Pass, type ProfileEdit, type Solve } from "contract";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { cases } from "../cases";
 import type { Database } from "../db";
-import { discussion, progress, reply, user, userBadge } from "../db/schema";
+import { account, discussion, progress, reply, user, userBadge } from "../db/schema";
 import type { User } from "../env";
 import { isTaken, Refusal } from "../errors";
 import { countWaiting } from "./moderation";
@@ -21,10 +21,25 @@ const statusOf = (row: Row) => (row.solvedAt ? "solved" : row.gaveUpAt ? "gave_u
 const countBestAnswers = (db: Database, id: string) =>
   db.$count(discussion, and(sql`${discussion.authorId} is not ${id}`, inArray(discussion.acceptedReplyId, db.select({ id: reply.id }).from(reply).where(and(eq(reply.authorId, id), eq(reply.isHidden, false))))));
 
-export async function readMe(db: Database, { id, username, displayName, bio, isAdmin }: User): Promise<Me> {
+/** Pages only load pictures from GitHub, so anything else would just be a broken image. */
+const photoOf = (image: string | null) => (image?.startsWith("https://avatars.githubusercontent.com/") ? image : null);
+
+const readBadges = (db: Database, id: string) => db.select().from(userBadge).where(eq(userBadge.userId, id)).orderBy(userBadge.earnedAt);
+const showBadges = (badges: Awaited<ReturnType<typeof readBadges>>) => badges.map(({ badgeId, earnedAt }) => ({ id: badgeId as BadgeId, earnedAt: earnedAt.toISOString() }));
+
+/** What everyone can see of someone. Picks each thing by hand, so a new column never shows up here by itself. */
+export async function readPass(db: Database, me: User, admins: Set<string>, username: string): Promise<Pass> {
+  const [found] = await db.select({ user, githubId: account.accountId }).from(user).leftJoin(account, eq(account.userId, user.id)).where(eq(user.username, username));
+  if (!found || (found.user.suspendedAt && !me.isAdmin)) throw new Refusal("NOT_FOUND");
+  const { id, name, bio, image, createdAt } = found.user;
+  const [badges, solved, bestAnswers] = await Promise.all([readBadges(db, id), db.$count(progress, and(eq(progress.userId, id), isNotNull(progress.solvedAt))), countBestAnswers(db, id)]);
+  return { username, displayName: name, bio, photo: photoOf(image), joinedAt: createdAt.toISOString(), isAdmin: found.githubId !== null && admins.has(found.githubId), solved, bestAnswers, badges: showBadges(badges) };
+}
+
+export async function readMe(db: Database, { id, username, displayName, bio, image, createdAt, isAdmin }: User): Promise<Me> {
   const [rows, badges, best, reportsWaiting] = await Promise.all([
     db.select().from(progress).where(eq(progress.userId, id)).orderBy(progress.startedAt),
-    db.select().from(userBadge).where(eq(userBadge.userId, id)).orderBy(userBadge.earnedAt),
+    readBadges(db, id),
     countBestAnswers(db, id),
     isAdmin ? countWaiting(db) : 0,
   ]);
@@ -32,6 +47,8 @@ export async function readMe(db: Database, { id, username, displayName, bio, isA
     username,
     displayName,
     bio,
+    photo: photoOf(image),
+    joinedAt: createdAt.toISOString(),
     role: isAdmin ? "admin" : "member",
     reportsWaiting,
     bestAnswers: best,
@@ -52,7 +69,7 @@ export async function readMe(db: Database, { id, username, displayName, bio, isA
         lesson: status === "in_progress" ? null : (cases.find((one) => one.id === row.caseId)?.debrief?.lesson ?? null),
       };
     }),
-    badges: badges.map(({ badgeId, earnedAt }) => ({ id: badgeId as BadgeId, earnedAt: earnedAt.toISOString() })),
+    badges: showBadges(badges),
   };
 }
 

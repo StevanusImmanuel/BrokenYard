@@ -1,4 +1,4 @@
-import type { Clock, Decision, Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, Overview, ProfileEdit, QuestionPage, ReportPage, StartReply, SubmitReply, SuspendedPeople } from "contract";
+import type { Clock, Decision, Discussion, ErrorCode, ErrorReply, Me, NewQuestion, NewReply, NewReport, Overview, Pass, ProfileEdit, QuestionPage, ReportPage, StartReply, SubmitReply, SuspendedPeople } from "contract";
 import type { Debrief } from "contract/case-content";
 import { links } from "./links";
 
@@ -66,6 +66,8 @@ export function getQuestions({ caseId, words, waiting }: QuestionFilter, cursor?
 }
 type Post = "discussion" | "reply";
 const postPath = (type: Post, id: string) => `/api/${type === "reply" ? "replies" : "discussions"}/${encodeURIComponent(id)}`;
+
+export const getPass = (username: string) => ask<Pass>("GET", `/api/people/${encodeURIComponent(username)}`);
 
 export const getQuestion = (id: string) => ask<Discussion>("GET", postPath("discussion", id));
 export const askQuestion = (question: NewQuestion) => ask<{ id: string }>("POST", "/api/discussions", question);

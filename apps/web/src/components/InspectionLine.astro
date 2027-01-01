@@ -1,0 +1,206 @@
+---
+import CaseIcon from "./CaseIcon.astro";
+import Chip from "./Chip.astro";
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+import NumberTag from "./NumberTag.astro";
+import en from "../i18n/en.json";
+import { cases } from "../lib/cases";
+
+/** All the cases on one belt. Whichever crate stops under the lamp gets its paperwork shown below. */
+const t = en.landing.cases.line;
+const plain = (text: string) => text.replaceAll("`", "");
+---
+
+<div data-conveyor class="mt-10 scroll-mt-[76px]">
+  <div aria-hidden="true" class="stage">
+    <div class="arch">
+      <div class="bird absolute"><Cron /></div>
+      <svg viewBox="0 0 300 290" class="block w-full overflow-visible" stroke="#1E2B2E" stroke-width="3.5" stroke-linejoin="round"><path class="light" d="M118 62h64l58 228H60z" fill="#FFE39A" stroke="none" /><path d="M14 34h18v256H14zM268 34h18v256h-18z" fill="#8FA0A0" /><path d="M14 92l18-18M14 142l18-18M14 192l18-18M14 242l18-18M268 92l18-18M268 142l18-18M268 192l18-18M268 242l18-18" stroke-width="2.5" /><path d="M4 8h292v34H4z" fill="#F0B92D" /><text x="150" y="33" text-anchor="middle" fill="#1E2B2E" stroke="none" letter-spacing="2" class="font-display text-[23px] font-semibold">{t.sign}</text><path d="M122 42h56l10 20h-76z" fill="#35474B" /></svg>
+    </div>
+    <div data-crates class="crates">
+      {
+        cases.map(({ id }, i) => (
+          <div data-crate={i} class:list={["crate", i === 0 && "here"]}>
+            <div class="thing"><CaseIcon n={i + 1} /></div>
+            <div class="wood"><b class="font-display">{id}</b></div>
+          </div>
+        ))
+      }
+    </div>
+    <div data-tread class="tread"></div>
+    <div data-rollers class="rollers"></div>
+  </div>
+
+  <div class="wrap relative">
+    <div class="desk">
+      <div aria-hidden="true" class="dog max-md:hidden"><Grep still /></div>
+      <div class="sheet box grain">
+        <span aria-hidden="true" class="clamp"></span>
+        <div data-sheets class="grid">
+          {
+            cases.map(({ id, title, level, topics, story }, i) => (
+              <div data-sheet={i} class:list={["paper", i === 0 && "here"]}>
+                <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2"><NumberTag n={id} act={i === 0} />{i === 0 && <Chip tone="act">{en.landing.cases.start}</Chip>}<Chip><span class="inline-block first-letter:uppercase">{level}</span></Chip><Chip><span class="inline-block first-letter:uppercase">{topics[0]}</span></Chip></div>
+                <h4 class="mt-3.5 text-[clamp(23px,2.5vw,29px)] leading-[1.2] font-semibold text-balance">{title}</h4>
+                <p class="mt-2 max-w-[40em] text-pretty">“{plain(story)}”</p>
+              </div>
+            ))
+          }
+        </div>
+        <div data-line-controls hidden class="mt-5 flex flex-wrap items-center gap-3 border-t-2 border-dashed border-line pt-5"><button type="button" data-line-back class="press plain">{t.back}</button><button type="button" data-line-next class="press act">{t.next}</button><button type="button" data-line-run data-stop={t.stop} data-start={t.start} class="px-2 text-[17px] leading-[44px] underline">{t.stop}</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "../scripts/inspection-line";
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    overflow: hidden;
+    padding-top: 74px;
+  }
+  .arch {
+    position: absolute;
+    bottom: 50px;
+    left: calc(50% - 137px);
+    width: 274px;
+  }
+  .light {
+    opacity: 0.75;
+  }
+  .bird {
+    bottom: calc(100% - 9px);
+    left: 64%;
+    width: 27%;
+  }
+  .crates {
+    position: relative;
+    display: flex;
+    gap: 26px;
+    height: 226px;
+    padding-left: calc(50% - 75px);
+  }
+  .crate {
+    flex: none;
+    align-self: flex-end;
+    width: 150px;
+    transform-origin: 50% 100%;
+    cursor: pointer;
+  }
+  .thing {
+    padding-inline: 10px;
+  }
+  .wood {
+    position: relative;
+    margin-top: -5px;
+    padding-block: 9px;
+    border: 2.5px solid var(--color-ink);
+    background: linear-gradient(90deg, #cf9d61 0 9px, transparent 9px calc(100% - 9px), #cf9d61 calc(100% - 9px)), repeating-linear-gradient(#ddae74 0 17px, #b98548 17px 19px);
+    text-align: center;
+  }
+  .wood b {
+    display: inline-block;
+    padding-inline: 12px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-sheet);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 32px;
+  }
+  .here .wood b {
+    background: var(--color-yellow);
+  }
+  .tread {
+    position: relative;
+    height: 16px;
+    border-block: 3px solid var(--color-ink);
+    background: repeating-linear-gradient(100deg, #46575b 0 20px, #2f3f43 20px 24px);
+    background-position-x: var(--moved, 0);
+  }
+  .rollers {
+    height: 34px;
+    border-bottom: 3px solid var(--color-ink);
+    background: radial-gradient(circle, var(--color-sheet) 3px, var(--color-ink) 3.5px 5px, #c7d1cd 5.5px 12px, var(--color-ink) 12.5px 14px, transparent 14.5px) 0 0 / 44px 31px #8fa0a0;
+  }
+  .desk {
+    display: grid;
+    align-items: end;
+    justify-content: center;
+    gap: 18px;
+    grid-template-columns: minmax(0, 720px);
+  }
+  .sheet {
+    position: relative;
+    margin-top: 30px;
+    padding: 30px clamp(18px, 3vw, 34px) 26px;
+  }
+  .clamp {
+    position: absolute;
+    top: -13px;
+    left: calc(50% - 62px);
+    width: 124px;
+    height: 25px;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: linear-gradient(transparent 60%, rgb(30 43 46 / 0.18) 60%), var(--color-steel);
+  }
+  .paper {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .paper.here {
+    visibility: visible;
+  }
+  @media (width >= 768px) {
+    .desk {
+      grid-template-columns: 150px minmax(0, 720px);
+    }
+  }
+  /* With JavaScript the crates go round and round. */
+  .rolling .crates {
+    display: block;
+    padding: 0;
+  }
+  .rolling .crate {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 75px);
+    transform: translateX(var(--x, 0));
+  }
+  :global(.motion) .crate > * {
+    transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .crate:hover .thing {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  .rolling:not(:global(.moving)) .crate.here .thing {
+    transform: translateY(-9px) scale(1.1);
+  }
+  :global(.motion) .rolling:global(.moving) .crate > * {
+    animation: jolt 0.24s linear infinite;
+  }
+  :global(.motion) .rolling:not(:global(.moving)) .light {
+    animation: lamp 0.4s steps(1);
+  }
+  .rolling:global(.moving) .light {
+    opacity: 0.25;
+  }
+  :global(.motion) .rolling .paper.here {
+    animation: file 0.4s cubic-bezier(0.2, 1.1, 0.4, 1);
+  }
+  @keyframes jolt {
+    50% { transform: translateY(-1.5px); }
+  }
+  @keyframes lamp {
+    0%, 50% { opacity: 0.25; }
+    25%, 75% { opacity: 0.75; }
+  }
+  @keyframes file {
+    from { opacity: 0; transform: translateY(-14px) rotate(-0.8deg); }
+  }
+</style>

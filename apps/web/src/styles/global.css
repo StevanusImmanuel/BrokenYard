@@ -319,6 +319,15 @@ dialog.ask::backdrop {
   cursor: not-allowed;
 }
 
+/* A name you can pick to see who it is. */
+.who {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.who:hover {
+  text-decoration-thickness: 3px;
+}
+
 /* What people write in the community. */
 .prose > * + * {
   margin-top: 14px;

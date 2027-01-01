@@ -1,4 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// The opening screen has its own tests below. Everywhere else it has already been.
+const skipOpening = (page: Page) => page.addInitScript(() => sessionStorage.setItem("yard-open", "1"));
+test.beforeEach(({ page }) => skipOpening(page));
 
 test("says what BrokenYard is and offers sign in", async ({ page }) => {
   await page.goto("/");
@@ -61,4 +65,79 @@ test("a jump still lands when another scroll is already under way", async ({ pag
   await page.getByRole("link", { name: "See what a case is like" }).dispatchEvent("click");
   await page.waitForTimeout(2500);
   await expect(page.getByRole("heading", { name: "What a case is like" })).toBeInViewport();
+});
+
+test.describe("the opening screen", () => {
+  const cover = (page: Page) => page.locator("[data-opening-screen]");
+  // A new page without the "already been" mark from above.
+  test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.getItem("seen-once") ?? sessionStorage.removeItem("yard-open")));
+
+  test("goes up by itself, and only the first time", async ({ page }) => {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(cover(page)).toBeVisible();
+    await expect(cover(page).getByText("Lights on.")).toBeVisible();
+    await expect(cover(page)).toBeHidden();
+    await page.evaluate(() => sessionStorage.setItem("seen-once", "1"));
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(cover(page)).toBeHidden();
+  });
+
+  test("any key skips it", async ({ page }) => {
+    await page.goto("/");
+    await expect(cover(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(cover(page)).toBeHidden({ timeout: 1600 });
+  });
+
+  test("stays away with motion turned down, and on other pages", async ({ page }) => {
+    await page.goto("/about");
+    await expect(cover(page)).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(cover(page)).toBeHidden();
+  });
+
+  test("gives up by itself when its script never comes", async ({ page }) => {
+    await page.route(/_astro\/.*\.js/, (route) => route.abort());
+    await page.goto("/");
+    await expect(cover(page)).toBeVisible();
+    await expect(cover(page)).toBeHidden({ timeout: 12000 });
+  });
+});
+
+test("the check fails, you plug the cable in, and the code comes out", async ({ page }) => {
+  await page.goto("/");
+  const scene = page.locator("[data-check]");
+  await scene.scrollIntoViewIfNeeded();
+  await expect(scene.getByText("1 of 3 passing. Stuck? Open hint 2.")).toBeVisible({ timeout: 8000 });
+  await expect(scene.getByText("K01-418B-AE6B")).toBeHidden();
+  await scene.getByRole("button", { name: "Plug the cable back in" }).click();
+  await expect(scene.getByText("K01-418B-AE6B")).toBeVisible({ timeout: 8000 });
+  await scene.getByRole("button", { name: "Break it again" }).click();
+  await expect(scene.getByText("1 of 3 passing. Stuck? Open hint 2.")).toBeVisible({ timeout: 8000 });
+});
+
+test("the belt moves by itself until you pick a case", async ({ page }) => {
+  await page.goto("/");
+  const line = page.locator("[data-conveyor]");
+  const now = line.locator("h4:visible");
+  await line.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(now).toHaveText("The shop went down after an update");
+  await expect(now).toHaveText("Every deploy wipes the data", { timeout: 9000 });
+
+  await page.getByRole("button", { name: "20 One long night" }).click();
+  await expect(now).toHaveText("One long night");
+  await expect(line).toBeInViewport();
+  await expect(line.getByRole("button", { name: "Start the belt" })).toBeVisible();
+  // Around the corner it starts over.
+  await line.getByRole("button", { name: "Next" }).click();
+  await expect(now).toHaveText("The shop went down after an update");
+  await line.getByRole("button", { name: "Previous" }).click();
+  await line.getByRole("button", { name: "Previous" }).click();
+  await expect(now).toHaveText("Bad release, roll it back");
+
+  await line.getByRole("button", { name: "Start the belt" }).click();
+  await expect(now).toHaveText("One long night");
+  await expect(now).toHaveText("The shop went down after an update", { timeout: 9000 });
 });

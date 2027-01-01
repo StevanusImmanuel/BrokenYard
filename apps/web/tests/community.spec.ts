@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import type { Discussion, ErrorCode, QuestionSummary } from "contract";
+import type { Discussion, ErrorCode, Pass, QuestionSummary } from "contract";
 import { sampleQuestions } from "../src/lib/pretend-community";
 import { samples } from "../src/lib/samples";
 
@@ -240,4 +240,55 @@ test("the ask page starts with the case you came from", async ({ page }) => {
   await api(page, []);
   await page.goto("/app/community/ask?case=01");
   await expect(page.getByRole("combobox", { name: "case" })).toContainText("01");
+});
+
+const ayu: Pass = { username: "ayu", displayName: "Ayu L.", bio: "Ops by day, still ops by night.", photo: "https://avatars.githubusercontent.com/u/1", joinedAt: "2026-11-26T09:00:00.000Z", isAdmin: false, solved: 15, bestAnswers: 9, badges: [{ id: "first-bolt", earnedAt: "2027-01-01T09:00:00.000Z" }, { id: "hands-dirty", earnedAt: "2027-01-01T09:00:00.000Z" }] };
+const dot = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+
+test("a name opens that person's pass and wall, and Escape puts you back", async ({ page }) => {
+  await api(page, sampleQuestions);
+  await page.route("/api/people/ayu", (route) => route.fulfill({ json: ayu }));
+  await page.route("https://avatars.githubusercontent.com/**", (route) => route.fulfill({ contentType: "image/gif", body: dot }));
+  await page.goto(`/app/community/question?id=${waiting.id}`);
+  const name = page.getByRole("button", { name: "Ayu L." }).first();
+  await name.click();
+  const pass = page.getByRole("dialog", { name: "Ayu L.'s wall" });
+  await expect(pass.getByRole("heading", { name: "Ayu L.'s wall" })).toBeFocused();
+  for (const text of ["@ayu", "Ops by day, still ops by night.", "November 2026", "15 of 20", "2 of 9 badges"]) await expect(pass.getByText(text, { exact: true })).toBeVisible();
+  await expect(pass.locator("[data-photo]")).toBeVisible();
+  await expect(pass.locator("[data-earned]")).toHaveCount(2);
+  await expect(pass.getByText("Night Shift")).toContainText("not yet");
+  await expect(pass.getByRole("link", { name: "Change your pass" })).toBeHidden();
+  await page.waitForTimeout(1500);
+  expect((await new AxeBuilder({ page }).include("[data-visit]").analyze()).violations.map((one) => one.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(pass).toBeHidden();
+  await expect(name).toBeFocused();
+});
+
+test("a photo that doesn't load leaves the initials, and a pass can be gone or fail to load", async ({ page }) => {
+  await api(page, sampleQuestions);
+  let reply: "ok" | "gone" | "down" = "down";
+  await page.route("/api/people/**", (route) => (reply === "ok" ? route.fulfill({ json: ayu }) : route.fulfill({ status: reply === "gone" ? 404 : 500, json: { error: { code: reply === "gone" ? "NOT_FOUND" : "INTERNAL", message: "", requestId: "r" } } })));
+  await page.route("https://avatars.githubusercontent.com/**", (route) => route.abort());
+  await page.goto("/app/community");
+  const list = page.locator("[data-questions]");
+  // Someone who deleted their account is only a word.
+  await expect(list.getByText("Deleted user")).toBeVisible();
+  await expect(list.getByRole("button", { name: "Deleted user" })).toHaveCount(0);
+
+  await list.getByRole("button", { name: "Dimas" }).first().click();
+  const pass = page.getByRole("dialog");
+  await expect(pass.getByText("We couldn't get that pass")).toBeVisible();
+  reply = "ok";
+  await pass.getByRole("button", { name: "Try again" }).click();
+  await expect(pass.getByText("AL", { exact: true })).toBeVisible();
+  await expect(pass.locator("[data-photo]")).toBeHidden();
+  await pass.getByRole("button", { name: "Close" }).click();
+  await expect(pass).toBeHidden();
+
+  reply = "gone";
+  await list.getByRole("button", { name: "Dimas" }).first().click();
+  await expect(pass.getByText("This pass isn't around anymore")).toBeVisible();
+  await expect(pass.getByRole("button", { name: "Try again" })).toBeHidden();
 });

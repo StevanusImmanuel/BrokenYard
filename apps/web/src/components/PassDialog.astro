@@ -1,0 +1,114 @@
+---
+import { Image } from "astro:assets";
+import YardPass from "./YardPass.astro";
+import en from "../i18n/en.json";
+import { links } from "../lib/links";
+
+/** Someone's pass and badge wall, over the page you're on. scripts/pass-dialog.ts opens it. */
+const t = en.pass;
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/badges/*.svg", { eager: true });
+const badges = Object.entries(en.badges).map(([id, badge]) => ({ id, ...badge, src: files[`../assets/badges/${badge.art}.svg`]!.default }));
+---
+
+<dialog data-visit class="visit" aria-labelledby="visit-name">
+  <div class="plank border-b-2 border-ink"></div>
+  <button type="button" data-visit-close class="press plain back close absolute">{t.close}</button>
+  <p data-visit-loading role="status" class="box m-6 w-fit px-4 py-2 font-semibold">{t.loading}</p>
+  <div data-visit-problem hidden class="box grain m-6 p-6"><h2 tabindex="-1" class="text-[32px] leading-[1.1]"></h2><p class="mt-2"></p><button type="button" data-visit-retry class="press act mt-4">{en.community.retry}</button></div>
+  <div data-visit-ready hidden class="grid items-start gap-x-9 gap-y-8 px-[clamp(18px,3vw,36px)] pb-[clamp(22px,3vw,34px)] md:grid-cols-[310px_minmax(0,1fr)]">
+    <div class="-mt-2"><YardPass /><a data-visit-mine hidden href={links.settings} class="press act mt-5 w-full text-center">{t.change}</a></div>
+    <section aria-labelledby="visit-name" class="pt-7 max-md:pt-0">
+      <h2 id="visit-name" tabindex="-1" class="box grain inline-block max-w-full px-4 py-1.5 text-[clamp(28px,3.4vw,36px)] leading-[1.15] wrap-anywhere"></h2>
+      <p data-visit-count class="box mt-3 w-fit px-3 py-1 text-[17px]"></p>
+      <ul class="mt-7 grid grid-cols-3 gap-x-3 gap-y-6">
+        {
+          badges.map(({ id, name, src }) => (
+            <li data-visit-badge={id} class="flex flex-col items-center text-center">
+              <span class="hook relative block w-[min(104px,92%)] rounded-full"><span aria-hidden="true" class="hole absolute inset-0 rounded-full"></span><Image src={src} alt="" width={104} height={104} loading="lazy" class="medal relative block w-full" /></span>
+              <p class="mt-2 text-[16px] leading-[1.25] font-semibold">{name}<span data-visit-missing class="sr-only"> ({t.missing})</span></p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<style>
+  .visit {
+    width: min(900px, calc(100vw - 28px));
+    max-height: calc(100dvh - 28px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden auto;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: radial-gradient(circle, var(--color-sand-hole) 2.5px, transparent 3px) 0 0 / 28px 28px var(--color-sand);
+    color: var(--color-ink);
+  }
+  .visit::backdrop {
+    background: rgb(20 29 31 / 0.7);
+  }
+  .plank {
+    height: 24px;
+    background: repeating-linear-gradient(91deg, transparent 0 90px, #b98548 90px 92px), repeating-linear-gradient(1deg, #ddae74 0 6px, #cf9d61 6px 8px);
+  }
+  .close {
+    z-index: 2;
+    top: 38px;
+    right: clamp(14px, 2.4vw, 26px);
+  }
+  .hook::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -11px;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 19px;
+    border: 3px solid var(--color-ink);
+    border-radius: 6px;
+    background: var(--color-steel);
+  }
+  .hole {
+    margin: 6%;
+    border: 2.5px dashed #a98a52;
+  }
+  .medal {
+    visibility: hidden;
+  }
+  [data-earned] .medal {
+    visibility: visible;
+    filter: drop-shadow(0 4px rgb(30 43 46 / 0.25));
+  }
+  [data-earned] .hole {
+    visibility: hidden;
+  }
+  li p {
+    padding-inline: 4px;
+    background: var(--color-sand);
+  }
+  li:not([data-earned]) p {
+    color: #5f4d28;
+    font-weight: 400;
+  }
+  :global(.motion) .visit[open] {
+    animation: board-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  :global(.motion) .visit[open]::backdrop {
+    animation: dim 0.3s;
+  }
+  :global(.motion) [data-earned] .medal {
+    transform-origin: 50% 0;
+    animation: hang-up 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.25s + var(--order, 0) * 70ms) backwards;
+  }
+  @keyframes board-in {
+    from { opacity: 0; transform: translateY(-60px) rotate(-1.5deg); }
+  }
+  @keyframes dim {
+    from { opacity: 0; }
+  }
+  @keyframes hang-up {
+    from { opacity: 0; transform: translateY(-34px) rotate(-16deg); }
+  }
+</style>

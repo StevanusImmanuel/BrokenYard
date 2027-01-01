@@ -6,6 +6,7 @@ import { fill, timeAgo } from "../lib/bench";
 import { whileWorking } from "../lib/dom";
 import { links } from "../lib/links";
 import { showAccount } from "./account";
+import { iAm, opensPass } from "./pass-dialog";
 
 const t = en.community;
 const page = document.querySelector<HTMLElement>("[data-community]")!;
@@ -29,7 +30,9 @@ function draw(question: QuestionSummary, i: number) {
   title.textContent = question.title;
   title.href = links.question(question.id);
   get("case").textContent = question.caseId;
-  get("by").textContent = fill(t.by, { name: question.author?.displayName ?? t.deleted, when: timeAgo(new Date(question.createdAt), new Date()) });
+  get("who").textContent = question.author?.displayName ?? t.deleted;
+  opensPass(get("who") as HTMLButtonElement, question.author);
+  get("by").textContent = fill(t.by, { when: timeAgo(new Date(question.createdAt), new Date()) });
   get("state").textContent = question.isAnswered ? t.answered : t.open;
   get("state").toggleAttribute("data-answered", question.isAnswered);
   get("replies").textContent = question.replies ? plural(question.replies, t.replies) : t.replies.zero;
@@ -88,6 +91,7 @@ field("waiting").checked = start.has("waiting");
 void getMe().then(
   (me) => {
     showAccount(me);
+    iAm(me.username);
     one("[data-admin-link]").hidden = me.role !== "admin";
   },
   () => {},

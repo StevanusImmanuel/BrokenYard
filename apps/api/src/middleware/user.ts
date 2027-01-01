@@ -30,9 +30,9 @@ export async function findUser(c: Context<App>): Promise<User> {
   const [found] = await c.get("db").select({ user, githubId: account.accountId }).from(user).innerJoin(account, eq(account.userId, user.id)).where(eq(user.id, response.user.id));
   if (!found) throw new Refusal("SIGN_IN_REQUIRED");
   if (found.user.suspendedAt) throw new Refusal("ACCOUNT_SUSPENDED");
-  const { id, username, name, bio } = found.user;
+  const { id, username, name, bio, image, createdAt } = found.user;
   if (!(await c.env.API_LIMIT.limit({ key: id })).success) throw new Refusal("TOO_MANY_REQUESTS");
-  return { id, username, displayName: name, bio, isAdmin: adminsOf(c.env).has(found.githubId) };
+  return { id, username, displayName: name, bio, image, createdAt, isAdmin: adminsOf(c.env).has(found.githubId) };
 }
 
 export const requireUser = createMiddleware<App>(async (c, next) => {

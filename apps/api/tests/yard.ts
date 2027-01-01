@@ -67,6 +67,7 @@ export interface GitHubUser {
   login: string;
   name?: string | null;
   email?: string;
+  avatar_url?: string;
 }
 /** Goes to GitHub and back, the way a browser does. */
 export async function visitGitHub(github: GitHubUser, tamper = (query: URLSearchParams) => query) {

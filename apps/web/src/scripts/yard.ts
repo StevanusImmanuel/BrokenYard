@@ -12,7 +12,6 @@ const drifters = all("[data-drift]").map((el) => ({
   fromBottom: el.hasAttribute("data-from-bottom"),
 }));
 const swayers = all("[data-sway]").map((el) => ({ el, amount: Number(el.dataset.sway) }));
-const belts = all("[data-belt]");
 const scrubbed = all("[data-scrub]");
 const cron = all("[data-perch]");
 const cord = document.querySelector<HTMLElement>("[data-cord]");
@@ -73,12 +72,6 @@ function drift() {
     if (box.bottom < -200 || box.top > innerHeight + 200) continue;
     const travelled = fromBottom ? Math.max(0, box.bottom - innerHeight) : Math.max(0, -box.top);
     el.style.transform = `translate3d(0, ${(travelled * speed).toFixed(1)}px, 0)`;
-  }
-  for (const belt of belts) {
-    const box = belt.parentElement!.getBoundingClientRect();
-    const passed = clamp((innerHeight - box.top) / (innerHeight + box.height));
-    const shift = -passed * Math.max(0, belt.scrollWidth - innerWidth);
-    belt.style.setProperty("--shift", `${shift.toFixed(1)}px`);
   }
   for (const el of scrubbed) {
     const { top, height } = el.getBoundingClientRect();

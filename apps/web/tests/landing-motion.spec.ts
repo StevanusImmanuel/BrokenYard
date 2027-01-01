@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// The opening screen is tested in landing.spec.ts.
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("yard-open", "1")));
+
 const middle = (page: Page, selector: string) =>
   page.locator(selector).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 const bottom = (page: Page) =>

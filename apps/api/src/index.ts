@@ -10,6 +10,7 @@ import { cases } from "./routes/cases";
 import { discussions, replies, reports } from "./routes/community";
 import { me } from "./routes/me";
 import { moderation } from "./routes/moderation";
+import { people } from "./routes/people";
 import { pages } from "./routes/pages";
 import { cleanUp } from "./services/cleanup";
 
@@ -25,6 +26,7 @@ const api = new Hono<App>()
   .route("/discussions", discussions)
   .route("/replies", replies)
   .route("/reports", reports)
+  .route("/people", people)
   .route("/moderation", moderation)
   .all("*", () => {
     throw new Refusal("NOT_FOUND");

@@ -18,6 +18,8 @@ export interface User {
   username: string;
   displayName: string;
   bio: string | null;
+  image: string | null;
+  createdAt: Date;
   isAdmin: boolean;
 }
 

@@ -1,5 +1,12 @@
 // The community half of the pretend API. Everyone in here is made up.
-import { decision, editBody, errorStatus, newQuestion, newReply, newReport, userStatus, type Discussion, type ErrorCode, type Me, type ReportedPost, type ReportReason } from "contract";
+import { decision, editBody, errorStatus, newQuestion, newReply, newReport, userStatus, type Discussion, type ErrorCode, type Me, type Pass, type ReportedPost, type ReportReason } from "contract";
+import { passOf } from "./bench";
+
+/** What's on the passes of these people. Anyone else is new here. */
+const about: Record<string, Partial<Pass>> = {
+  "dimas-w": { bio: "Backend student in Yogyakarta. I read the logs last, which is usually the problem.", solved: 6, bestAnswers: 1, badges: [{ id: "first-bolt", earnedAt: "2026-12-30T09:00:00.000Z" }, { id: "hands-dirty", earnedAt: "2027-01-01T09:00:00.000Z" }] },
+  ayu: { bio: "Ops by day, still ops by night.", solved: 15, bestAnswers: 9, badges: (["first-bolt", "hands-dirty", "halfway-there", "basics-done", "past-the-middle", "good-neighbor"] as const).map((id) => ({ id, earnedAt: "2027-01-01T09:00:00.000Z" })) },
+};
 
 const KEY = "pretend-community-2";
 const hours = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
@@ -67,6 +74,11 @@ export function answerCommunity(address: string, request: RequestInit, me: Me): 
   const author = { username: me.username, displayName: me.displayName, isAdmin };
   const sent: unknown = request.body ? JSON.parse(String(request.body)) : {};
 
+  if (kind === "people") {
+    if (id === me.username) return Response.json(passOf(me));
+    const person = [dimas, ayu, spam, tom].find((one) => one.username === id);
+    return person ? Response.json({ ...person, bio: null, photo: null, joinedAt: hours(900), solved: 0, bestAnswers: 0, badges: [], ...about[person.username] } satisfies Pass) : refuse("NOT_FOUND");
+  }
   if (kind === "moderation") return isAdmin ? moderate(yard, id, action, searchParams, sent) : refuse("NOT_FOUND");
 
   if (kind === "reports") {

@@ -1,0 +1,88 @@
+---
+import CaseIcon from "./CaseIcon.astro";
+import en from "../i18n/en.json";
+import { cases } from "../lib/cases";
+
+/** One level's cases, in a container whose shutter goes up when you get there. */
+interface Props {
+  level: (typeof en.landing.cases.levels)[number];
+  tone: string;
+  turn: number;
+}
+const { level, tone, turn } = Astro.props;
+const own = cases.slice(level.first - 1, level.first - 1 + level.titles.length);
+---
+
+<section data-reveal="shutter" class={`box-car ${tone} turn-${turn} relative border-[3px] border-ink`}>
+  <header class="roof ribbed border-b-[3px] border-ink px-4 pt-3 pb-3.5">
+    <div class="flex items-center justify-between gap-3"><h4 class="plate px-2.5 font-display text-[27px] leading-[1.3] font-semibold">{level.name}</h4><span class="plate px-2 text-[16px] leading-[1.7] font-semibold">{level.status}</span></div>
+    <p class="mt-2"><span class="plate px-2 text-[16px] leading-[1.65]">{en.cases.levels[level.name as keyof typeof en.cases.levels]}</span></p>
+  </header>
+  <div class="relative overflow-hidden bg-sheet">
+    <ol>
+      {
+        own.map(({ id, title, topics }, i) => (
+          <li data-case-row class="border-b border-line last:border-0">
+            <button type="button" data-open-crate class="row">
+              <span class="w-[52px] flex-none"><CaseIcon n={level.first + i} /></span>
+              <span class="min-w-0"><span class="block text-[17px] leading-[1.3] font-semibold"><span class="font-display text-[19px]">{id}</span> {title}</span><span class="mt-0.5 block text-[16px] leading-[1.35] text-muted first-letter:uppercase">{topics[0]}</span></span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <div aria-hidden="true" class="roll-door"><span></span></div>
+  </div>
+</section>
+
+<style>
+  .blue { --paint: #7fb4dc; }
+  .orange { --paint: #e8a35c; }
+  .dark { --paint: #6f8f9c; }
+  .roof {
+    background-color: var(--paint);
+  }
+  .plate {
+    display: inline-block;
+    border: 2px solid var(--color-ink);
+    background: var(--color-sheet);
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    min-height: 68px;
+    padding: 9px 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .row:hover {
+    background: var(--color-mist);
+  }
+  .row[aria-current] {
+    background: #ffe9ad;
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  .roll-door {
+    display: none;
+  }
+  :global(.motion) .roll-door {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: repeating-linear-gradient(rgb(255 255 255 / 0.34) 0 3px, transparent 3px 17px, rgb(20 32 38 / 0.2) 17px 20px, var(--color-ink) 20px 22px) var(--paint);
+    transition: transform 1.2s cubic-bezier(0.6, 0, 0.25, 1) calc(0.25s + var(--order, 0) * 160ms);
+  }
+  .roll-door span {
+    position: absolute;
+    inset: auto 0 0;
+    height: 16px;
+    border-block: 3px solid var(--color-ink);
+    background: var(--color-yellow);
+  }
+  :global(.motion) .seen .roll-door {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+</style>

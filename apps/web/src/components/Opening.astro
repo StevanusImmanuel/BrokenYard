@@ -1,0 +1,225 @@
+---
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+import Yard from "./Yard.astro";
+import en from "../i18n/en.json";
+
+/** What you see while the front page loads: Grep runs to the socket, and the sign lights up on the way. */
+const t = en.opening;
+const letters = [...en.common.name.toUpperCase()];
+---
+
+<div data-opening-screen data-lines={JSON.stringify(t.lines)} class="opening">
+  <p class="sr-only" role="status">{t.label}</p>
+  <div aria-hidden="true" class="contents">
+    <svg class="stars" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" fill="#DCE5E1">{[[6, 9], [15, 21], [24, 6], [33, 15], [47, 5], [58, 13], [69, 7], [77, 20], [88, 10], [95, 24]].map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 ? 0.16 : 0.26} />)}</svg>
+    <div class="moon"></div>
+    <div class="middle">
+      <p class="sign">{letters.map((letter, i) => <span data-letter class:list={["letter", i === 4 && "loose"]}>{letter}</span>)}</p>
+      <div class="truss"></div>
+      <p class="says"><span data-line>{t.lines[0]}</span><b data-percent class="font-mono">0%</b></p>
+    </div>
+    <div class="back"><Yard time="night" speeds={[0, 0]} /></div>
+    <div class="ground"></div>
+    <div class="track">
+      <div data-runner class="runner"><div class="hop"><Grep still /></div></div>
+      <div class="post">
+        <div class="bird"><Cron /></div>
+        <svg viewBox="0 0 90 190" fill="#DDAE74" stroke="#0E171B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M30 20h30v168H30z" /><path d="M10 74h70v62H10z" fill="#F0B92D" /><circle cx="45" cy="105" r="18" fill="#F6F8F6" /><path d="M39 99v7M51 99v7" stroke-width="5" /><path class="zap" d="M4 90l-15-9M2 106h-18M4 122l-15 9" stroke="#FFCF52" stroke-width="6" fill="none" /></svg>
+      </div>
+    </div>
+    <p class="skip">{t.skip}</p>
+    <div class="hazard edge"></div>
+  </div>
+</div>
+
+<script>
+  import "../scripts/opening";
+</script>
+
+<style>
+  .opening {
+    display: none;
+  }
+  :global([data-opening]) .opening {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: block;
+    overflow: hidden;
+    background: linear-gradient(#2a4b61, #1e3646 40%, #16232f 76%);
+    color: #f6f8f6;
+    cursor: pointer;
+    /* If the script never gets here, the page does. */
+    animation: give-up 0s 9s forwards;
+  }
+  :global(html[data-opening]) {
+    overflow: hidden;
+  }
+  .stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 60%;
+  }
+  .moon {
+    position: absolute;
+    top: 8%;
+    right: 12%;
+    width: clamp(54px, 7vw, 96px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 38%, #d3d9cf 0 11%, transparent 11.5%), radial-gradient(circle at 64% 62%, #d3d9cf 0 15%, transparent 15.5%), #f3efd6;
+  }
+  .middle {
+    position: absolute;
+    inset: auto 0 calc(20vh + 190px);
+    z-index: 1;
+    padding-inline: 16px;
+    text-align: center;
+  }
+  .sign {
+    display: flex;
+    justify-content: center;
+    font: 600 clamp(54px, 14vw, 190px) / 0.9 var(--font-display);
+  }
+  .letter {
+    background: radial-gradient(circle, #4b6779 2px, transparent 2.6px) 0 0 / 11px 11px, #2d4454;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px #0e171b;
+  }
+  .letter:global(.lit) {
+    background: radial-gradient(circle, #fff1b8 2px, transparent 2.6px) 0 0 / 11px 11px, #f0b92d;
+    background-clip: text;
+    filter: drop-shadow(0 0 14px rgb(255 207 82 / 0.45));
+    animation: catch 0.45s steps(1);
+  }
+  .loose {
+    transform: rotate(9deg) translateY(5%);
+    transform-origin: 20% 10%;
+  }
+  .truss {
+    width: min(92%, 880px);
+    height: 16px;
+    margin-inline: auto;
+    border: 2px solid #0e171b;
+    background: repeating-linear-gradient(60deg, #0e171b 0 2px, transparent 2px 13px), repeating-linear-gradient(-60deg, #0e171b 0 2px, transparent 2px 13px), #466275;
+  }
+  .says {
+    display: inline-flex;
+    gap: 14px;
+    margin-top: 22px;
+    padding: 6px 16px;
+    border: 2px solid #0e171b;
+    border-radius: 3px;
+    background: #f6f8f6;
+    color: #1e2b2e;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .says b {
+    min-width: 4ch;
+    font-weight: 600;
+    text-align: right;
+  }
+  .back {
+    position: absolute;
+    inset: auto 0 20vh;
+  }
+  .ground {
+    position: absolute;
+    inset: auto 0 0;
+    height: 20vh;
+    border-top: 3px solid #35505f;
+    background: #0e171b;
+  }
+  .track {
+    --size: clamp(104px, 13vw, 150px);
+    position: absolute;
+    bottom: calc(20vh - 6px);
+    left: 4vw;
+    right: 4vw;
+  }
+  .runner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: var(--size);
+    /* His tail is the plug, so he stops with that against the socket. */
+    transform: translateX(calc(var(--done, 0) * (92vw - var(--size) * 1.5)));
+  }
+  .runner :global(.grep) {
+    filter: drop-shadow(2px 0 #dce5e1) drop-shadow(-2px 0 #dce5e1) drop-shadow(0 -2px #dce5e1);
+  }
+  .hop {
+    transform-origin: 50% 100%;
+    animation: hop 0.42s cubic-bezier(0.3, 0, 0.5, 1) infinite alternate;
+  }
+  .post {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--size) * 0.56);
+  }
+  .post svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .bird {
+    position: absolute;
+    bottom: 86%;
+    left: 8%;
+    width: 96%;
+  }
+  .zap {
+    visibility: hidden;
+  }
+  .skip {
+    position: absolute;
+    inset: auto 0 clamp(14px, 4vh, 34px);
+    color: #9db0ae;
+    font-size: 16px;
+    text-align: center;
+  }
+  .edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 12px;
+    border-top: 2px solid #0e171b;
+  }
+  .opening:global(.plugged) .hop {
+    animation: none;
+  }
+  .opening:global(.plugged) .zap {
+    animation: zap 0.5s steps(1);
+  }
+  .opening:global(.plugged) :global(.tail) {
+    animation: none;
+  }
+  /* Up it goes, like the shutter of a garage. */
+  .opening:global(.up) {
+    transform: translateY(-102%);
+    transition: transform 0.85s cubic-bezier(0.7, 0, 0.25, 1);
+  }
+  @keyframes hop {
+    from { transform: scale(1.05, 0.94); }
+    to { transform: translateY(-17px) rotate(4deg); }
+  }
+  @keyframes catch {
+    0%, 30%, 60% { opacity: 0.35; }
+    15%, 45%, 75% { opacity: 1; }
+  }
+  @keyframes zap {
+    0%, 40%, 80% { visibility: visible; }
+    20%, 60% { visibility: hidden; }
+  }
+  @keyframes give-up {
+    to { visibility: hidden; }
+  }
+  @media (height < 560px) {
+    .middle { bottom: calc(20vh + 90px); }
+    .sign { font-size: clamp(40px, 10vw, 110px); }
+  }
+</style>

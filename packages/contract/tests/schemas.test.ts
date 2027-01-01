@@ -32,7 +32,7 @@ test("session codes leave out letters people mix up", () => {
 });
 
 test("the account reply never carries an email", () => {
-  const reply = me.parse({ username: "ranip", displayName: "Rani Putri", bio: null, role: "member", reportsWaiting: 0, bestAnswers: 0, progress: [], badges: [], email: "rani@example.com" });
+  const reply = me.parse({ username: "ranip", displayName: "Rani Putri", bio: null, photo: null, joinedAt: "2026-12-20T08:00:00.000Z", role: "member", reportsWaiting: 0, bestAnswers: 0, progress: [], badges: [], email: "rani@example.com" });
   expect(reply).not.toHaveProperty("email");
 });
 

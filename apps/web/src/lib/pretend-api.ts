@@ -46,7 +46,7 @@ export async function answer(path: string, request: RequestInit): Promise<Respon
   }
   if (path === "/api/auth/sign-out") return Response.json({});
 
-  if (/^\/api\/(discussions|replies|reports|moderation)/.test(path)) return answerCommunity(path, request, me);
+  if (/^\/api\/(discussions|replies|reports|moderation|people)/.test(path)) return answerCommunity(path, request, me);
 
   const [, id, action = ""] = /^\/api\/cases\/(\d{2})\/(.+)$/.exec(path) ?? [];
   const item = cases.find((one) => one.id === id && one.published);

@@ -1,6 +1,7 @@
 ---
 import PageHead from "../../components/PageHead.astro";
 import Watchtower from "../../components/Watchtower.astro";
+import PassDialog from "../../components/PassDialog.astro";
 import en from "../../i18n/en.json";
 import Base from "../../layouts/Base.astro";
 import { links } from "../../lib/links";
@@ -36,7 +37,7 @@ const numbers = ["waiting", "hidden", "suspended", "unanswered"] as const;
           <article class="p-[clamp(18px,2.6vw,28px)]">
             <p class="flex flex-wrap items-center gap-2"><b data-urgent hidden class="font-semibold text-[#8a2f15]">{t.urgent}</b><span data-reasons class="contents"></span><span data-outcome hidden class="outcome"></span><span data-reported class="ml-auto text-[17px] text-muted"></span></p>
             <div data-body tabindex="0" class="prose mt-4 max-h-[300px] overflow-y-auto rounded-box border-2 border-line bg-paper px-5 py-4 wrap-anywhere"></div>
-            <p class="mt-3 text-[17px] leading-[1.5] wrap-anywhere"><b data-type class="font-semibold"></b> · <span data-by></span> <b data-suspended hidden class="font-semibold text-[#8a2f15]">({t.isSuspended})</b><br /><a data-question></a></p>
+            <p class="mt-3 text-[17px] leading-[1.5] wrap-anywhere"><b data-type class="font-semibold"></b> · <button type="button" data-who class="who wrap-anywhere text-left"></button><span data-by></span> <b data-suspended hidden class="font-semibold text-[#8a2f15]">({t.isSuspended})</b><br /><a data-question></a></p>
             <p role="status" data-says class="problem mt-3"></p>
             <div class="mt-4 flex flex-wrap items-center gap-3"><button type="button" data-hide data-going={t.working} class="press act">{t.hide}</button><button type="button" data-keep data-going={t.working} class="press plain">{t.keep}</button><button type="button" data-reopen data-going={t.working} class="press plain">{t.reopen}</button><button type="button" data-suspend class="px-3 text-[17px] leading-[44px] underline"></button></div>
           </article>
@@ -44,10 +45,11 @@ const numbers = ["waiting", "hidden", "suspended", "unanswered"] as const;
         </li>
       </template>
       <template data-person>
-        <li class="box grain flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-[clamp(18px,2.6vw,28px)] py-5"><p class="min-w-0 leading-[1.45] wrap-anywhere"><b data-name class="text-[20px] font-semibold"></b> <span data-username class="font-mono text-[16px] text-muted"></span><br /><span data-since class="text-[17px] text-muted"></span></p><button type="button" data-lift data-going={t.working} class="press plain">{t.lift}</button><p role="status" data-says class="problem basis-full"></p></li>
+        <li class="box grain flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-[clamp(18px,2.6vw,28px)] py-5"><p class="min-w-0 leading-[1.45] wrap-anywhere"><button type="button" data-name class="who text-[20px] font-semibold"></button> <span data-username class="font-mono text-[16px] text-muted"></span><br /><span data-since class="text-[17px] text-muted"></span></p><button type="button" data-lift data-going={t.working} class="press plain">{t.lift}</button><p role="status" data-says class="problem basis-full"></p></li>
       </template>
     </div>
 
+    <PassDialog />
     <dialog data-sure class="ask" aria-labelledby="sure">
       <h2 id="sure" class="text-[34px] leading-[1.05]"></h2><p class="mt-3">{t.sure.body}</p><p role="status" data-sure-says class="problem mt-3"></p>
       <div class="mt-5 flex flex-wrap gap-3"><button type="button" data-never class="press act">{t.sure.keep}</button><button type="button" data-go data-going={t.sure.going} class="press danger">{t.sure.go}</button></div>

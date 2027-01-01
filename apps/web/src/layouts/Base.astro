@@ -14,10 +14,12 @@ interface Props {
   bare?: boolean;
   /** Keep it out of search results. */
   hidden?: boolean;
+  /** Starts with the opening screen, which goes in the slot called "first". */
+  opening?: boolean;
   /** A signed-in page, with the app menu. */
   app?: boolean;
 }
-const { title, description, current, start, bare = false, hidden = false, app = false } = Astro.props;
+const { title, description, current, start, bare = false, hidden = false, app = false, opening = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,8 +32,10 @@ const { title, description, current, start, bare = false, hidden = false, app = 
     {hidden && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#e9edea" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {opening && <script is:inline src="/boot.js"></script>}
   </head>
   <body class="grain">
+    <slot name="first" />
     <Header current={current} app={app} />
     <main>
       <slot />

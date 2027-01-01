@@ -1,5 +1,6 @@
 ---
 import FireDrum from "../../components/FireDrum.astro";
+import PassDialog from "../../components/PassDialog.astro";
 import PageHead from "../../components/PageHead.astro";
 import Select from "../../components/Select.astro";
 import en from "../../i18n/en.json";
@@ -37,12 +38,13 @@ const options = [{ value: "", label: t.allCases }, ...cases.filter((one) => one.
         <li class="row box grain relative grid gap-x-6 gap-y-3 px-[clamp(18px,2.4vw,26px)] py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div class="min-w-0">
             <h2 class="font-sans text-[21px] leading-[1.35] font-semibold wrap-anywhere"><a data-title class="after:absolute after:inset-0"></a></h2>
-            <p class="mt-1.5 text-[17px] leading-[1.45] text-muted wrap-anywhere"><span data-case class="mr-2 rounded-box border border-ink bg-yellow px-2 py-px font-display text-[18px] font-semibold text-ink"></span><span data-by></span></p>
+            <p class="mt-1.5 text-[17px] leading-[1.45] text-muted wrap-anywhere"><span data-case class="mr-2 rounded-box border border-ink bg-yellow px-2 py-px font-display text-[18px] font-semibold text-ink"></span><button type="button" data-who class="who relative z-10"></button><span data-by></span></p>
           </div>
           <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[17px] sm:flex-col sm:items-end"><span data-state class="state"></span><span data-replies class="text-muted"></span></p>
         </li>
       </template>
     </div>
+    <PassDialog />
   </div>
 </Base>
 

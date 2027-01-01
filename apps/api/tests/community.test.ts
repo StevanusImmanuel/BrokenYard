@@ -1,5 +1,9 @@
-import { discussion as discussionReply, me, overview, questionPage, reportPage, suspendedPeople, type Discussion } from "contract";
+import { completionCode, discussion as discussionReply, me, overview, pass, questionPage, reportPage, suspendedPeople, type Discussion } from "contract";
+import { getTableName, is } from "drizzle-orm";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { expect, test } from "vitest";
+import { cases } from "../src/cases";
+import * as schema from "../src/db/schema";
 import { discussion, report, session } from "../src/db/schema";
 import { db, errorOf, logs, signIn, signInAdmin } from "./yard";
 
@@ -110,6 +114,64 @@ test("deleting your account keeps what you wrote, without your name", async () =
   expect(await errorOf(rani("/api/me"))).toBe("SIGN_IN_REQUIRED");
   expect(await read(dimas, id)).toMatchObject({ author: null, replies: [{ author: null }] });
   expect((await list(dimas)).questions).toMatchObject([{ author: null }]);
+});
+
+const solve = async (who: Asker, id = "01") => {
+  const { sessionCode } = (await (await who(`/api/cases/${id}/session`, { method: "POST" })).json()) as { sessionCode: string };
+  const code = await completionCode(sessionCode, id, cases.find((one) => one.id === id)!.salt);
+  expect((await who(`/api/cases/${id}/submit`, { method: "POST", body: { code } })).status).toBe(200);
+};
+
+test("everyone in the community has a pass, with nothing private on it", async () => {
+  const photo = "https://avatars.githubusercontent.com/u/42?v=4";
+  const [rani, dimas, boss] = [await signIn("rani", { name: "Rani", avatar_url: photo }), await signIn("dimas", { avatar_url: "https://evil.example/track.png" }), await signInAdmin()];
+  await rani("/api/me", { method: "PATCH", body: { displayName: "Rani", username: "rani", bio: "I break things for a living." } });
+  await solve(rani);
+  const seen = pass.parse(await (await dimas("/api/people/rani")).json());
+  // strictObject refuses anything extra, and this says it out loud: no email, no codes, no progress.
+  expect(seen).toEqual({ username: "rani", displayName: "Rani", bio: "I break things for a living.", photo, joinedAt: expect.any(String), isAdmin: false, solved: 1, bestAnswers: 0, badges: [{ id: "first-bolt", earnedAt: expect.any(String) }] });
+  expect(pass.parse(await (await rani("/api/people/boss")).json())).toMatchObject({ isAdmin: true, solved: 0, badges: [] });
+  expect(pass.parse(await (await rani("/api/people/dimas")).json()).photo).toBeNull();
+  expect(me.parse(await (await rani("/api/me")).json()).photo).toBe(photo);
+  expect(await errorOf(rani("/api/people/nobody"))).toBe("NOT_FOUND");
+
+  await boss("/api/moderation/users/dimas", { method: "PATCH", body: { status: "suspended" } });
+  expect(await errorOf(rani("/api/people/dimas"))).toBe("NOT_FOUND");
+  expect((await boss("/api/people/dimas")).status).toBe(200);
+});
+
+test("after deleting an account, nothing in any table still points to it", async () => {
+  const [rani, dimas] = [await signIn("rani", { id: 424242, name: "Rani Putri", email: "secret@rani.example", avatar_url: "https://avatars.githubusercontent.com/u/424242" }), await signIn("dimas")];
+  await rani("/api/me", { method: "PATCH", body: { displayName: "Rani Putri", username: "rani-fixes", bio: "Only about me" } });
+  await solve(rani);
+  const own = await post(rani);
+  const theirs = await post(dimas);
+  const helped = await answer(rani, theirs);
+  await dimas(`/api/discussions/${theirs}/accepted`, { method: "PUT", body: { replyId: helped } });
+  await reportIt(rani, theirs, "spam", "discussion");
+  // Another browser where they're still signed in.
+  const elsewhere = await signIn("rani", { id: 424242, email: "secret@rani.example" });
+  const [{ id } = { id: "" }] = (await db.select().from(schema.user)).filter((one) => one.username === "rani-fixes");
+  const everyRow = async () => {
+    const tables = Object.values(schema).filter((one) => is(one, SQLiteTable)) as SQLiteTable[];
+    return Object.fromEntries(await Promise.all(tables.map(async (table) => [getTableName(table), JSON.stringify(await db.select().from(table))] as const)));
+  };
+  const traces = [id, "424242", "rani", "Rani", "Only about me"];
+  const before = await everyRow();
+  for (const table of ["user", "account", "session", "progress", "user_badge", "discussion", "reply", "report"]) expect(traces.some((trace) => before[table]!.includes(trace)), table).toBe(true);
+
+  await rani("/api/me", { method: "DELETE" });
+  const after = await everyRow();
+  for (const [table, rows] of Object.entries(after)) for (const trace of traces) expect(rows, `${trace} in ${table}`).not.toContain(trace);
+  expect(await errorOf(elsewhere("/api/me"))).toBe("SIGN_IN_REQUIRED");
+  expect(await errorOf(dimas("/api/people/rani-fixes"))).toBe("NOT_FOUND");
+  // What they wrote stays, and so does everything of everyone else.
+  expect(await read(dimas, own)).toMatchObject({ author: null });
+  expect(await read(dimas, theirs)).toMatchObject({ author: { username: "dimas" }, acceptedReplyId: helped, replies: [{ author: null }] });
+
+  // Coming back starts from nothing.
+  const again = await signIn("rani", { id: 424242, email: "secret@rani.example" });
+  expect(me.parse(await (await again("/api/me")).json())).toMatchObject({ username: "rani", bio: null, progress: [], badges: [], bestAnswers: 0 });
 });
 
 test("reports add up per post, with leaked passwords first", async () => {

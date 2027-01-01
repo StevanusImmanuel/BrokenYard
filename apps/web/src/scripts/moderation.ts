@@ -7,6 +7,7 @@ import { whileWorking } from "../lib/dom";
 import { links } from "../lib/links";
 import { markdown } from "../lib/markdown";
 import { showAccount } from "./account";
+import { opensPass } from "./pass-dialog";
 
 type Tab = "waiting" | "done" | "people";
 
@@ -98,7 +99,9 @@ function drawPost(post: ReportedPost) {
   get("body").setAttribute("aria-label", t.types[targetType]);
   get("body").setAttribute("role", "group");
   get("type").textContent = t.types[targetType];
-  get("by").textContent = fill(t.by, { name: author ? `${name} (@${author.username})` : name, when: ago(post.createdAt) });
+  get("who").textContent = author ? `${name} (@${author.username})` : name;
+  opensPass(get<HTMLButtonElement>("who"), author);
+  get("by").textContent = fill(t.by, { when: ago(post.createdAt) });
   get("suspended").hidden = !post.isSuspended;
   const link = get<HTMLAnchorElement>("question");
   link.textContent = fill(t.inQuestion, { title: post.questionTitle });
@@ -142,7 +145,9 @@ function drawPost(post: ReportedPost) {
 
 function drawPerson({ username, displayName, since }: { username: string; displayName: string; since: string }) {
   const el = copyOf("person").firstElementChild as HTMLElement;
-  one("[data-name]", el).textContent = displayName;
+  const who = one<HTMLButtonElement>("[data-name]", el);
+  who.textContent = displayName;
+  opensPass(who, { username, displayName });
   one("[data-username]", el).textContent = `@${username}`;
   one("[data-since]", el).textContent = fill(t.since, { when: ago(since) });
   const lift = one("[data-lift]", el);

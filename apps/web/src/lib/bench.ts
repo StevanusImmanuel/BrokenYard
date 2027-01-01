@@ -1,5 +1,5 @@
 // Decides what the dashboard shows. No page in here, so it can be tested on its own.
-import type { CaseFile, Me, Progress } from "contract";
+import type { CaseFile, Me, Pass, Progress } from "contract";
 import { withoutPeeking } from "contract/badges";
 
 export type BenchCase = Pick<CaseFile, "id" | "slug" | "title" | "level" | "topics" | "hints" | "published"> & { story: string };
@@ -114,3 +114,16 @@ export function duration(ms: number) {
   const shown = parts.slice(seconds ? from : 2, seconds ? from + 2 : 3).filter(([n], i) => n > 0 || i === 0);
   return shown.map(([n, unit]) => `${n} ${unit}`).join(" ");
 }
+
+/** Your own pass, the way everyone else gets to see it. */
+export const passOf = (me: Me): Pass => ({
+  username: me.username,
+  displayName: me.displayName,
+  bio: me.bio,
+  photo: me.photo,
+  joinedAt: me.joinedAt,
+  isAdmin: me.role === "admin",
+  solved: me.progress.filter((one) => one.status === "solved").length,
+  bestAnswers: me.bestAnswers,
+  badges: me.badges,
+});

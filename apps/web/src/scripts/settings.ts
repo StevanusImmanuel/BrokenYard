@@ -1,9 +1,10 @@
 // Settings: your profile, with a live look at your pass, and deleting your account.
-import type { ProfileEdit } from "contract";
+import type { Me, ProfileEdit } from "contract";
 import en from "../i18n/en.json";
 import { ApiError, deleteAccount, getMe, saveProfile } from "../lib/api";
-import { fill, initials } from "../lib/bench";
+import { fill, passOf } from "../lib/bench";
 import { replay, whileWorking } from "../lib/dom";
+import { drawPass } from "../lib/pass";
 import { showAccount } from "./account";
 
 const t = en.settings;
@@ -16,16 +17,14 @@ const bio = one<HTMLTextAreaElement>("#bio");
 const note = one("[data-note]");
 const save = one("[data-form] [type=submit]");
 let saved = "";
+let me: Me;
 
 const read = (): ProfileEdit => ({ displayName: name.value.trim(), username: username.value.trim(), bio: bio.value.trim() || null });
 const isChanged = () => JSON.stringify(read()) !== saved;
 
 function draw() {
   const now = read();
-  one("[data-initials]").textContent = initials(now.displayName || now.username);
-  one("[data-shown-name]").textContent = now.displayName || now.username;
-  one("[data-shown-username]").textContent = `@${now.username}`;
-  one("[data-shown-bio]").textContent = now.bio ?? t.noBio;
+  drawPass(one("[data-pass]"), { ...passOf(me), ...now });
   one("[data-count]").textContent = fill(t.count, { n: bio.value.length, max: bio.maxLength });
   save.setAttribute("aria-disabled", String(!isChanged()));
 }
@@ -61,7 +60,7 @@ form.addEventListener("submit", (e) => {
       showAccount(await saveProfile(edit));
       saved = JSON.stringify(edit);
       note.textContent = `✔ ${t.saved}`;
-      replay(one(".pass"), "changed");
+      replay(one("[data-pass]"), "changed");
     } catch (problem) {
       const code = problem instanceof ApiError ? problem.code : undefined;
       if (code === "USERNAME_TAKEN") {
@@ -107,7 +106,7 @@ one("[data-delete-form]").addEventListener("submit", (e) => {
 });
 
 try {
-  const me = await getMe();
+  me = await getMe();
   showAccount(me);
   name.value = me.displayName;
   username.value = me.username;

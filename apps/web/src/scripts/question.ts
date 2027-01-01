@@ -7,6 +7,7 @@ import { whileWorking } from "../lib/dom";
 import { links } from "../lib/links";
 import { markdown } from "../lib/markdown";
 import { showAccount } from "./account";
+import { iAm, opensPass } from "./pass-dialog";
 
 const t = en.community.question;
 const page = document.querySelector<HTMLElement>("[data-question-page]")!;
@@ -74,6 +75,7 @@ function draw(post: Post, type: Type) {
   el.dataset.id = post.id;
   get("initials").textContent = post.author ? initials(name) : "?";
   get("name").textContent = name;
+  opensPass(get("who") as HTMLButtonElement, post.author);
   get("when").textContent = timeAgo(new Date(post.createdAt), new Date()) + (post.editedAt ? `, ${t.edited}` : "");
   get("body").append(...markdown(post.body));
 
@@ -230,6 +232,7 @@ try {
   const me = await getMe();
   isAdmin = me.role === "admin";
   showAccount(me);
+  iAm(me.username);
 } catch {
   // The question itself says what went wrong.
 }

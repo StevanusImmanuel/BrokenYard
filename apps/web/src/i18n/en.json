@@ -19,9 +19,7 @@
     "title": "BrokenYard: fix broken servers before it's your job to",
     "description": "BrokenYard gives you small systems that are already broken. Run one on your laptop, find out why, and fix it.",
     "hero": {
-      "titleStart": "Fix",
-      "titleMarked": "broken servers",
-      "titleEnd": "before it's your job to.",
+      "title": "Fix broken servers before it's your job to.",
       "body": "BrokenYard gives you small systems that are already broken. Run one on your laptop, find out why, and fix it.",
       "why": "We use your GitHub account to save your progress. We can't see your code.",
       "pile": "A scrap pile of old machines. Three of them carry numbered tags: 01, a small shop with its cable unplugged. 02, a storage drum on its side with its contents falling out. 03, a monitor showing 502.",
@@ -57,9 +55,7 @@
         }
       ],
       "allTitle": "Everything in the yard",
-      "allStart": "There are 20 cases.",
-      "allMarked": "Start with the first one",
-      "allEnd": ", because each of them builds on what you learned before.",
+      "all": "There are 20 cases. Start with the first one, because each of them builds on what you learned before. Pick one from the list, or wait for it to come by.",
       "levels": [
         {
           "name": "Beginner",
@@ -102,7 +98,14 @@
             "One long night"
           ]
         }
-      ]
+      ],
+      "line": {
+        "sign": "INSPECTION",
+        "back": "Previous",
+        "next": "Next",
+        "stop": "Stop the belt",
+        "start": "Start the belt"
+      }
     },
     "check": {
       "title": "Run the check when you think it's fixed",
@@ -149,12 +152,20 @@
         "result": "3 of 3 passing. Here's your code:",
         "code": "K01-418B-AE6B"
       },
-      "paste": "Paste the code here and the case is saved as solved."
+      "paste": "Paste the code on the page of the case, and it's saved as solved.",
+      "fix": "Plug the cable back in",
+      "fixTip": "That red cable on the rack doesn't look right.",
+      "break": "Break it again",
+      "breakTip": "Everything works. You can pull the cable and watch it fail again.",
+      "units": [
+        "DATABASE",
+        "PRODUCTS",
+        "RESTART"
+      ]
     },
     "badges": {
       "title": "Keep the parts you earn",
-      "body": "Badges go on your own wall.",
-      "marked": "There's no leaderboard.",
+      "body": "Badges go on your own wall. There's no leaderboard.",
       "list": [
         {
           "art": "bolt",
@@ -286,7 +297,7 @@
         ],
         [
           "Name, username and photo",
-          "Your name shows next to anything you write in the community. The rest stays private."
+          "Your name shows next to what you write in the community. Whoever picks it sees your yard pass: your photo, what you wrote about yourself, when you joined, how many cases you fixed, and your badges."
         ],
         [
           "Email",
@@ -294,7 +305,7 @@
         ],
         [
           "Your progress",
-          "Cases you started or solved, how long you took, hints you opened, and badges."
+          "Cases you started or solved, how long you took, hints you opened, and badges. Others only see how many you fixed, and your badges."
         ],
         [
           "Questions and answers",
@@ -1104,12 +1115,12 @@
     "loading": "Getting your details…",
     "profile": "Your profile",
     "name": "Name",
-    "nameHelp": "What we call you around here.",
+    "nameHelp": "What we call you around here. Everyone can see it.",
     "username": "Username",
     "usernameHelp": "3 to 30 characters: small letters, numbers and hyphens.",
     "bio": "About you",
     "optional": "Optional",
-    "bioHelp": "Plain text. Links won't turn into links.",
+    "bioHelp": "Everyone can see this. Links won't turn into links.",
     "count": "{n} of {max}",
     "save": "Save changes",
     "saving": "Saving…",
@@ -1123,8 +1134,7 @@
       "other": "We couldn't save that. Try again in a minute."
     },
     "pass": "Your yard pass",
-    "passNote": "Only your name shows in the community, next to what you write. The rest is just for you.",
-    "noBio": "Nothing here yet.",
+    "passNote": "This is what people see when they pick your name in the community, together with your badges. Your email and how you did on each case stay private.",
     "account": "Your account",
     "github": "Signed in with GitHub",
     "githubBody": "Your email comes from there. Nobody else sees it.",
@@ -1181,7 +1191,7 @@
       "one": "1 reply",
       "other": "{n} replies"
     },
-    "by": "{name}, {when}",
+    "by": ", {when}",
     "deleted": "Deleted user",
     "lit": "Put another log on the fire",
     "form": {
@@ -1310,7 +1320,7 @@
       "reply": "Reply"
     },
     "inQuestion": "In: {title}",
-    "by": "{name}, {when}",
+    "by": ", {when}",
     "reported": "Reported {when}",
     "wasHidden": "Hidden",
     "wasKept": "Kept",
@@ -1356,5 +1366,34 @@
       "go": "Suspend",
       "going": "Suspending…"
     }
+  },
+  "pass": {
+    "since": "In the yard since",
+    "solved": "Cases fixed",
+    "helped": "Answers that helped",
+    "of": "{n} of {total}",
+    "noBio": "Nothing here yet.",
+    "wall": "{name}'s wall",
+    "badges": "{n} of {total} badges",
+    "noBadges": "No badges yet. Everyone starts with an empty wall.",
+    "missing": "not yet",
+    "open": "See who {name} is",
+    "change": "Change your pass",
+    "close": "Close",
+    "loading": "Looking for their pass…",
+    "gone": "This pass isn't around anymore",
+    "goneBody": "They may have changed their username or left the yard.",
+    "trouble": "We couldn't get that pass",
+    "troubleBody": "Try again in a minute."
+  },
+  "opening": {
+    "label": "Opening the yard",
+    "lines": [
+      "Looking for the plug…",
+      "Waking up the machines…",
+      "Grep found the socket…",
+      "Lights on."
+    ],
+    "skip": "Click or press any key to skip"
   }
 }

@@ -63,11 +63,18 @@ export const progress = z.object({
 });
 export type Progress = z.infer<typeof progress>;
 
+const badges = z.array(z.object({ id: z.enum(badgeIds), earnedAt: z.iso.datetime() }));
+
+/** What everyone who's signed in can see of someone. Never more than this. */
+const shown = { username: z.string(), displayName: z.string(), bio: z.string().nullable(), /** Their picture at GitHub. */ photo: z.string().nullable(), joinedAt: z.iso.datetime() };
+
+/** GET /api/people/:username: the yard pass of somebody in the community. */
+export const pass = z.strictObject({ ...shown, isAdmin: z.boolean(), solved: z.int().min(0), /** Answers that someone picked as the one that worked. */ bestAnswers: z.int().min(0), badges });
+export type Pass = z.infer<typeof pass>;
+
 /** The answer to GET /api/me. */
 export const me = z.object({
-  username: z.string(),
-  displayName: z.string(),
-  bio: z.string().nullable(),
+  ...shown,
   /** The API works this out from the GitHub ID on every request. It's never something a person can send. */
   role: z.enum(["member", "admin"]),
   /** Reported posts nobody has looked at yet. Always 0 for members. */
@@ -75,7 +82,7 @@ export const me = z.object({
   /** How many of your answers someone picked as the one that worked. */
   bestAnswers: z.int().min(0),
   progress: z.array(progress),
-  badges: z.array(z.object({ id: z.enum(badgeIds), earnedAt: z.iso.datetime() })),
+  badges,
 });
 export type Me = z.infer<typeof me>;
 

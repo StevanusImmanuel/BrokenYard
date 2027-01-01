@@ -1,0 +1,234 @@
+---
+import Cron from "./Cron.astro";
+import Grep from "./Grep.astro";
+import en from "../i18n/en.json";
+
+/** The check, played on a rack you can fix yourself. Without JavaScript both runs are just there to read. */
+const t = en.landing.check;
+const marks: Record<string, { sign: string; label: string }> = {
+  passed: { sign: "✔\uFE0E", label: t.passed },
+  failed: { sign: "✘\uFE0E", label: t.failed },
+  waiting: { sign: "-", label: t.waiting },
+};
+const runs = [["before", t.before], ["after", t.after]] as const;
+const dogArt = String.raw`  __      _
+o'')}____//
+ ` + "`_/      )\n (_(_/-(_/";
+---
+
+<div data-check class="check mt-10 grid items-end gap-x-[clamp(28px,4vw,60px)] gap-y-10 lg:grid-cols-[380px_minmax(0,1fr)]">
+  <div class="place relative mx-auto w-full max-w-[250px] lg:max-w-[380px]">
+    <div class="absolute bottom-[91.6%] left-[14%] z-10 w-[22%]"><div class="bird"><Cron /></div></div>
+    <svg aria-hidden="true" viewBox="0 0 380 540" class="relative block h-auto w-full overflow-visible" fill="#253539" stroke="#0B1214" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M18 34h300v490H18z" fill="#3B4D51" /><path d="M34 50h268v458H34z" fill="#11191B" /><path d="M30 524h40v14H30zM266 524h40v14h-40z" fill="#3B4D51" />
+      <path d="M26 42v474M310 42v474" stroke="#141D1F" stroke-width="5" stroke-dasharray="1 15" />
+      {/* Patch panel. */}
+      <path d="M44 60h248v40H44z" />{Array.from({ length: 10 }, (_, i) => <rect x={54 + i * 23} y="71" width="15" height="17" fill="#11191B" stroke-width="2" />)}
+      {
+        t.units.map((name, i) => (
+          <g data-unit={i} class="unit" transform={`translate(44 ${114 + i * 108})`}>
+            <rect class="case" width="248" height="94" /><path d="M14 56v26M25 56v26M36 56v26M47 56v26M58 56v26M69 56v26M80 56v26M91 56v26" stroke="#11191B" stroke-width="5" />
+            <path d="M12 12h146v32H12z" fill="#DCE5E1" /><text x="85" y="35" text-anchor="middle" fill="#1E2B2E" stroke="none" letter-spacing="1" class="font-display text-[22px] font-semibold">{name}</text>
+            <circle class="lamp" cx="212" cy="28" r="12" /><path d="M116 60h46v22h-46z" fill="#11191B" /><path class="blip" d="M120 71h10l5-8 7 16 5-8h11" fill="none" stroke-width="3" />
+            <path d="M206 58h28v24h-28z" fill="#11191B" />
+            <rect class="beam" x="-6" y="-6" width="260" height="106" fill="none" stroke="#FFCF52" stroke-width="5" />
+          </g>
+        ))
+      }
+      <path d="M44 438h248v58H44z" /><path d="M58 452h66v30H58zM136 452h66v30h-66z" fill="#11191B" /><circle cx="232" cy="467" r="7" fill="#7FB4DC" stroke="none" /><circle cx="262" cy="467" r="7" fill="#3B4D51" stroke="none" />
+      {/* The cable that came loose. */}
+      <path data-check-cable fill="none" stroke="#0B1214" stroke-width="13" /><path data-check-cable fill="none" stroke="#E8704F" stroke-width="7" />
+      <path d="M250 174h28v20h-28z" fill="#E8704F" />
+      <g data-check-plug><path d="M-15-12h30v24h-30z" fill="#F0B92D" /><path d="M-15-5h-9M-15 5h-9" stroke="#DCE5E1" stroke-width="5" /></g>
+      <g class="smoke" transform="translate(-4 74)" fill="#9DB0AE" stroke="none"><circle cx="236" cy="226" r="9" /><circle cx="252" cy="212" r="12" /><circle cx="240" cy="194" r="8" /></g>
+      <g class="sparks" fill="none" stroke="#FFCF52" stroke-width="5"><path d="M300 262l15-13M306 282h19M300 302l15 12" /></g>
+    </svg>
+    <div class="absolute bottom-[-2px] left-[70%] w-[36%]"><div class="dog"><Grep still /></div></div>
+  </div>
+
+  <div class="screen min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b-2 border-[#3b4d51] bg-[#253539] px-4 py-2">
+      <span aria-hidden="true" class="flex gap-2"><i class="knob"></i><i class="knob"></i><i class="knob"></i></span>
+      <p data-check-state class="text-[17px] leading-[1.5] font-semibold text-sheet">{t.before.title}</p>
+      <span aria-hidden="true" class="w-[58px] max-sm:hidden"></span>
+    </div>
+    <div data-runs class="runs px-[clamp(16px,2.4vw,30px)] py-[clamp(18px,2.4vw,28px)]">
+      {
+        runs.map(([name, run]) => (
+          <div data-run={name}>
+            <h3 class="run-title mb-2 font-sans text-[17px] leading-[1.5] font-semibold text-sheet">{run.title}</h3>
+            <p class="mb-3 font-semibold text-sheet"><span data-command>{t.command}</span><i aria-hidden="true" class="caret"></i></p>
+            {run.lines.map(([state = "waiting", text]) => <p data-line={state} class="line"><span role="img" aria-label={marks[state]!.label}>{marks[state]!.sign}</span><span>{text}</span></p>)}
+            <p data-result class="mt-3">{run.result}</p>
+            {"code" in run && <div class="mt-3 flex flex-wrap items-end justify-between gap-5"><p data-ticket class="ticket font-semibold">{run.code}</p><pre data-result aria-hidden="true" class="text-[16px] leading-tight text-dim max-sm:hidden">{dogArt}</pre></div>}
+          </div>
+        ))
+      }
+    </div>
+    <div data-check-controls hidden class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-[#3b4d51] bg-[#253539] px-4 py-3"><button type="button" data-check-go data-fix={t.fix} data-break={t.break} class="press act font-sans">{t.fix}</button><p data-check-tip data-fix={t.fixTip} data-break={t.breakTip} class="min-w-0 flex-[1_1_220px] font-sans text-[17px] leading-[1.4]">{t.fixTip}</p></div>
+  </div>
+</div>
+
+<script>
+  import "../scripts/check-scene";
+</script>
+
+<style>
+  .screen {
+    overflow: hidden;
+    border: 3px solid #3b4d51;
+    border-radius: 6px;
+    background: repeating-linear-gradient(transparent 0 3px, rgb(255 255 255 / 0.018) 3px 4px) #141d1f;
+    font: 15.5px/1.85 var(--font-mono);
+    box-shadow: 0 0 0 6px #0b1214;
+  }
+  .knob {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #3b4d51;
+  }
+  .runs > * + * {
+    margin-top: 34px;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: 2.4ch minmax(0, 1fr);
+  }
+  [data-line="passed"] span:first-child {
+    color: #8fd3a8;
+  }
+  [data-line="failed"] {
+    color: var(--color-coral-soft);
+  }
+  [data-line="waiting"] {
+    color: var(--color-dim);
+  }
+  .ticket {
+    position: relative;
+    padding: 8px 20px;
+    border: 2px solid #0b1214;
+    background: linear-gradient(90deg, transparent 50%, var(--color-yellow) 50%) 0 0 / 12px 0, var(--color-yellow);
+    color: var(--color-ink);
+    font-size: 21px;
+    letter-spacing: 0.04em;
+    rotate: -1.5deg;
+    outline: 2px dashed rgb(30 43 46 / 0.5);
+    outline-offset: -7px;
+  }
+  .lamp {
+    fill: #56696d;
+  }
+  .blip {
+    stroke: #56696d;
+  }
+  .unit[data-state="passed"] :is(.lamp) {
+    fill: #6fbf8b;
+  }
+  .unit[data-state="passed"] .blip {
+    stroke: #6fbf8b;
+  }
+  .unit[data-state="failed"] .lamp {
+    fill: #e8704f;
+  }
+  .unit[data-state="failed"] .blip {
+    stroke: #e8704f;
+  }
+  .unit[data-state="failed"] .case {
+    fill: #47312b;
+  }
+  .beam,
+  .sparks,
+  .smoke,
+  .caret {
+    visibility: hidden;
+  }
+  .unit[data-state="checking"] .beam {
+    visibility: visible;
+  }
+  .check[data-phase="before"]:has(.unit[data-state="failed"]) .smoke {
+    visibility: visible;
+  }
+  /* With JavaScript the two runs share one screen. */
+  .live .runs {
+    display: grid;
+  }
+  .live .runs > * {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+  .live .run-title,
+  .live:not([data-phase="before"]) [data-run="before"],
+  .live:not([data-phase="after"]) [data-run="after"] {
+    visibility: hidden;
+  }
+  .live .run-title {
+    display: none;
+  }
+  .live :is([data-line], [data-result], [data-ticket]):not(.in) {
+    visibility: hidden;
+  }
+  .live .typing .caret {
+    display: inline-block;
+    visibility: visible;
+    width: 0.6em;
+    height: 1.1em;
+    margin-left: 3px;
+    background: var(--color-yellow);
+    vertical-align: text-bottom;
+  }
+  :global(.motion) .unit[data-state="checking"] .beam {
+    animation: scan 0.5s ease-in-out infinite alternate;
+  }
+  :global(.motion) .unit[data-state="failed"] .lamp {
+    animation: alarm 0.7s steps(1) infinite;
+  }
+  :global(.motion) .unit[data-state="passed"] .blip {
+    stroke-dasharray: 60;
+    animation: beat 1.4s linear infinite;
+  }
+  :global(.motion) .smoke circle {
+    transform-box: fill-box;
+    animation: puff 1.8s ease-out infinite;
+  }
+  :global(.motion) .smoke circle:nth-child(2) { animation-delay: -0.6s; }
+  :global(.motion) .smoke circle:nth-child(3) { animation-delay: -1.2s; }
+  :global(.motion) .check:global(.joined) .sparks {
+    animation: blink 0.6s steps(1);
+  }
+  :global(.motion) .line:global(.in) {
+    animation: print 0.25s ease-out;
+  }
+  :global(.motion) .ticket:global(.in) {
+    animation: ticket 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  :global(.motion) .check[data-phase="after"]:has(.ticket:global(.in)) .bird {
+    animation: flutter 0.5s ease-in-out 3;
+  }
+  @keyframes scan {
+    from { opacity: 0.35; }
+  }
+  @keyframes alarm {
+    50% { fill: #6b3a2d; }
+  }
+  @keyframes beat {
+    from { stroke-dashoffset: 120; }
+  }
+  @keyframes puff {
+    from { opacity: 0.7; transform: translateY(8px) scale(0.5); }
+    to { opacity: 0; transform: translateY(-34px) scale(1.5); }
+  }
+  @keyframes blink {
+    0%, 40%, 80% { visibility: visible; }
+    20%, 60% { visibility: hidden; }
+  }
+  @keyframes print {
+    from { opacity: 0; transform: translateX(-8px); }
+  }
+  @keyframes ticket {
+    from { opacity: 0; transform: translateY(-26px) rotate(-6deg); }
+  }
+  @keyframes flutter {
+    50% { transform: translateY(-12px) rotate(-5deg); }
+  }
+</style>

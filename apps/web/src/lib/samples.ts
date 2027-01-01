@@ -1,7 +1,7 @@
 // Made-up accounts for looking at signed-in pages before the API exists. Only the dev server serves them.
 import type { Me } from "contract";
 
-const member = { bio: null, role: "member" as const, reportsWaiting: 0, bestAnswers: 0 };
+const member = { bio: null, photo: null, joinedAt: "2026-12-31T09:00:00.000Z", role: "member" as const, reportsWaiting: 0, bestAnswers: 0 };
 const rani = { ...member, username: "ranip", displayName: "Rani Putri" };
 const yesterday = new Date(Date.now() - 86_400_000).toISOString();
 const today = new Date(Date.now() - 1_800_000).toISOString();
