@@ -98,3 +98,15 @@ test("every case in the repo is known here", () => {
   for (const one of cases.filter((c) => c.published)) expect(one.debrief, one.slug).toBeDefined();
 });
 
+test("the real site is set up like the one on your laptop, and only answers over https", () => {
+  const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  const { live } = config.env;
+  // Wrangler doesn't copy these to the real site, so they're written down twice.
+  expect(live.ratelimits).toEqual(config.ratelimits);
+  expect(live.secrets).toEqual(config.secrets);
+  expect(Object.keys(live.vars)).toEqual(Object.keys(config.vars));
+  expect(live.vars.ADMIN_GITHUB_IDS).toBe(config.vars.ADMIN_GITHUB_IDS);
+  expect(live.d1_databases[0]).toMatchObject({ binding: "DB", migrations_dir: config.d1_databases[0].migrations_dir });
+  expect(new URL(live.vars.APP_URL).protocol).toBe("https:");
+  expect(new URL(live.vars.APP_URL).pathname).toBe("/");
+});

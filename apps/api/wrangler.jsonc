@@ -27,5 +27,25 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "send_metrics": false,
   "observability": { "enabled": true },
-  "dev": { "port": 8787 }
+  "dev": { "port": 8787 },
+
+  // The real site. What's above counts here too, except databases, limits, vars and secrets. Wrangler wants those again.
+  "env": {
+    "live": {
+      "name": "brokenyard",
+      "workers_dev": true,
+      // One address only, because signing in belongs to that one.
+      "preview_urls": false,
+      "d1_databases": [{ "binding": "DB", "database_name": "brokenyard", "database_id": "d4df146f-a05d-4d97-a805-502d1597b1f3", "migrations_dir": "migrations" }],
+      "ratelimits": [
+        { "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+        { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+      ],
+      "vars": {
+        "APP_URL": "https://brokenyard.stevanusimmanuel.workers.dev",
+        "ADMIN_GITHUB_IDS": "205049021"
+      },
+      "secrets": { "required": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "BETTER_AUTH_SECRET"] }
+    }
+  }
 }

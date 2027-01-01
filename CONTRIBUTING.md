@@ -37,6 +37,10 @@ It makes up its own data, so you can look at every page without an account. Put 
 
 After changing `apps/api/src/db/schema.ts`, run `pnpm --filter api db:generate` and commit the migration it writes.
 
+### The real site
+
+Only the maintainer can do this. `pnpm --filter api release` builds the website, brings the database up to date and puts everything live on Cloudflare. The settings are under `live` in `apps/api/wrangler.jsonc`. The secrets are only at Cloudflare, and `wrangler secret put <name> --env live` changes one.
+
 ## Making a change
 
 1. Fork the repo and create a branch.
