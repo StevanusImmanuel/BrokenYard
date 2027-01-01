@@ -37,3 +37,12 @@ products_load() {
   remove_product
   return $result
 }
+
+# Running isn't enough when something starts, falls over and starts again.
+shop_stays_up() {
+  shop=$(container_for shop) || { because "The shop isn't running. Run docker compose logs shop to see why."; return 1; }
+  wait_for shop_answers || { because "The shop's container is there, but nothing answers on port $PORT."; return 1; }
+  before=$(docker inspect --format '{{ .State.StartedAt }}' "$shop")
+  sleep 3
+  { [ "$(docker inspect --format '{{ .State.StartedAt }}' "$shop")" = "$before" ] && container_for shop >/dev/null; } || { because "It started, but it didn't stay up."; return 1; }
+}

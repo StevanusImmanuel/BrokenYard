@@ -16,9 +16,17 @@ import case06 from "../../../cases/06-database-refuses-to-start/case.yaml";
 import debrief06 from "../../../cases/06-database-refuses-to-start/content/en/debrief.md";
 import case07 from "../../../cases/07-fixed-but-old-version-shows/case.yaml";
 import debrief07 from "../../../cases/07-fixed-but-old-version-shows/content/en/debrief.md";
+import case08 from "../../../cases/08-shop-gives-up-too-early/case.yaml";
+import debrief08 from "../../../cases/08-shop-gives-up-too-early/content/en/debrief.md";
+import case09 from "../../../cases/09-installed-modules-go-missing/case.yaml";
+import debrief09 from "../../../cases/09-installed-modules-go-missing/content/en/debrief.md";
+import case10 from "../../../cases/10-product-photos-wont-upload/case.yaml";
+import debrief10 from "../../../cases/10-product-photos-wont-upload/content/en/debrief.md";
+import case11 from "../../../cases/11-script-docker-cant-find/case.yaml";
+import debrief11 from "../../../cases/11-script-docker-cant-find/content/en/debrief.md";
 import { Refusal } from "./errors";
 
-const files: [file: string, debrief?: string][] = [[case01, debrief01], [case02, debrief02], [case03, debrief03], [case04, debrief04], [case05, debrief05], [case06, debrief06], [case07, debrief07]];
+const files: [file: string, debrief?: string][] = [[case01, debrief01], [case02, debrief02], [case03, debrief03], [case04, debrief04], [case05, debrief05], [case06, debrief06], [case07, debrief07], [case08, debrief08], [case09, debrief09], [case10, debrief10], [case11, debrief11]];
 
 export const cases = files.map(([file, debrief]) => ({ ...caseFile.parse(parse(file)), debrief: debrief ? readDebrief(debrief) : undefined }));
 

@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: opener
+open:
+  title: See it fall over
+  before: The shop should be at
+  after: ". It stops before it has even started."
+where: "The script is `shop/entrypoint.sh`, and `shop/Dockerfile` puts it in the image. After a change in either one, run `docker compose up -d --build`."
+visit:
+  broken: The list for opening the shop is right there, but Docker says it can't find it. So nobody opens up.
+  fixed: Docker can read the list again. The board goes up, and the shop opens.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The shop starts and stays up
+  - Products load from the database
+  - entrypoint.sh still runs, with Linux line endings
+tools:
+  - [docker compose logs shop, Read why the shop stopped]
+  - [cat -v shop/entrypoint.sh, See characters that are normally invisible]
+  - [docker compose ps -a, "See every container, stopped ones too"]
+  - [docker compose up -d --build, Make the image again and apply your changes]
+words:
+  - [Entrypoint, "The first thing that runs when a container starts."]
+  - [Shebang, "The first line of a script. It starts with #! and names the program that runs it."]
+  - [Line ending, "The invisible character, or two, at the end of every line."]
+  - [Build, "Turn your code into an image."]

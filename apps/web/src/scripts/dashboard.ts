@@ -15,6 +15,7 @@ const one = <T extends HTMLElement>(selector: string, inside: ParentNode = page)
 const cases = JSON.parse(page.dataset.cases ?? "[]") as BenchCase[];
 const rail = one("[data-rail]");
 const picks = all<HTMLButtonElement>("[data-pick]", rail);
+const levelButtons = all<HTMLButtonElement>("[data-level-button]");
 const bench = one("[data-bench]");
 const slot = one("[data-slot]");
 const order = one("[data-order]");
@@ -94,6 +95,20 @@ function settle(is: Standing) {
   setMood(({ soon: "sniffing", new: "waiting", in_progress: "puzzled", solved: "happy", gave_up: "puzzled" } as const)[is]);
 }
 
+/** Hangs the cases of one level on the rail. */
+function showLevel(level: string) {
+  for (const button of levelButtons) button.setAttribute("aria-pressed", String(button.dataset.levelButton === level));
+  for (const spot of all("[data-level]", rail)) spot.hidden = spot.dataset.level !== level;
+  rail.scrollLeft = 0;
+}
+for (const button of levelButtons) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    showLevel(button.dataset.levelButton ?? "");
+    replay(one("ul", rail), "switched");
+  });
+}
+
 async function pick(id: string) {
   const item = cases.find((c) => c.id === id);
   const button = picks.find((b) => b.dataset.pick === id);
@@ -101,6 +116,7 @@ async function pick(id: string) {
   const is = standing(item, progress);
   writeOrder(item, is);
   setMood("waiting");
+  if (button.closest<HTMLElement>("[data-level]")!.hidden) showLevel(item.level);
 
   // On a phone the rail scrolls sideways, so bring the case into view first.
   rail.scrollLeft = button.offsetLeft + button.offsetWidth / 2 - rail.clientWidth / 2;
@@ -119,10 +135,11 @@ rail.addEventListener("click", (e) => {
 // Arrow keys walk along the rail.
 rail.addEventListener("keydown", (e) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  const at = picks.indexOf(document.activeElement as HTMLButtonElement);
+  const here = picks.filter((button) => !button.closest<HTMLElement>("[data-level]")!.hidden);
+  const at = here.indexOf(document.activeElement as HTMLButtonElement);
   if (!step || at < 0) return;
   e.preventDefault();
-  picks[at + step]?.focus();
+  here[at + step]?.focus();
 });
 
 function writeRail() {
@@ -131,6 +148,10 @@ function writeRail() {
     const is = standing(item, progress);
     button.dataset.standing = is;
     one("[data-status]", button).textContent = t.rail.status[is];
+  }
+  for (const button of levelButtons) {
+    const mine = cases.filter((item) => item.level === button.dataset.levelButton);
+    one("[data-level-count]", button).textContent = fill(t.rail.done, { n: mine.filter((item) => standing(item, progress) === "solved").length, total: mine.length });
   }
   rail.inert = false;
 }
@@ -144,7 +165,7 @@ function writeProgress() {
     solved,
     total: cases.length,
     open: cases.filter((item) => item.published).length,
-    soon: count("soon"),
+    soon: en.landing.cases.levels.flatMap((level) => level.titles).length - count("new", "in_progress", "solved", "gave_up"),
     hints: progress.reduce((sum, p) => sum + p.hintsOpened, 0),
   });
   one("[data-gauge]").style.setProperty("--done", String(solved / cases.length));

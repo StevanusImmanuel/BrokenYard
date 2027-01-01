@@ -1,0 +1,30 @@
+name: brokenyard-08
+
+services:
+  shop:
+    build: ./shop
+    restart: on-failure
+    ports:
+      - "127.0.0.1:8080:3000"
+    environment:
+      NEEDS_DATABASE: "yes"
+      DB_HOST: db
+      DB_USER: shop
+      DB_PASSWORD: not-a-real-password
+      DB_NAME: shop
+    depends_on:
+      - db
+    labels:
+      brokenyard.role: shop
+
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: not-a-real-password
+      POSTGRES_DB: shop
+    volumes:
+      # Restores the database the first time it starts. With all our orders in it, that takes a while.
+      - ./database/products.sql:/docker-entrypoint-initdb.d/products.sql:ro
+    labels:
+      brokenyard.role: database

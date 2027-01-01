@@ -1,0 +1,10 @@
+id: "11"
+slug: script-docker-cant-find
+title: The script is there, but Docker can't find it
+level: intermediate
+topics: [line endings]
+hints: 3
+salt: corner-shop-11
+published: true
+startsBroken: true
+windowsEndings: [shop/entrypoint.sh]

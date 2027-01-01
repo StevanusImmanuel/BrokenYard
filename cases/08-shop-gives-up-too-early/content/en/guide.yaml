@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: warmup
+open:
+  title: Look at what's left
+  before: The shop should be at
+  after: ". It quit right after it started, while the database was still busy."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: The shop knocked once, the database was still warming up, and the shop went home for good.
+  fixed: The shop gives the database the time it needs, and then it opens.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - One start from scratch brings everything up
+  - Products load from the database
+  - The backup is still restored first
+tools:
+  - [docker compose ps -a, "See every container, stopped ones too"]
+  - [docker compose logs --timestamps, Read both logs with the time in front]
+  - [docker compose down -v, "Remove everything, the data too"]
+  - [docker compose up -d, Start from scratch and apply your changes]
+words:
+  - [Health check, "A command Docker runs again and again to see if a container is ready."]
+  - [depends_on, "Says which service has to start before this one."]
+  - [Restart policy, "What Docker does when a container stops by itself."]
+  - [Compose, "Starts a group of containers together, from one file."]

@@ -12,8 +12,8 @@ const group = (page: Page, name: string) => page.locator(`[data-group=${name}] h
 test("every badge hangs in one place, sorted by how close it is", async ({ page }) => {
   await open(page, samples.done!);
   await expect(group(page, "yours")).toHaveText(["First Bolt"]);
-  await expect(group(page, "reach")).toHaveText(["Hands Dirty", "Basics Done", "No Peeking", "Good Neighbor"]);
-  await expect(group(page, "later")).toHaveText(["Halfway There", "Past the Middle", "Night Shift", "Workshop Chief"]);
+  await expect(group(page, "reach")).toHaveText(["Hands Dirty", "Basics Done", "No Peeking", "Good Neighbor", "Halfway There"]);
+  await expect(group(page, "later")).toHaveText(["Past the Middle", "Night Shift", "Workshop Chief"]);
   await expect(page.locator("[data-badge=first-bolt]")).toContainText("Yours since");
   await expect(page.locator("[data-badge=hands-dirty]")).toContainText("1 of 5");
   await expect(page.locator("[data-badge=no-peeking]")).toContainText("0 of 5");

@@ -3,10 +3,11 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
 import pg from "pg";
-import { homePage, missingPage, noProductsPage, officePage, productsPage, throughNginx, withVersion } from "./pages.js";
+import { homePage, missingPage, noProductsPage, officePage, photosPage, productsPage, throughNginx, withVersion } from "./pages.js";
+import { listPhotos, readPhoto, savePhoto } from "./photos.js";
 import { VERSION } from "./settings.js";
 
-const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE } = process.env;
+const { HOST = "0.0.0.0", PORT = "3000", DB_HOST, DB_PORT = "5432", DB_USER, DB_PASSWORD, DB_NAME, TEAM_CAN_ADD, SHOW_VERSION, OFFICE, PHOTOS, NEEDS_DATABASE } = process.env;
 /** The admin panel is this same app, with another front page. */
 const name = OFFICE === "yes" ? "admin panel" : "shop";
 const database = `${DB_HOST}:${DB_PORT}`;
@@ -30,7 +31,17 @@ async function addProduct(form) {
   return { status: 303, type: "text/plain", body: "", location: "/products" };
 }
 
+/** Saves a photo and goes back to the others. A problem with the folder shows up in the log. */
+async function addPhoto(request) {
+  const isPhoto = await savePhoto(request);
+  if (isPhoto) return { status: 303, type: "text/plain", body: "", location: "/photos" };
+  return html(400, photosPage(await listPhotos(), { title: "That didn't work.", body: "Use a PNG, JPEG or WebP of up to 5 MB." }));
+}
+
 async function answer(path) {
+  if (PHOTOS && path === "/photos") return html(200, photosPage(await listPhotos()));
+  const photo = PHOTOS && path.startsWith("/photos/") && (await readPhoto(path.slice(8)));
+  if (photo) return photo;
   switch (path) {
     case "/": {
       if (OFFICE !== "yes") return html(200, homePage());
@@ -62,6 +73,27 @@ function explain(error) {
   return meaning ? `${code}, ${meaning}` : (code ?? error.message);
 }
 
+const explainFile = (error) => {
+  const meaning = { EACCES: "the shop isn't allowed to", EROFS: "it's read-only", ENOENT: "there's no such folder" }[error.code];
+  return meaning ? `${error.code}, ${meaning}` : error.message;
+};
+
+function troubleWith(path) {
+  if (path === "/health") return { status: 503, type: "text/plain", body: "no database" };
+  if (path.startsWith("/photos")) return html(500, photosPage([], { title: "Error 500.", body: "The shop couldn't save that photo. Its logs say why." }));
+  return html(500, noProductsPage());
+}
+
+// Some shops would rather not open at all than open without products.
+if (NEEDS_DATABASE === "yes") {
+  try {
+    await pool.query("SELECT 1 FROM products");
+  } catch (error) {
+    console.error(`Can't reach the database at ${database} (${explain(error)}). Giving up.`);
+    process.exit(1);
+  }
+}
+
 createServer(async (request, response) => {
   const path = new URL(request.url, "http://shop").pathname;
   // The pages ask for these all the time, and that would bury the lines you're looking for.
@@ -69,15 +101,16 @@ createServer(async (request, response) => {
   let reply;
   try {
     const adding = request.method === "POST" && path === "/products" && TEAM_CAN_ADD === "yes";
-    reply = adding ? await addProduct(new URLSearchParams(await text(request))) : await answer(path);
+    if (request.method === "POST" && path === "/photos" && PHOTOS) reply = await addPhoto(request);
+    else reply = adding ? await addProduct(new URLSearchParams(await text(request))) : await answer(path);
   } catch (error) {
-    if (!isNoise) console.error(`Can't reach the database at ${database} (${explain(error)})`);
-    reply = path === "/health" ? { status: 503, type: "text/plain", body: "no database" } : html(500, noProductsPage());
+    if (!isNoise) console.error(path.startsWith("/photos") ? `Can't save or read photos in ${PHOTOS} (${explainFile(error)})` : `Can't reach the database at ${database} (${explain(error)})`);
+    reply = troubleWith(path);
   }
   if (reply.type === "text/html" && request.headers["x-forwarded-for"]) reply.body = throughNginx(reply.body);
   if (reply.type === "text/html" && SHOW_VERSION === "yes") reply.body = withVersion(reply.body);
   if (!isNoise) console.log(`${request.method} ${path} ${reply.status}`);
-  response.writeHead(reply.status, { "content-type": `${reply.type}; charset=utf-8`, ...(reply.location && { location: reply.location }) }).end(reply.body);
+  response.writeHead(reply.status, { "content-type": reply.type.startsWith("image/") ? reply.type : `${reply.type}; charset=utf-8`, ...(reply.location && { location: reply.location }) }).end(reply.body);
 }).listen(Number(PORT), HOST, () => console.log(`The ${name} is open at ${HOST}, port ${PORT}. Its database should be at ${database}.`));
 
 // Docker sends this when it stops the container. Leaving right away saves ten seconds of waiting.

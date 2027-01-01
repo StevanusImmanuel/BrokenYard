@@ -11,12 +11,12 @@ async function open(page: Page, account: Me) {
 const row = (page: Page, id: string) => page.locator(`[data-case-row="${id}"]`);
 const next = (page: Page) => page.locator("[data-next]");
 
-test("a first visit points at case 01, and every case in the first set can be opened", async ({ page }) => {
+test("a first visit points at case 01, and every case that exists can be opened", async ({ page }) => {
   await open(page, samples.first!);
   await expect(next(page)).toContainText("Start here");
   await expect(next(page).getByRole("link")).toHaveAttribute("href", "/app/cases/shop-down-after-update");
   await expect(row(page, "01")).toContainText("Not started");
-  await expect(page.locator("[data-case-row]").getByRole("link")).toHaveCount(7);
+  await expect(page.locator("[data-case-row] a[data-action]")).toHaveCount(11);
   await expect(page.getByText("0 of 7 fixed")).toBeVisible();
 });
 
@@ -28,14 +28,24 @@ test("a case in progress comes first", async ({ page }) => {
   await expect(page).toHaveURL("/app/cases/shop-down-after-update");
 });
 
-test("with everything fixed, it says so", async ({ page }) => {
+test("with everything fixed, it says what comes next", async ({ page }) => {
   const [shop] = samples.done!.progress;
-  await open(page, { ...samples.done!, progress: ["01", "02", "03", "04", "05", "06", "07"].map((caseId) => ({ ...shop!, caseId })) });
+  await open(page, { ...samples.done!, progress: Array.from({ length: 11 }, (_, i) => String(i + 1).padStart(2, "0")).map((caseId) => ({ ...shop!, caseId })) });
   await expect(page.getByText("You've fixed every case that's open")).toBeVisible();
-  await expect(page.getByText("That's the whole first set.")).toBeVisible();
+  await expect(page.getByText("Case 12 is being built.")).toBeVisible();
   await expect(next(page)).toBeHidden();
   await expect(page.getByText("7 of 7 fixed")).toBeVisible();
+  await expect(page.getByText("4 of 4 fixed")).toBeVisible();
   await expect(row(page, "01")).toContainText("Fixed");
+});
+
+test("the container your next case is in opens by itself", async ({ page }) => {
+  const [shop] = samples.done!.progress;
+  await open(page, { ...samples.done!, progress: ["01", "02", "03", "04", "05", "06", "07"].map((caseId) => ({ ...shop!, caseId })) });
+  await expect(page.locator("[data-container=intermediate]")).toHaveAttribute("data-doors", "open");
+  await expect(row(page, "08").getByRole("link")).toBeVisible();
+  await expect(page.locator("[data-container=advanced]")).toHaveAttribute("data-doors", "shut");
+  await expect(next(page).getByRole("link")).toHaveAttribute("href", "/app/cases/shop-gives-up-too-early");
 });
 
 test("the harder containers open and close", async ({ page }) => {

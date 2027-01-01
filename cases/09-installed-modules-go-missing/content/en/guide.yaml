@@ -1,0 +1,28 @@
+# What the case page shows next to the story. Backticks become code.
+scene: cover
+open:
+  title: See it fall over
+  before: The shop should be at
+  after: ". It stops right after it starts."
+where: The whole setup is described in `docker-compose.yml`. Open it in any text editor, change what's wrong, and save.
+visit:
+  broken: The folder from the laptop slid in front of the shelf. The shop can't find its packages, so it closed.
+  fixed: The shop can reach everything on its shelf, packages included.
+parts:
+  - { kind: folder, name: Your laptop, detail: The shop folder }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: database, name: The database, detail: A PostgreSQL container }
+checks:
+  - The shop starts and stays up
+  - Products load from the database
+  - Nothing is installed on your laptop
+tools:
+  - [docker compose logs shop, Read why the shop stopped]
+  - [docker run --rm brokenyard-09-shop ls, Look inside the image on its own]
+  - [docker compose run --rm --no-deps shop ls, Look again the way Compose starts it]
+  - [docker compose up -d, Apply a change you made]
+words:
+  - [Bind mount, "A folder on your laptop that shows up inside a container."]
+  - [Volume, "Storage that lives outside a container. Docker looks after it."]
+  - [node_modules, "The folder where npm puts the packages an app needs."]
+  - [Image, "The packaged app that a container starts from."]

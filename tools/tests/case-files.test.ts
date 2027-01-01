@@ -23,7 +23,8 @@ describe.each(published)("%s", (folder) => {
     const names = Object.keys(files);
     expect(names).toEqual(expect.arrayContaining(["yard", "README.txt", "docker-compose.yml", "shop/server.js", ".brokenyard/case", ".brokenyard/check.sh", ".brokenyard/original/docker-compose.yml"]));
     expect(names.join("\n")).not.toMatch(/solution|shortcut|debrief|hints|node_modules/);
-    for (const [name, content] of Object.entries(files)) expect(Buffer.from(content).includes("\r"), name).toBe(false);
+    const { windowsEndings } = caseFile.parse(parse(read(`cases/${folder}/case.yaml`)));
+    for (const [name, content] of Object.entries(files)) expect(Buffer.from(content).includes("\r"), name).toBe(windowsEndings.includes(name.replace(".brokenyard/original/", "")));
   });
 
   test("the same files always make the same ZIP, and it stays small", async () => {
@@ -54,7 +55,7 @@ describe.each(published)("%s", (folder) => {
 test("the shop's image is pinned, and the script stays out of everything else", () => {
   expect(read("cases/_shared/shop/Dockerfile")).toMatch(/^FROM \S+@sha256:[\da-f]{64}$/m);
   const code = ["tools/yard", "cases/_shared/checks.sh", ...published.map((folder) => `cases/${folder}/check.sh`)].map((path) => read(path).replace(/^\s*#.*$/gm, "")).join("\n");
-  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -|\bwget\b|https:/);
+  expect(code).not.toMatch(/\bsudo\b|\bprune\b|(?<!volume |image )\brm -(?!r shop\/node_modules)|\bwget\b|https:/);
   expect(code.match(/http:\/\/[^/:$"]+/g)).toEqual(expect.arrayContaining(["http://127.0.0.1"]));
   expect(new Set(code.match(/http:\/\/[\w.]+/g))).toEqual(new Set(["http://127.0.0.1", "http://localhost"]));
 });

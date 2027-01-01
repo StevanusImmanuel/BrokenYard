@@ -33,9 +33,15 @@ async function readFolder(folder: string, as = ""): Promise<Files> {
 /** `repo` is the folder of the whole project, and `folder` is one in cases/, like "01-shop-down-after-update". */
 export async function caseFiles(repo: string, folder: string): Promise<Files> {
   const home = join(repo, "cases", folder);
-  const { id, slug, title, salt, startsBroken, otherPorts } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
+  const { id, slug, title, salt, startsBroken, otherPorts, windowsEndings } = caseFile.parse(parse(await readFile(join(home, "case.yaml"), "utf8")));
   const { open } = guide.parse(parse(await readFile(join(home, "content/en/guide.yaml"), "utf8")));
   const broken = { ...(await readFolder(join(repo, "cases/_shared/shop"), "shop/")), ...(await readFolder(join(repo, "cases/_shared/database"), "database/")), ...(await readFolder(join(home, "broken"))) };
+
+  for (const path of windowsEndings) {
+    const content = broken[path];
+    if (!content) throw new Error(`cases/${folder} has no ${path}`);
+    broken[path] = new TextEncoder().encode(new TextDecoder().decode(content).replaceAll("\n", "\r\n"));
+  }
 
   const files: Files = {
     ...broken,

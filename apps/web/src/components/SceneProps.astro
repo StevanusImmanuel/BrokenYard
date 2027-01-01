@@ -1,0 +1,114 @@
+---
+import type { Guide } from "contract/case-content";
+import en from "../i18n/en.json";
+
+/** What only one case needs in the drawing of the system. Goes inside the SVG of SystemScene. */
+interface Props {
+  play: Guide["scene"];
+}
+const { play } = Astro.props;
+const t = en.casePage.scene;
+---
+
+{
+  play === "warmup" && (
+    <g>
+      {/* How far the database is with its backup. */}
+      <path d="M766 84h108v22H766z" />
+      <path data-loaded d="M770 88h100v14H770z" fill="#F0B92D" stroke="none" />
+      <path d="M766 84h108v22H766z" fill="none" />
+    </g>
+  )
+}
+{
+  play === "cover" && (
+    <g>
+      {/* The shop with its front open, so you can see the shelf. */}
+      <path d="M430 150h152v104H430z" class="behind" />
+      <path d="M430 202h152" stroke-width="5" />
+      <path d="M442 170h30v32h-30z" fill="#7FB4DC" /><path d="M480 178h38v24h-38z" fill="#F0B92D" /><path d="M528 166h42v36h-42z" fill="#8FB8A6" />
+      <g class="parcels"><path d="M446 218h56v36h-56z" fill="#DDAE74" /><path d="M474 218v14M446 232h56" stroke-width="2.4" fill="none" /><path d="M512 224h54v30h-54z" fill="#DDAE74" /><path d="M539 224v12M512 236h54" stroke-width="2.4" fill="none" /></g>
+      <g data-folder>
+        <path d="M-80-50h54l14 16h92v94h-160z" fill="#E8704F" /><path d="M-80-16H80" fill="none" />
+        <text y="32" text-anchor="middle" font-size="34" font-weight="700" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.cover.folder}</text>
+      </g>
+    </g>
+  )
+}
+{
+  play === "photos" && (
+    <g>
+      <path d="M770 112h108v150H770z" fill="#DDAE74" /><path d="M762 100h124v14H762z" fill="#B98548" /><path d="M756 184h14v24h-14z" fill="#1E2B2E" />
+      <path d="M780 124h88v128h-88z" class="behind" /><path d="M780 190h88" />
+      <g data-kept class="kept"><path d="M800 142h48v42h-48z" /><path d="M805 147h38v26h-38z" fill="#7FB4DC" /><path d="M805 173l12-14 9 9 6-7 11 12z" fill="#2F6F5A" /></g>
+      <g class="doors"><path d="M780 124h44v128h-44zM824 124h44v128h-44z" fill="#C3DBE8" /><path d="M816 178v18M832 178v18" stroke-width="5" /></g>
+      <g class="lock"><path d="M810 194h28v24h-28z" fill="#F0B92D" /><path d="M815 194v-8c0-12 18-12 18 0v8" fill="none" stroke-width="5" /><circle cx="824" cy="206" r="2.5" fill="#1E2B2E" /></g>
+      <g data-photo class="photo"><path d="M-20-22h40v44h-40z" /><path d="M-15-17h30v25h-30z" fill="#7FB4DC" /><path d="M-15 8l10-12 7 7 5-5 8 10z" fill="#2F6F5A" /><circle cx="6" cy="-9" r="3.5" fill="#F0B92D" /></g>
+    </g>
+  )
+}
+{
+  play === "opener" && (
+    <g>
+      <path d="M310 158h10v104h-10z" fill="#DDAE74" /><path d="M272 66h86v98h-86z" fill="#DDAE74" />
+      <text x="315" y="85" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1" font-family="var(--font-display)" fill="#1E2B2E" stroke="none">{t.opener.list}</text>
+      <path d="M282 92h66v64h-66z" /><path d="M292 106h8M292 122h8M292 138h8" stroke-width="5" stroke="#E8704F" /><path d="M308 106h30M308 122h24M308 138h28" stroke="#A9B6B1" stroke-width="4" />
+      <g class="board"><path d="M428 224h92v26h-92z" fill="#F0B92D" transform="rotate(-3 474 237)" /><path d="M440 237h20M468 237h40" stroke-width="5" transform="rotate(-3 474 237)" /></g>
+      <g data-worker class="worker">
+        <circle r="16" /><path d="M-17-5c0-20 34-20 34 0z" fill="#2B62C4" /><path d="M10-5h14" stroke-width="4" /><circle cx="-5" cy="2" r="1.6" fill="#1E2B2E" /><circle cx="5" cy="2" r="1.6" fill="#1E2B2E" />
+        <path class="smile" d="M-5 8c3 3 7 3 10 0" fill="none" /><path class="frown" d="M-5 11c3-4 7-4 10 0" fill="none" />
+        <g class="huh"><path d="M14-54h32v28H30l-8 8v-8h-8z" /><text x="30" y="-33" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--font-display)" fill="#A03A1C" stroke="none">?</text></g>
+      </g>
+    </g>
+  )
+}
+
+<style>
+  .behind {
+    fill: #35474b;
+    transition: fill 0.3s 0.5s;
+  }
+  :global([data-fixed]) .behind {
+    fill: #ffe39a;
+  }
+  .kept,
+  .photo,
+  .worker,
+  .huh,
+  .board {
+    visibility: hidden;
+  }
+  .photo:global(.out),
+  .worker:global(.out),
+  .worker:global(.lost) .huh {
+    visibility: visible;
+  }
+  .kept:global(.in),
+  :global([data-fixed]) .board {
+    visibility: visible;
+  }
+  .worker:global(.lost) .smile,
+  .worker:not(:global(.lost)) .frown {
+    display: none;
+  }
+  /* Unlocked: the doors swing flat against the sides. */
+  .doors path {
+    transform-box: fill-box;
+    transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1) 0.3s;
+  }
+  .doors path:nth-child(1) {
+    transform-origin: 0 50%;
+  }
+  :global([data-fixed]) .doors,
+  :global([data-fixed]) .lock {
+    visibility: hidden;
+    transition: visibility 0s 0.5s;
+  }
+  :global(.bump) .lock {
+    animation: rattle 0.35s;
+  }
+  @keyframes rattle {
+    25%, 75% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+  }
+</style>

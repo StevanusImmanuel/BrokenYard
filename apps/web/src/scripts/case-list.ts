@@ -12,6 +12,8 @@ const all = <T extends HTMLElement>(selector: string) => [...page.querySelectorA
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
 const cases = JSON.parse(page.dataset.cases ?? "[]") as BenchCase[];
 
+/** Opens or shuts the container of a level. Only the ones with a shutter. */
+const flips = new Map<string, () => void>();
 for (const button of all("[data-doors-button]")) {
   const box = button.closest<HTMLElement>("[data-container]")!;
   const flip = shutterOf(box);
@@ -20,6 +22,7 @@ for (const button of all("[data-doors-button]")) {
     button.setAttribute("aria-expanded", String(open));
     button.textContent = (open ? button.dataset.shut : button.dataset.open) ?? "";
   };
+  flips.set(box.dataset.container ?? "", toggle);
   button.addEventListener("click", toggle);
   // The shutter looks like something you'd pull up, so you can.
   for (const door of box.querySelectorAll("[data-shutter], [data-padlock]")) door.addEventListener("click", toggle);
@@ -28,10 +31,10 @@ for (const button of all("[data-doors-button]")) {
 try {
   const me = await getMe();
   showAccount(me);
-  let fixed = 0;
+  const fixed: Record<string, number> = {};
   for (const item of cases) {
     const is = standing(item, me.progress);
-    if (is === "solved") fixed += 1;
+    fixed[item.level] = (fixed[item.level] ?? 0) + (is === "solved" ? 1 : 0);
     const row = one(`[data-case-row="${item.id}"]`);
     row.dataset.standing = is;
     const best = me.progress.find((p) => p.caseId === item.id)?.bestMs;
@@ -41,7 +44,9 @@ try {
     link.textContent = t.action[is];
     link.setAttribute("aria-label", fill(t.actionLabel, { action: t.action[is], id: item.id, title: item.title }));
   }
-  one("[data-container=beginner] [data-count]").textContent = fill(t.fixed, { n: fixed, total: cases.length });
+  for (const [level, n] of Object.entries(fixed)) {
+    one(`[data-container=${level}] [data-count]`).textContent = fill(t.fixed, { n, total: cases.filter((item) => item.level === level).length });
+  }
 
   const { mood, item } = whatsOnTheBench(cases, me.progress);
   const dog = one("[data-grep]");
@@ -50,8 +55,8 @@ try {
   if (mood === "done" || !item) {
     one("[data-next]").hidden = true;
     one("[data-all-done]").hidden = false;
-    const coming = cases.find((c) => !c.published);
-    one("[data-done-body]").textContent = coming ? fill(t.next.doneBody, { id: coming.id }) : t.next.allDone;
+    const all = en.landing.cases.levels.flatMap((level) => level.titles).length;
+    one("[data-done-body]").textContent = cases.length < all ? fill(t.next.doneBody, { id: String(cases.length + 1).padStart(2, "0") }) : t.next.allDone;
     one("[aria-labelledby=next]").removeAttribute("aria-labelledby");
   } else {
     one("[data-next-label] span").textContent = t.next[mood];
@@ -61,6 +66,8 @@ try {
     link.href = links.case(item.slug);
     for (const icon of all("[data-item]")) icon.hidden = icon.dataset.item !== item.id;
     one("[data-next]").classList.add("arrived");
+    // No need to look for it: the container your next case is in rolls up by itself.
+    flips.get(item.level)?.();
   }
 } catch {
   one("[data-trouble]").hidden = false;

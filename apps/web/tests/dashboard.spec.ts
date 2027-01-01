@@ -34,7 +34,7 @@ test("a solved case leaves a lesson, a badge and a line in the log", async ({ pa
   await page.goto("/app");
   await expect(page.locator("[data-notes]")).toContainText("Inside a container, localhost means that container.");
   await expect(page.getByText("It's yours")).toBeVisible();
-  await expect(page.getByText("1 of 7", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("1 of 11", { exact: true }).first()).toBeVisible();
   await expect(page.locator("[data-log] li")).toHaveText([/You earned First Bolt/, /You fixed case 01/, /You started case 01/]);
   await expect(page.locator("[data-part][data-on]")).toHaveCount(1);
 });
@@ -47,7 +47,7 @@ test("a case you gave up on says so, and doesn't count as fixed", async ({ page 
   // Case 02 is next on the bench, but this one is still on the rail.
   await page.locator('[data-pick="01"]').click();
   await expect(page.getByRole("link", { name: "Try it yourself" })).toBeVisible();
-  await expect(page.getByText("0 of 7", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("0 of 11", { exact: true }).first()).toBeVisible();
 });
 
 const onRail = (page: Page, id: string) => page.locator(`[data-pick="${id}"]`);
@@ -90,6 +90,31 @@ test("the rail works with the arrow keys", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Work order 02")).toBeVisible();
+});
+
+test("the other level hangs on the rail once you pick it", async ({ page }) => {
+  await answer(page, samples.going!);
+  await page.goto("/app");
+  await expect(onRail(page, "01")).toHaveAttribute("aria-pressed", "true");
+  await expect(onRail(page, "08")).toBeHidden();
+  const harder = page.getByRole("button", { name: "Intermediate 0 of 4" });
+  await harder.click();
+  await expect(harder).toHaveAttribute("aria-pressed", "true");
+  await expect(onRail(page, "01")).toBeHidden();
+  await onRail(page, "08").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(onRail(page, "08")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Work order 09")).toBeVisible();
+});
+
+test("the rail starts at the level you're on", async ({ page }) => {
+  const [shop] = samples.going!.progress;
+  await answer(page, { ...samples.going!, progress: [{ ...shop!, caseId: "10" }] });
+  await page.goto("/app");
+  await expect(onRail(page, "10")).toBeVisible();
+  await expect(onRail(page, "10")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("with motion turned down, the case is on the bench right away", async ({ page }) => {

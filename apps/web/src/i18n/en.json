@@ -559,7 +559,9 @@
         "in_progress": "On it",
         "solved": "Fixed",
         "gave_up": "Seen"
-      }
+      },
+      "levels": "Pick a level",
+      "done": "{n} of {total}"
     },
     "order": {
       "heading": "Work order {id}",
@@ -591,7 +593,7 @@
     "progress": {
       "heading": "How the yard's doing",
       "of": "{solved} of {total}",
-      "unit": "beginner cases fixed",
+      "unit": "cases fixed",
       "open": "Open now",
       "soon": "Being built",
       "hints": "Hints opened"
@@ -655,6 +657,28 @@
         "sending": "Swapping the shop…",
         "body": "The new code is pinned to the post, and it's version 1.1. Take the shop down, bring it back up, and see which version you get.",
         "code": "CODE"
+      },
+      "warmup": {
+        "send": "Boot the server",
+        "sending": "Booting…",
+        "body": "The server starts both of them at the same moment. The database has a big backup to restore first. Boot it and watch who's ready when."
+      },
+      "cover": {
+        "send": "Start the shop",
+        "sending": "Starting…",
+        "body": "Everything the shop needs is on the shelf behind the counter. Start it and see what the folder from your laptop does.",
+        "folder": "shop"
+      },
+      "photos": {
+        "send": "Upload a photo",
+        "sending": "On its way…",
+        "body": "Photos go to the shop, and the shop puts them in a cupboard of its own. Send one and see how far it gets."
+      },
+      "opener": {
+        "send": "Open the shop",
+        "sending": "Opening…",
+        "body": "Before the shop opens, someone goes through the list on the post. Try to open it and see what happens there.",
+        "list": "TO DO"
       }
     },
     "laptop": {
@@ -944,7 +968,7 @@
       "Advanced": "The kind that wakes people up at night."
     },
     "fixed": "{n} of {total} fixed",
-    "later": "{n} cases, later on",
+    "later": "{n} cases, being built",
     "look": "Look inside",
     "shut": "Roll it down",
     "range": "{first} to {last}",

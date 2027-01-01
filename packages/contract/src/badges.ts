@@ -13,6 +13,7 @@ const BASICS = ["01", "02", "03", "04", "05", "06", "07"];
 const rules = {
   "first-bolt": (solves: Solve[]) => solves.length >= 1,
   "hands-dirty": (solves: Solve[]) => solves.length >= 5,
+  "halfway-there": (solves: Solve[]) => solves.length >= 10,
   "basics-done": (solves: Solve[]) => BASICS.every((id) => solves.some((one) => one.caseId === id)),
   "no-peeking": (solves: Solve[]) => solves.filter(withoutPeeking).length >= 5,
   "good-neighbor": (_: Solve[], bestAnswers: number) => bestAnswers >= 3,

@@ -1,0 +1,29 @@
+# What the case page shows next to the story. Backticks become code.
+scene: photos
+open:
+  title: Upload a photo
+  before: The shop is at
+  after: ". Go to Photos and try to add one. Any picture will do."
+where: "`docker-compose.yml` says what runs, and `shop/Dockerfile` says how the shop's image is made. After a change in the Dockerfile, run `docker compose up -d --build`."
+visit:
+  broken: The shop took the photo to the cupboard, but it isn't allowed to open it. So the photo came back.
+  fixed: The cupboard belongs to the shop now, so the photo goes in and stays there.
+parts:
+  - { kind: browser, name: Your browser, detail: "localhost:8080" }
+  - { kind: shop, name: The shop, detail: A Node.js container }
+  - { kind: folder, name: The photos, detail: A Docker volume }
+checks:
+  - A photo uploads and opens again
+  - The photo is still there in a new container
+  - The shop doesn't run as root
+  - The photos folder isn't open to everyone
+tools:
+  - [docker compose logs shop, Read what the shop is saying]
+  - [docker compose exec shop id, See which user the shop is]
+  - [docker compose exec shop ls -ln /data, See who owns a folder]
+  - [docker compose up -d --build, Make the image again and apply your changes]
+words:
+  - [root, "The user who is allowed to do everything."]
+  - [Owner, "Every file and folder belongs to a user. Others can often look, but not change it."]
+  - [Dockerfile, "The recipe for an image, one step per line."]
+  - [Volume, "Storage that lives outside a container. Docker looks after it."]

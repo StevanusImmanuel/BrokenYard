@@ -18,6 +18,8 @@ export const caseFile = z.strictObject({
   startsBroken: z.boolean().default(false),
   /** Ports on the laptop that have to be free, next to 8080. */
   otherPorts: z.array(z.int()).default([]),
+  /** Files that have to arrive with Windows line endings. They're kept with normal ones in here, so nothing can undo it. */
+  windowsEndings: z.array(z.string()).default([]),
 });
 export type CaseFile = z.infer<typeof caseFile>;
 

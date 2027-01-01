@@ -29,3 +29,9 @@ test("three best answers earn Good Neighbor, without solving anything", () => {
   expect(earnedBadges([], 2)).toEqual([]);
   expect(earnedBadges([], 3)).toEqual(["good-neighbor"]);
 });
+
+test("ten solves are Halfway There", () => {
+  const ten = Array.from({ length: 10 }, (_, i) => ({ caseId: String(i + 1).padStart(2, "0"), hintsOpened: 1, gaveUp: false }));
+  expect(earnedBadges(ten.slice(1))).not.toContain("halfway-there");
+  expect(earnedBadges(ten)).toContain("halfway-there");
+});

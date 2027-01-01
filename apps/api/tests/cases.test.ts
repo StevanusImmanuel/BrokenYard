@@ -22,7 +22,7 @@ test("starting a case gives a code, and the same one every time", async () => {
 
 test("cases that aren't ready, or don't exist, can't be started", async () => {
   const rani = await signIn("rani");
-  for (const id of ["08", "99", "nope"]) expect(await errorOf(rani(`/api/cases/${id}/session`, { method: "POST" })), id).toBe("NOT_FOUND");
+  for (const id of ["12", "99", "nope"]) expect(await errorOf(rani(`/api/cases/${id}/session`, { method: "POST" })), id).toBe("NOT_FOUND");
   expect(await errorOf(submit(rani, "K01-AAAA-AAAA"))).toBe("NOT_FOUND");
 });
 
@@ -211,7 +211,7 @@ test("the wall fills up along the way, and looking at the answer isn't No Peekin
     earned.rani.push(await solveAs(rani, id));
     earned.peeker.push(await solveAs(peeker, id));
   }
-  expect(earned.rani).toEqual([["first-bolt"], [], [], [], ["hands-dirty", "no-peeking"], [], ["basics-done"]]);
-  expect(earned.peeker).toEqual([["first-bolt"], [], [], [], ["hands-dirty"], [], ["basics-done"]]);
+  expect(earned.rani).toEqual([["first-bolt"], [], [], [], ["hands-dirty", "no-peeking"], [], ["basics-done"], [], [], ["halfway-there"], []]);
+  expect(earned.peeker).toEqual([["first-bolt"], [], [], [], ["hands-dirty"], [], ["basics-done"], [], [], ["halfway-there"], []]);
   expect((await readMe(peeker)).progress[0]).toMatchObject({ status: "solved", gaveUp: true });
 });

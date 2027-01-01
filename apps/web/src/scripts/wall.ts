@@ -9,7 +9,7 @@ const t = en.wall;
 const page = document.querySelector<HTMLElement>("[data-wall]")!;
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
 /** These need cases that aren't out yet. */
-const later = ["halfway-there", "past-the-middle", "night-shift", "workshop-chief"];
+const later = ["past-the-middle", "night-shift", "workshop-chief"];
 const date = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" });
 
 page.addEventListener("click", (e) => {

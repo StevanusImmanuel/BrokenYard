@@ -1,6 +1,7 @@
 import { CENTS_PER_DOLLAR, VERSION } from "./settings.js";
 import { cat, logo, mouse, product, storefront, street, web } from "./art.js";
 
+const { PHOTOS, SPECIAL } = process.env;
 const escape = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** What's running, drawn along the bottom of every page. public/shop.js keeps it up to date. */
@@ -20,7 +21,7 @@ const page = (title, name, body) => `<!doctype html>
 <script type="module" src="/public/shop.js"></script>
 </head>
 <body class="${name}">
-<header><a href="/">${logo}Corner Shop</a><a href="/products">Products</a></header>
+<header><a href="/">${logo}Corner Shop</a><nav><a href="/products">Products</a>${PHOTOS ? '<a href="/photos">Photos</a>' : ""}</nav></header>
 <main>${body}</main>
 ${wiring}
 </body>
@@ -37,7 +38,7 @@ export const homePage = () =>
   page(
     "Corner Shop",
     "home",
-    `${street}<div class="front"><div class="words"><h1>Open until late</h1><p>Noodles at midnight, batteries when the remote dies. We've got you.</p><a class="button" href="/products">Step inside</a></div><div class="building">${storefront}${cat}</div></div>`,
+    `${street}<div class="front"><div class="words">${SPECIAL ? `<p class="special">${escape(SPECIAL)}</p>` : ""}<h1>Open until late</h1><p>Noodles at midnight, batteries when the remote dies. We've got you.</p><a class="button" href="/products">Step inside</a></div><div class="building">${storefront}${cat}</div></div>`,
   );
 
 const money = (cents) => `$${(cents / CENTS_PER_DOLLAR).toFixed(2)}`;
@@ -76,6 +77,20 @@ export const noProductsPage = () =>
     "We can't get to our products",
     "inside dark",
     `<div class="room"><div class="top"><h1>Who turned off the lights?</h1>${cat}</div><div class="note"><p><b>Error 500.</b> The shop is running, but its database didn't answer. That's where all the products are.</p><p>The shop writes down what went wrong in its logs. Leave this page open while you fix it: the lights come back on by themselves.</p></div><ul class="shelves" aria-hidden="true">${[web, "", "", "", "", "", mouse, ""].map((found) => `<li>${found}</li>`).join("")}</ul><div class="torch" aria-hidden="true"></div></div>`,
+  );
+
+const photoForm = `<form class="add" method="post" action="/photos" enctype="multipart/form-data">
+  <h2>Add a product photo</h2>
+  <label>Photo <input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+  <button class="button">Upload it</button>
+</form>`;
+
+/** `problem` is what went wrong with the last upload, if anything did. */
+export const photosPage = (photos, problem) =>
+  page(
+    "Product photos",
+    "inside",
+    `<div class="room"><div class="top"><h1>Product photos</h1>${cat}</div>${problem ? `<div class="note"><p><b>${problem.title}</b> ${problem.body}</p></div>` : ""}${photoForm}${photos.length ? `<ul class="photos">${photos.map((name) => `<li><img src="/photos/${name}" alt="A product photo" loading="lazy"></li>`).join("")}</ul>` : "<p class='empty'>No photos yet.</p>"}</div>`,
   );
 
 export const missingPage = () => page("Nothing here", "inside", `<div class="room"><div class="top"><h1>We don't sell that</h1>${cat}</div><p>There's no page at this address. <a href="/">Back to the front door</a></p></div>`);

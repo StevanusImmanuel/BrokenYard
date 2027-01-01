@@ -8,13 +8,17 @@ import { duration, fill } from "../lib/bench";
 import { copyButtons, replay, rich, whileWorking } from "../lib/dom";
 import { showAccount } from "./account";
 import { caseClock } from "./case-clock";
+import { coverScene } from "./cover-scene";
 import { doorScene } from "./door-scene";
 import { noteScene } from "./note-scene";
+import { openerScene } from "./opener-scene";
+import { photosScene } from "./photos-scene";
 import { portsScene } from "./ports-scene";
 import { proxyScene } from "./proxy-scene";
 import { rebuildScene } from "./rebuild-scene";
 import { redeployScene } from "./redeploy-scene";
 import { systemScene } from "./system-scene";
+import { warmupScene } from "./warmup-scene";
 
 const t = en.casePage;
 const page = document.querySelector<HTMLElement>("[data-case]")!;
@@ -23,7 +27,7 @@ const all = <T extends HTMLElement>(selector: string) => [...page.querySelectorA
 const one = <T extends HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const drawing = one("[data-scene]");
-const scene = { visit: systemScene, redeploy: redeployScene, proxy: proxyScene, door: doorScene, ports: portsScene, note: noteScene, rebuild: rebuildScene }[drawing.dataset.scene as Guide["scene"]](drawing);
+const scene = { visit: systemScene, redeploy: redeployScene, proxy: proxyScene, door: doorScene, ports: portsScene, note: noteScene, rebuild: rebuildScene, warmup: warmupScene, cover: coverScene, photos: photosScene, opener: openerScene }[drawing.dataset.scene as Guide["scene"]](drawing);
 const clock = caseClock(one("[data-clock]"), id);
 const dog = one("[data-grep]");
 const field = one<HTMLInputElement>("#code");

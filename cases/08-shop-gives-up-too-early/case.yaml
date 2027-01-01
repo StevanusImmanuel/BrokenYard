@@ -1,0 +1,9 @@
+id: "08"
+slug: shop-gives-up-too-early
+title: The shop gives up before the database is ready
+level: intermediate
+topics: [startup order]
+hints: 3
+salt: corner-shop-08
+published: true
+startsBroken: true

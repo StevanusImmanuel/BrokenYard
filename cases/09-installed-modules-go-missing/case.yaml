@@ -1,0 +1,9 @@
+id: "09"
+slug: installed-modules-go-missing
+title: Installed modules go missing
+level: intermediate
+topics: [bind mounts]
+hints: 3
+salt: corner-shop-09
+published: true
+startsBroken: true

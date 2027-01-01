@@ -3,6 +3,7 @@ import type { Guide } from "contract/case-content";
 import en from "../i18n/en.json";
 import Cron from "./Cron.astro";
 import Grep from "./Grep.astro";
+import SceneProps from "./SceneProps.astro";
 
 interface Props {
   parts: Guide["parts"];
@@ -18,8 +19,12 @@ const atDoor = play === "door";
 const plugsIn = play === "ports";
 const getsNote = play === "note";
 const rebuilds = play === "rebuild";
+/** In case 10 there's a cupboard in its place. */
+const hasDrum = !plugsIn && play !== "photos";
 const layouts: Partial<Record<Guide["scene"], { draws: string; spots: string[] }>> = {
   proxy: { draws: "browser nginx shop database", spots: ["spot-a", "spot-nginx", "spot-shop", "spot-c"] },
+  cover: { draws: "folder shop database", spots: ["spot-a", "spot-b", "spot-c"] },
+  photos: { draws: "browser shop folder", spots: ["spot-a", "spot-b", "spot-c"] },
   ports: { draws: "shop laptop admin", spots: ["spot-first", "spot-b", "spot-admin"] },
 };
 const { draws, spots } = layouts[play] ?? { draws: "browser shop database", spots: ["spot-a", "spot-b", "spot-c"] };
@@ -146,7 +151,7 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     {proxied && <path d="M728 192C740 226 744 226 758 196" fill="none" stroke-width="7" />}
 
     {/* The database. */}
-    {!plugsIn && <g data-drum>
+    {hasDrum && <g data-drum>
     <path d="M770 142v104c0 10 22 18 50 18s50-8 50-18V142z" fill="#7FB4DC" /><ellipse cx="820" cy="142" rx="50" ry="17" fill="#C7D1CD" />
     <path class="ring" d="M770 176c0 10 22 18 50 18s50-8 50-18M770 212c0 10 22 18 50 18s50-8 50-18" fill="none" /><path d="M756 184h14v24h-14z" fill="#1E2B2E" />
     <circle class="led" cx="820" cy="142" r="7" />
@@ -177,6 +182,8 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
     <g data-plug><path d="M-20-9h24V9h-24z" /><path d="M4-5h12M4 5h12" stroke="#1E2B2E" stroke-width="4" /></g>
     <g class="sparks" transform={atDoor ? "translate(-226 -26)" : plugsIn ? "translate(-226 -22)" : undefined} fill="none" stroke="#E8704F" stroke-width="4"><path d="M718 236l10-10M722 250h14M712 226v-13" /></g>
     <g class="flash" transform={atDoor ? "translate(-228 10)" : plugsIn ? "translate(-166 24)" : undefined} fill="none" stroke="#F0B92D" stroke-width="5"><path d="M740 168l-12-12M730 196h-16M742 222l-10 12" /></g>
+
+    <SceneProps {play} />
 
     <g data-visitor class="visitor"><circle r="15" /><circle cx="-5" cy="-3" r="1.6" fill="#1E2B2E" /><circle cx="5" cy="-3" r="1.6" fill="#1E2B2E" /><path class="smile" d="M-5 4c3 4 7 4 10 0" fill="none" /><path class="frown" d="M-5 7c3-4 7-4 10 0" fill="none" /></g>
   </svg>
@@ -279,6 +286,8 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   }
   /* Case 02: nothing is down, so the lights are on from the start. */
   :is(.redeploy, .proxy, .door, .rebuild) :is(.window, .led),
+  :is(.cover, .opener) .led,
+  .photos .window,
   :is(.ports, .note) .window {
     fill: var(--color-yellow-bright);
   }
@@ -316,6 +325,15 @@ const envelope = "M-14-10h28v20h-28zM-14-10L0 3 14-10";
   }
   .rebuild .crow {
     left: 11%;
+  }
+  /* Case 08 boots again from dark, also once it's fixed. */
+  .warmup.awake .window,
+  .warmup.ready .led {
+    fill: var(--color-yellow-bright);
+  }
+  .scene.warmup.booting:not(.awake) .window,
+  .scene.warmup.booting:not(.ready) .led {
+    fill: #35474b;
   }
   .admin-window {
     fill: #35474b;
