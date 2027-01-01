@@ -23,6 +23,6 @@ tools:
   - [docker compose up -d --build, Apply a change you made]
 words:
   - [Signal, "A short message to a process, like: please stop."]
-  - [SIGTERM, "The polite one. Docker sends it first, and waits ten seconds."]
+  - [SIGTERM, "The polite one. Docker sends it first, and then waits. stop_grace_period says how long."]
   - [SIGKILL, "The other one. The process is gone right away, whatever it was doing."]
   - [PID 1, "The first process in a container. It's the one that gets the signals."]

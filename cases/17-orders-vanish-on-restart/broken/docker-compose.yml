@@ -8,6 +8,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # How long Docker waits for the shop to close, before it pulls the plug.
+    stop_grace_period: 10s
     environment:
       ORDERS: "yes"
       # Saves them 20 at a time, and the rest when it closes.
