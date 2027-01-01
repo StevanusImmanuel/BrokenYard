@@ -125,7 +125,7 @@ export function answerCommunity(address: string, request: RequestInit, me: Me): 
     question.acceptedReplyId = (sent as { replyId: string | null }).replyId;
   } else {
     const post = kind === "discussions" ? question : question.replies.find((r) => r.id === id)!;
-    if (!post.isMine) return refuse("NOT_ALLOWED");
+    if (!post.isMine && !(isAdmin && request.method === "DELETE")) return refuse("NOT_ALLOWED");
     if (request.method === "PATCH") {
       const edit = editBody.safeParse(sent);
       if (!edit.success) return refuse("INVALID_INPUT");

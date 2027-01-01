@@ -40,9 +40,10 @@ one("[data-delete]").addEventListener("click", (e) =>
     }
   }),
 );
-function askToDelete(type: Type, job: () => Promise<void>) {
-  one("#sure").textContent = type === "reply" ? t.sure.reply : t.sure.question;
-  one("[data-sure-body]").textContent = type === "reply" ? t.sure.replyBody : t.sure.questionBody;
+function askToDelete(type: Type, isMine: boolean, job: () => Promise<void>) {
+  const words = isMine ? t.sure : t.sureTheirs;
+  one("#sure").textContent = type === "reply" ? words.reply : words.question;
+  one("[data-sure-body]").textContent = type === "reply" ? words.replyBody : words.questionBody;
   one("[data-sure-says]").textContent = "";
   onDelete = job;
   sure.showModal();
@@ -97,7 +98,7 @@ function draw(post: Post, type: Type) {
   get("best").hidden = !best;
   get("pick").hidden = type !== "reply" || !question.isMine || post.isMine || post.isHidden || question.acceptedReplyId !== null;
   get("unpick").hidden = !best || !question.isMine;
-  get("remove").hidden = !post.isMine;
+  get("remove").hidden = !post.isMine && !isAdmin;
   get("edit").hidden = !post.isMine || post.isHidden;
   get("report").hidden = post.isMine || post.isHidden || isAdmin;
   get("hide").hidden = !isAdmin;
@@ -121,7 +122,7 @@ function draw(post: Post, type: Type) {
     reporting.showModal();
   });
   get("remove").addEventListener("click", () =>
-    askToDelete(type, async () => {
+    askToDelete(type, post.isMine, async () => {
       await deletePost(type, post.id);
       if (type === "reply") return load();
       location.replace(links.community);

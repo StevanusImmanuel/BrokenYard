@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { App } from "../env";
 import { Refusal } from "../errors";
+import { log } from "../log";
 import { adminsOf, requireUser } from "../middleware/user";
 import { giveBadges } from "../services/account";
 import { acceptReply, addReply, askQuestion, deletePost, editPost, listQuestions, readQuestion, reportPost, type PostType } from "../services/community";
@@ -16,7 +17,7 @@ const filter = z.object({
 });
 const accepted = z.strictObject({ replyId: z.string().max(40).nullable() });
 
-/** Changing and deleting your own works the same for questions and replies. */
+/** Changing your own, and deleting it, works the same for questions and replies. */
 const own = (type: PostType) =>
   new Hono<App>()
     .use(requireUser)
@@ -25,7 +26,8 @@ const own = (type: PostType) =>
       return c.json({});
     })
     .delete("/:id", async (c) => {
-      await deletePost(c.get("db"), c.get("user"), type, c.req.param("id"));
+      const targetId = c.req.param("id");
+      if (await deletePost(c.get("db"), c.get("user"), type, targetId)) log("moderated", { requestId: c.get("requestId"), by: c.get("user").id, targetType: type, targetId, decision: "delete" });
       return c.json({});
     });
 

@@ -120,7 +120,7 @@ export const userBadge = sqliteTable(
 /** What questions and replies have in common. */
 const post = {
   id: text("id").primaryKey(),
-  // Empty once they delete their account. What they wrote stays.
+  // deleteAccount takes their posts along, so this is only ever empty when someone is removed by hand.
   authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   body: text("body").notNull(),
   hasSpoiler: yesNo("has_spoiler").notNull(),

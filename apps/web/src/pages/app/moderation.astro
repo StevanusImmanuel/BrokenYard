@@ -39,7 +39,7 @@ const numbers = ["waiting", "hidden", "suspended", "unanswered"] as const;
             <div data-body tabindex="0" class="prose mt-4 max-h-[300px] overflow-y-auto rounded-box border-2 border-line bg-paper px-5 py-4 wrap-anywhere"></div>
             <p class="mt-3 text-[17px] leading-[1.5] wrap-anywhere"><b data-type class="font-semibold"></b> · <button type="button" data-who class="who wrap-anywhere text-left"></button><span data-by></span> <b data-suspended hidden class="font-semibold text-[#8a2f15]">({t.isSuspended})</b><br /><a data-question></a></p>
             <p role="status" data-says class="problem mt-3"></p>
-            <div class="mt-4 flex flex-wrap items-center gap-3"><button type="button" data-hide data-going={t.working} class="press act">{t.hide}</button><button type="button" data-keep data-going={t.working} class="press plain">{t.keep}</button><button type="button" data-reopen data-going={t.working} class="press plain">{t.reopen}</button><button type="button" data-suspend class="px-3 text-[17px] leading-[44px] underline"></button></div>
+            <div class="mt-4 flex flex-wrap items-center gap-3"><button type="button" data-hide data-going={t.working} class="press act">{t.hide}</button><button type="button" data-keep data-going={t.working} class="press plain">{t.keep}</button><button type="button" data-reopen data-going={t.working} class="press plain">{t.reopen}</button><button type="button" data-suspend class="px-3 text-[17px] leading-[44px] underline"></button><button type="button" data-remove class="px-3 text-[17px] leading-[44px] text-[#8a2f15] underline">{t.remove}</button></div>
           </article>
           <p data-stamp aria-hidden="true" class="stamp"></p>
         </li>
@@ -51,8 +51,8 @@ const numbers = ["waiting", "hidden", "suspended", "unanswered"] as const;
 
     <PassDialog />
     <dialog data-sure class="ask" aria-labelledby="sure">
-      <h2 id="sure" class="text-[34px] leading-[1.05]"></h2><p class="mt-3">{t.sure.body}</p><p role="status" data-sure-says class="problem mt-3"></p>
-      <div class="mt-5 flex flex-wrap gap-3"><button type="button" data-never class="press act">{t.sure.keep}</button><button type="button" data-go data-going={t.sure.going} class="press danger">{t.sure.go}</button></div>
+      <h2 id="sure" class="text-[34px] leading-[1.05]"></h2><p data-sure-body class="mt-3"></p><p role="status" data-sure-says class="problem mt-3"></p>
+      <div class="mt-5 flex flex-wrap gap-3"><button type="button" data-never class="press act">{t.sure.keep}</button><button type="button" data-go class="press danger"></button></div>
     </dialog>
   </div>
 </Base>

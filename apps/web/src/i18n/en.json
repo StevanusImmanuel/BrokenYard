@@ -333,7 +333,7 @@
       "when": [
         [
           "Right away",
-          "Your profile, progress and badges are gone. Questions and answers stay up, under \"Deleted user\"."
+          "Your profile, progress and badges are gone, and so is everything you posted in the community."
         ],
         [
           "Within 7 days",
@@ -1146,8 +1146,8 @@
     "removeAsk": "Delete account",
     "sure": {
       "heading": "Delete your account?",
-      "body": "Your profile, your progress and your badges will be gone. We can't bring them back.",
-      "rest": "Questions and answers you wrote stay up, under \"Deleted user\". Copies in our backups disappear within 7 days. Case files on your laptop stay where they are.",
+      "body": "Your profile, your progress, your badges and everything you posted in the community will be gone. We can't bring them back.",
+      "rest": "Your questions take their replies with them. Copies in our backups disappear within 7 days. Case files on your laptop stay where they are.",
       "type": "Type `delete` to confirm",
       "keep": "Keep my account",
       "go": "Delete it",
@@ -1264,6 +1264,12 @@
         "go": "Delete it",
         "going": "Deleting…"
       },
+      "sureTheirs": {
+        "question": "Delete this question?",
+        "questionBody": "The replies go with it, also other people's. To take it down for now, hide it instead.",
+        "reply": "Delete this reply?",
+        "replyBody": "We can't bring it back. To take it down for now, hide it instead."
+      },
       "reporting": {
         "heading": "What's wrong with it?",
         "reasons": {
@@ -1335,7 +1341,8 @@
       "keep": "Kept. It stays up.",
       "reopen": "Back in the waiting list.",
       "suspended": "{name} is suspended.",
-      "active": "{name} can sign in again."
+      "active": "{name} can sign in again.",
+      "delete": "Deleted for good."
     },
     "undo": "Undo",
     "none": {
@@ -1365,6 +1372,20 @@
       "keep": "Never mind",
       "go": "Suspend",
       "going": "Suspending…"
+    },
+    "remove": "Delete it",
+    "wasDeleted": "Deleted",
+    "sureDelete": {
+      "heading": {
+        "discussion": "Delete this question?",
+        "reply": "Delete this reply?"
+      },
+      "body": {
+        "discussion": "The replies go with it, also other people's. We can't bring them back.",
+        "reply": "We can't bring it back."
+      },
+      "go": "Delete it",
+      "going": "Deleting…"
     }
   },
   "pass": {
@@ -1389,9 +1410,9 @@
   "opening": {
     "label": "Opening the yard",
     "lines": [
-      "Looking for the plug…",
-      "Waking up the machines…",
-      "Grep found the socket…",
+      "Looking for the socket…",
+      "Mind the scrap…",
+      "Almost there…",
       "Lights on."
     ],
     "skip": "Click or press any key to skip"

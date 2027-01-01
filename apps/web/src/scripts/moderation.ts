@@ -1,7 +1,7 @@
 // What people reported, and what to do about it. Only shows up for admins.
 import type { Decision, ReportedPost, ReportReason } from "contract";
 import en from "../i18n/en.json";
-import { ApiError, decide, getMe, getOverview, getReports, getSuspended, setSuspended } from "../lib/api";
+import { ApiError, decide, deletePost, getMe, getOverview, getReports, getSuspended, setSuspended } from "../lib/api";
 import { fill, timeAgo } from "../lib/bench";
 import { whileWorking } from "../lib/dom";
 import { links } from "../lib/links";
@@ -61,22 +61,27 @@ async function count() {
 }
 
 const sure = one<HTMLDialogElement & HTMLElement>("[data-sure]");
-let toSuspend: { username: string; displayName: string } | undefined;
+let onSure = () => Promise.resolve();
 one("[data-never]").addEventListener("click", () => sure.close());
 one("[data-go]").addEventListener("click", (e) =>
   void whileWorking(e.currentTarget as HTMLElement, async () => {
-    if (!toSuspend) return;
-    const { username, displayName } = toSuspend;
     try {
-      await setSuspended(username, true);
-      sure.close();
-      tell(fill(t.did.suspended, { name: displayName }), () => setSuspended(username, false));
-      await refresh();
+      await onSure();
     } catch (problem) {
       one("[data-sure-says]").textContent = explain(problem);
     }
   }),
 );
+/** Asks first, for the things that hurt. */
+function ask(words: { heading: string; body: string; go: string; going: string }, job: () => Promise<void>) {
+  one("#sure").textContent = words.heading;
+  one("[data-sure-body]").textContent = words.body;
+  one("[data-sure-says]").textContent = "";
+  one("[data-go]").textContent = words.go;
+  one("[data-go]").dataset.going = words.going;
+  onSure = job;
+  sure.showModal();
+}
 
 function drawPost(post: ReportedPost) {
   const part = copyOf("post");
@@ -113,11 +118,32 @@ function drawPost(post: ReportedPost) {
   get("suspend").textContent = fill(t.suspend, { name });
   get("suspend").addEventListener("click", () => {
     if (!author) return;
-    toSuspend = author;
-    one("#sure").textContent = fill(t.sure.heading, { name });
-    one("[data-sure-says]").textContent = "";
-    sure.showModal();
+    const { username } = author;
+    ask({ ...t.sure, heading: fill(t.sure.heading, { name }) }, async () => {
+      await setSuspended(username, true);
+      sure.close();
+      tell(fill(t.did.suspended, { name }), () => setSuspended(username, false));
+      await refresh();
+    });
   });
+  /** Stamps it and takes it off the list. */
+  const leave = async (stamp: string, as: string) => {
+    get("stamp").textContent = stamp;
+    el.dataset.as = as;
+    el.classList.add("leaving");
+    await new Promise((done) => setTimeout(done, calm.matches ? 0 : 950));
+    await refresh();
+    // The button you pressed is gone, so carry on from what's next.
+    (list.querySelector<HTMLElement>("button:not([hidden])") ?? one("#panel")).focus();
+  };
+  get("remove").addEventListener("click", () =>
+    ask({ heading: t.sureDelete.heading[targetType], body: t.sureDelete.body[targetType], go: t.sureDelete.go, going: t.sureDelete.going }, async () => {
+      await deletePost(targetType, targetId);
+      sure.close();
+      tell(t.did.delete);
+      await leave(t.wasDeleted, "hide");
+    }),
+  );
 
   for (const choice of ["hide", "keep", "reopen"] as const satisfies Decision["decision"][]) {
     get(choice).addEventListener("click", () =>
@@ -128,15 +154,9 @@ function drawPost(post: ReportedPost) {
           get("says").textContent = explain(problem);
           return;
         }
-        get("stamp").textContent = { hide: t.wasHidden, keep: t.wasKept, reopen: t.tabs.waiting }[choice];
-        el.dataset.as = choice;
-        el.classList.add("leaving");
         const back = choice === "reopen" ? (post.isHidden ? "hide" : "keep") : "reopen";
         tell(t.did[choice], () => decide({ targetType, targetId, decision: back }));
-        await new Promise((done) => setTimeout(done, calm.matches ? 0 : 950));
-        await refresh();
-        // The button you pressed is gone, so carry on from what's next.
-        (list.querySelector<HTMLElement>("button:not([hidden])") ?? one("#panel")).focus();
+        await leave({ hide: t.wasHidden, keep: t.wasKept, reopen: t.tabs.waiting }[choice], choice);
       }),
     );
   }

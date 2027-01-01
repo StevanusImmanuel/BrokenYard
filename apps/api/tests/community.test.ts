@@ -40,15 +40,28 @@ test("you can only change what you wrote", async () => {
   const id = await post(rani);
   const replyId = await answer(rani, id);
   for (const path of [`/api/discussions/${id}`, `/api/replies/${replyId}`]) {
-    for (const who of [dimas, boss]) {
-      expect(await errorOf(who(path, { method: "PATCH", body: { body: "Hacked" } }))).toBe("NOT_ALLOWED");
-      expect(await errorOf(who(path, { method: "DELETE" }))).toBe("NOT_ALLOWED");
-    }
+    for (const who of [dimas, boss]) expect(await errorOf(who(path, { method: "PATCH", body: { body: "Hacked" } }))).toBe("NOT_ALLOWED");
+    expect(await errorOf(dimas(path, { method: "DELETE" }))).toBe("NOT_ALLOWED");
     expect((await rani(path, { method: "PATCH", body: { body: "Better words" } })).status).toBe(200);
   }
   expect(await read(dimas, id)).toMatchObject({ body: "Better words", editedAt: expect.any(String), replies: [{ body: "Better words" }] });
   await rani(`/api/discussions/${id}`, { method: "DELETE" });
   expect(await errorOf(rani(`/api/discussions/${id}`))).toBe("NOT_FOUND");
+});
+
+test("an admin can delete anything, also what nobody reported or is hidden already", async () => {
+  const [rani, dimas, boss] = [await signIn("rani"), await signIn("dimas"), await signInAdmin()];
+  const id = await post(rani);
+  const [picked, other] = [await answer(dimas, id), await answer(dimas, id, "Buy now")];
+  await rani(`/api/discussions/${id}/accepted`, { method: "PUT", body: { replyId: picked } });
+  await boss("/api/moderation/posts", { method: "PATCH", body: { targetType: "reply", targetId: other, decision: "hide" } });
+  for (const replyId of [picked, other]) expect((await boss(`/api/replies/${replyId}`, { method: "DELETE" })).status).toBe(200);
+  expect(await read(rani, id)).toMatchObject({ acceptedReplyId: null, replies: [] });
+  await reportIt(dimas, id, "spam", "discussion");
+  expect((await boss(`/api/discussions/${id}`, { method: "DELETE" })).status).toBe(200);
+  expect(await errorOf(rani(`/api/discussions/${id}`))).toBe("NOT_FOUND");
+  expect(await reported(boss)).toEqual([]);
+  expect(await errorOf(boss(`/api/discussions/${id}`, { method: "DELETE" }))).toBe("NOT_FOUND");
 });
 
 test("search takes any characters as plain text, and filters add up", async () => {
@@ -105,15 +118,20 @@ test("usernames are one of a kind, and some are taken from the start", async () 
   expect(me.parse(await (await rename("rani")).json())).toMatchObject({ username: "rani", bio: null });
 });
 
-test("deleting your account keeps what you wrote, without your name", async () => {
+test("deleting your account takes your posts along, and leaves everyone else's", async () => {
   const [rani, dimas] = [await signIn("rani"), await signIn("dimas")];
   const id = await post(rani);
-  await answer(rani, id);
+  await answer(dimas, id);
+  const theirs = await post(dimas);
+  const [gone, stays] = [await answer(rani, theirs), await answer(dimas, theirs, "Mine stays")];
+  await dimas(`/api/discussions/${theirs}/accepted`, { method: "PUT", body: { replyId: gone } });
   const reply = await rani("/api/me", { method: "DELETE" });
   expect(reply.headers.getSetCookie().join()).toMatch(/session_token=;/);
   expect(await errorOf(rani("/api/me"))).toBe("SIGN_IN_REQUIRED");
-  expect(await read(dimas, id)).toMatchObject({ author: null, replies: [{ author: null }] });
-  expect((await list(dimas)).questions).toMatchObject([{ author: null }]);
+  expect(await errorOf(dimas(`/api/discussions/${id}`))).toBe("NOT_FOUND");
+  // The answer that worked is gone, so the question needs one again.
+  expect(await read(dimas, theirs)).toMatchObject({ acceptedReplyId: null, replies: [{ id: stays }] });
+  expect((await list(dimas)).questions).toMatchObject([{ id: theirs, replies: 1, isAnswered: false }]);
 });
 
 const solve = async (who: Asker, id = "01") => {
@@ -165,9 +183,10 @@ test("after deleting an account, nothing in any table still points to it", async
   for (const [table, rows] of Object.entries(after)) for (const trace of traces) expect(rows, `${trace} in ${table}`).not.toContain(trace);
   expect(await errorOf(elsewhere("/api/me"))).toBe("SIGN_IN_REQUIRED");
   expect(await errorOf(dimas("/api/people/rani-fixes"))).toBe("NOT_FOUND");
-  // What they wrote stays, and so does everything of everyone else.
-  expect(await read(dimas, own)).toMatchObject({ author: null });
-  expect(await read(dimas, theirs)).toMatchObject({ author: { username: "dimas" }, acceptedReplyId: helped, replies: [{ author: null }] });
+  // Nothing without an owner stays behind either.
+  expect(await db.select().from(schema.discussion)).toMatchObject([{ id: theirs, acceptedReplyId: null }]);
+  expect(await db.select().from(schema.reply)).toEqual([]);
+  expect(await errorOf(dimas(`/api/discussions/${own}`))).toBe("NOT_FOUND");
 
   // Coming back starts from nothing.
   const again = await signIn("rani", { id: 424242, email: "secret@rani.example" });

@@ -84,8 +84,15 @@ export async function editProfile(db: Database, me: User, { username, displayNam
   return { ...me, ...edit, displayName };
 }
 
-/** Everything goes with it, except questions and replies. Those lose their author. */
-export const deleteAccount = (db: Database, id: string) => db.delete(user).where(eq(user.id, id));
+/** Everything goes with it, also what they wrote. Deleting a question takes its replies along, whoever wrote them. */
+export const deleteAccount = (db: Database, id: string) =>
+  db.batch([
+    // A question they helped with goes back to waiting for an answer.
+    db.update(discussion).set({ acceptedReplyId: null }).where(inArray(discussion.acceptedReplyId, db.select({ id: reply.id }).from(reply).where(eq(reply.authorId, id)))),
+    db.delete(reply).where(eq(reply.authorId, id)),
+    db.delete(discussion).where(eq(discussion.authorId, id)),
+    db.delete(user).where(eq(user.id, id)),
+  ]);
 
 /** Hands out the badges they've just earned, and says which. Asking twice doesn't give two. */
 export async function giveBadges(db: Database, userId: string) {

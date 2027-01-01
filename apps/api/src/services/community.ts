@@ -21,7 +21,7 @@ export interface AuthorRow {
   displayName: string | null;
   githubId: string | null;
 }
-/** Null once they've deleted their account. */
+/** Null when there's no account behind it anymore. */
 export const authorOf = ({ username, displayName, githubId }: AuthorRow, admins: Set<string>) =>
   username === null || displayName === null ? null : { username, displayName, isAdmin: githubId !== null && admins.has(githubId) };
 
@@ -143,10 +143,13 @@ export async function editPost(db: Database, me: User, type: PostType, id: strin
   await db.update(table).set({ body, editedAt: new Date() }).where(eq(table.id, id));
 }
 
+/** Your own, or anyone's if you're an admin. Says whether it was someone else's. */
 export async function deletePost(db: Database, me: User, type: PostType, id: string) {
-  await owned(db, me, type, id);
+  const { authorId } = await visible(db, me, type, id);
+  if (authorId !== me.id && !me.isAdmin) throw new Refusal("NOT_ALLOWED");
   if (type === "discussion") await db.delete(discussion).where(eq(discussion.id, id));
   else await db.batch([db.update(discussion).set({ acceptedReplyId: null }).where(eq(discussion.acceptedReplyId, id)), db.delete(reply).where(eq(reply.id, id))]);
+  return authorId !== me.id;
 }
 
 /** Only the one who asked can say what worked. Gives back who helped them. */

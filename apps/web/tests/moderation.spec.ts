@@ -89,6 +89,37 @@ test("hiding and keeping empties the list, and undo brings a post back", async (
   await expect(cards(page).first()).toContainText("Kept");
 });
 
+test("deleting asks first, then it's gone for good", async ({ page }) => {
+  const posts = fresh();
+  const { sent, broken } = await api(page, posts);
+  await page.goto("/app/moderation");
+  const remove = cards(page).nth(1).getByRole("button", { name: "Delete it" });
+  const dialog = page.getByRole("dialog", { name: "Delete this reply?" });
+  await remove.click();
+  await dialog.getByRole("button", { name: "Never mind" }).click();
+  expect(sent).toEqual([]);
+  broken.add("DELETE replies/r4");
+  await remove.click();
+  await dialog.getByRole("button", { name: "Delete it" }).click();
+  await expect(dialog.getByText("That didn't work.")).toBeVisible();
+  broken.clear();
+  posts.pop();
+  await dialog.getByRole("button", { name: "Delete it" }).click();
+  await expect(page.getByText("Deleted for good.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
+  await expect(cards(page)).toHaveCount(1);
+});
+
+test("an admin can delete someone else's post from the question, a member can't", async ({ page }) => {
+  for (const role of ["admin", "member"] as const) {
+    await page.unrouteAll();
+    await api(page, fresh(), role);
+    await page.goto("/app/community/question?id=q3");
+    await expect(page.locator('[data-id="r5"]')).toBeVisible();
+    await expect(page.locator('[data-id="r5"]').getByRole("button", { name: "Delete" })).toHaveCount(role === "admin" ? 1 : 0);
+  }
+});
+
 test("suspending asks first, and can be undone later", async ({ page }) => {
   const { sent } = await api(page, fresh());
   await page.goto("/app/moderation");
