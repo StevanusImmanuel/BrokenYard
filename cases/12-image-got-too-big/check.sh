@@ -6,8 +6,9 @@ LIMIT=250
 # Adds up every layer. What you delete in a later one is still in the image.
 image_is_small() {
   shop=$(container_for shop) || { because "The shop isn't running. Run docker compose logs shop to see why."; return 1; }
+  image=$(image_of "$shop") || { because "The shop's image isn't there anymore. Run docker compose up -d --build."; return 1; }
   total=0
-  for bytes in $(docker history --human=false --format '{{ .Size }}' "$(docker inspect --format '{{ .Image }}' "$shop")"); do total=$((total + bytes)); done
+  for bytes in $(docker history --human=false --format '{{ .Size }}' "$image"); do total=$((total + bytes)); done
   size=$((total / 1000000))
   say "  The image is $size MB."
   [ "$size" -lt "$LIMIT" ] || { because "That has to be under $LIMIT MB."; return 1; }

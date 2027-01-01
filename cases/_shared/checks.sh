@@ -55,3 +55,11 @@ came_through_nginx() {
   sleep 1
   docker logs --tail 50 "$proxy" 2>&1 | grep -q "$token" || { because "Port $PORT answers, but the visit never reached Nginx."; return 1; }
 }
+
+# The image a container was made from. Building again can remove that exact one, even if nothing changed. Then it's the one with the same name.
+image_of() {
+  for image in "$(docker inspect --format '{{ .Image }}' "$1")" "$(docker inspect --format '{{ .Config.Image }}' "$1")"; do
+    if docker image inspect "$image" >/dev/null 2>&1; then echo "$image"; return 0; fi
+  done
+  return 1
+}

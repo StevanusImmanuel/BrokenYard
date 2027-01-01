@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run tests/case-files.test.ts",
-    "test:cases": "vitest run tests/cases.test.ts tests/yard.test.ts"
+    "test:cases": "vitest run tests/cases.test.ts tests/yard.test.ts tests/other-laptops.test.ts"
   },
   "dependencies": {
     "contract": "workspace:*",

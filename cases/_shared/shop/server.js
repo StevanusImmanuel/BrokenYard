@@ -1,4 +1,5 @@
 // Corner Shop, the practice shop that every case breaks in its own way.
+import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
@@ -68,8 +69,15 @@ async function answer(path) {
   }
 }
 
+/** A name that exists is found right away. On some computers, one that doesn't keeps you waiting until the connection times out. */
+async function findsDatabase() {
+  const tooLong = new Promise((resolve) => setTimeout(resolve, 1000, false));
+  return Promise.race([lookup(DB_HOST).then(() => true, () => false), tooLong]);
+}
+
 /** Says what a connection error means. Some only have a code, and some are a bundle of others. */
-function explain(error) {
+async function explain(error) {
+  if (error.message.includes("connection timeout") && !(await findsDatabase())) return `timed out, there's nothing with the name ${DB_HOST}`;
   const code = error.code ?? error.errors?.[0]?.code;
   const meaning = { ECONNREFUSED: "nobody is listening there", ENOTFOUND: "there's nothing with that name", EAI_AGAIN: "there's nothing with that name" }[code];
   return meaning ? `${code}, ${meaning}` : (code ?? error.message);
@@ -91,7 +99,7 @@ if (NEEDS_DATABASE === "yes") {
   try {
     await pool.query("SELECT 1 FROM products");
   } catch (error) {
-    console.error(`Can't reach the database at ${database} (${explain(error)}). Giving up.`);
+    console.error(`Can't reach the database at ${database} (${await explain(error)}). Giving up.`);
     process.exit(1);
   }
 }
@@ -106,7 +114,7 @@ createServer(async (request, response) => {
     if (request.method === "POST" && path === "/photos" && PHOTOS) reply = await addPhoto(request);
     else reply = adding ? await addProduct(new URLSearchParams(await text(request))) : await answer(path);
   } catch (error) {
-    if (!isNoise) console.error(path.startsWith("/photos") ? `Can't save or read photos in ${PHOTOS} (${explainFile(error)})` : `Can't reach the database at ${database} (${explain(error)})`);
+    if (!isNoise) console.error(path.startsWith("/photos") ? `Can't save or read photos in ${PHOTOS} (${explainFile(error)})` : `Can't reach the database at ${database} (${await explain(error)})`);
     reply = troubleWith(path);
   }
   if (reply.type === "text/html" && request.headers["x-forwarded-for"]) reply.body = throughNginx(reply.body);
